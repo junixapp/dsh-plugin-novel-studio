@@ -169,12 +169,16 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
   assert.equal('books.backupDesc' in strings, false)
   assert.equal('toast.backupStarted' in strings, false)
   assert.doesNotMatch(source, /dsh-frame-top-clearance/)
-  assert.match(source, /\.ns-chrome \{[^}]*padding: 0 var\(--ns-page-gutter\) 8px;/)
+  assert.match(source, /\.ns-chrome \{[^}]*padding: 10px var\(--ns-page-gutter\) 8px;/)
   assert.match(source, /\.ns-page-transition \{[^}]*padding: 16px var\(--ns-page-gutter\) 48px;/)
   assert.match(source, /\.ns-breadcrumb \{[^}]*font-size: 24px;/)
   assert.match(source, /\.ns-crumb-link \{[^}]*font-size: 24px;/)
   assert.match(source, /\.ns-crumb-current \{[^}]*font-size: 24px;/)
-  assert.equal((source.match(/h\(Icon, \{ name: (?:page|"overview"|"arrowLeft"), size: 26 \}\)/g) ?? []).length, 3, 'all breadcrumb icons should be enlarged')
+  assert.match(source, /const compact = page === "overview";/)
+  assert.match(source, /const iconSize = compact \? 22 : 26;/)
+  assert.equal((source.match(/h\(Icon, \{ name: (?:page|"overview"|"arrowLeft"), size: iconSize \}\)/g) ?? []).length, 3, 'breadcrumb icons should use the page-specific size')
+  assert.match(source, /className: "ns-breadcrumb" \+ \(compact \? " ns-breadcrumb-compact" : ""\)/)
+  assert.match(source, /\.ns-breadcrumb-compact \.ns-crumb-link, \.ns-breadcrumb-compact \.ns-crumb-current \{[^}]*font-size: 20px;/)
   assert.match(source, /\.ns-theme-switch \{[^}]*height: 24px; gap: 0; padding: 0; border: 1px solid var\(--ns-border-control\);/)
   assert.match(source, /\.ns-theme-option \{[^}]*border: 0; border-radius: 6px;/)
   assert.doesNotMatch(source, /\.ns-theme-option \{[^}]*min-height:/)
@@ -218,6 +222,19 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(chapters, /const activeVersionId = selected && versions\.some\(item => item\.id === selected\.selectedContentVersionId\)/)
   assert.match(chapters, /className: "ns-version-card" \+ \(isActive \? " ns-version-card-current" : ""\)/)
   assert.match(chapters, /"aria-current": isActive \? "true" : undefined/)
+  assert.match(chapters, /className: "ns-chapter-side-title-row"/)
+  assert.match(chapters, /className: "ns-chapter-menu"/)
+  assert.match(chapters, /label: t\("chapters\.moreActions"\), icon: "more", size: "sm"/)
+  assert.match(chapters, /"aria-haspopup": "menu", "aria-expanded": chapterMenuOpen/)
+  assert.match(chapters, /className: "ns-chapter-menu-panel", role: "menu"/)
+  assert.match(chapters, /role: "menuitem", className: "ns-menu-item"/)
+  assert.match(chapters, /onClick: \(\) => \{ setChapterMenuOpen\(false\); onEditChapter\(selected\); \}/)
+  assert.match(chapters, /onClick: \(\) => \{ setChapterMenuOpen\(false\); void exportChapter\("docx"\); \}/)
+  assert.match(chapters, /onClick: \(\) => \{ setChapterMenuOpen\(false\); void exportChapter\("pdf"\); \}/)
+  assert.doesNotMatch(chapters, /ns-work-toolbar|ns-work-actions/)
+  assert.match(chapters, /className: "ns-version-card-top"/)
+  assert.match(chapters, /className: "ns-version-excerpt"/)
+  assert.doesNotMatch(chapters, /ns-version-(?:head|heading|title|meta|details|preview)\b/)
   assert.doesNotMatch(chapters, /大纲|草稿|outlineVersion|selectedOutline/u)
   assert.doesNotMatch(chapters, /autosave: true/)
   assert.match(chapters, /body: \{ content: text \}/)
@@ -242,6 +259,12 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.ok(rail.indexOf('aiPanel()') > rail.indexOf('versions.map(versionCard)'), 'the prompt panel should follow the version list in the right rail')
   assert.doesNotMatch(chapters, /ns-work-title|ns-work-heading|ns-work-meta|ns-subtabs|ns-subtab/)
   assert.doesNotMatch(chapters, /h\("span", null, t\("chapters\.versionCount", \{ count: versions\.length \}\)\)/)
+  assert.doesNotMatch(chapters, /ns-editor-head|ns-editor-badges|ns-editor-note|ns-prose-actions|autoBadge/)
+  assert.doesNotMatch(chapters, /chapters\.autoSaveNote/)
+  assert.match(chapters, /className: "ns-save-state ns-save-state-" \+ saveState/)
+  assert.match(chapters, /className: "ns-editor-count"/)
+  assert.match(chapters, /className: "ns-editor-save"/)
+  assert.match(chapters, /className: "ns-prose-paper"[\s\S]*?saveStateIcon,[\s\S]*?className: "ns-editor-count"[\s\S]*?className: "ns-editor-save"/)
   assert.doesNotMatch(chapters, /h\("label"[^\n]*"ns-focus"/, 'the AI prompt should not have a visible label')
   assert.match(chapters, /"aria-label": t\("chapters\.focus"\)/)
   assert.doesNotMatch(chapters, /"ns-prose-shell"/)
@@ -254,13 +277,23 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /\.ns-ai-panel \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*max-width: none;[^}]*margin: 0;/)
   assert.match(source, /\.ns-chapter-layout \{[^}]*grid-template-areas: "side work rail";/)
-  assert.match(source, /\.ns-chapter-versions \{[^}]*position: sticky;[^}]*height: calc\(100vh - 170px\);/)
+  assert.match(source, /\.ns-chapter-layout \{[^}]*--ns-chapter-pane-height: calc\(100vh - 90px\);[^}]*align-items: stretch;/)
+  assert.match(source, /\.ns-chapter-side \{[^}]*height: var\(--ns-chapter-pane-height\);/)
+  assert.match(source, /\.ns-chapter-work \{[^}]*height: var\(--ns-chapter-pane-height\);/)
+  assert.match(source, /\.ns-chapter-versions \{[^}]*position: sticky;[^}]*height: var\(--ns-chapter-pane-height\);/)
+  assert.match(source, /\.ns-editor-wrap \{[^}]*flex: 1 1 auto;[^}]*min-height: 0;/)
+  assert.match(source, /\.ns-prose-paper \{[^}]*flex: 1 1 auto;[^}]*min-height: 0;/)
+  assert.match(source, /\.ns-save-state \{[^}]*position: absolute; top: 10px; left: 12px;[^}]*color: var\(--ns-success\);/)
+  assert.match(source, /\.ns-editor-count \{[^}]*position: absolute; top: 10px; right: 12px;/)
+  assert.match(source, /\.ns-editor-save \{[^}]*position: absolute; right: 0; bottom: 0;[^}]*opacity: 0\.45;/)
+  assert.match(source, /\.ns-editor-save:hover, \.ns-editor-save:focus-within \{ opacity: 1; \}/)
+  assert.match(source, /\.ns-version-card-top \{[^}]*display: flex;[^}]*align-items: center;/)
+  assert.match(source, /\.ns-version-excerpt \{[^}]*white-space: nowrap; overflow: hidden; text-overflow: ellipsis;/)
   assert.match(source, /\.ns-content \{[^}]*max-width: none;[^}]*padding: 0;/)
   assert.match(source, /\.ns-page-transition \{[^}]*padding: 16px var\(--ns-page-gutter\) 48px;/)
 
   assert.doesNotMatch(source, /大纲|草稿|outlineVersions|selectedOutlineVersionId|generate-outline/u)
   assert.doesNotMatch(source, /chapters\.saveContent|chapters\.unsavedDraft/)
-  assert.match(source, /version\.origin === "autosave" \? t\("chapters\.versionAutosave"\)/)
 })
 
 test('chapter list is grouped into collapsible volumes with sidebar creation and rename actions', () => {
@@ -289,7 +322,7 @@ test('chapter list is grouped into collapsible volumes with sidebar creation and
 
 test('chapter copy explains the first-version exception and confirms destructive AI replacement', () => {
   const strings = stringsFrom(source)
-  for (const key of ['chapters.selectDesc', 'chapters.autoSaveNote']) {
+  for (const key of ['chapters.selectDesc']) {
     assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
     assert.match(strings[key][1], /version 1/iu, `${key} en should explain version 1`)
   }
@@ -297,6 +330,8 @@ test('chapter copy explains the first-version exception and confirms destructive
     'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
     'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
     'books.backup', 'books.backupDesc', 'toast.backupStarted', 'chapters.versionsHint',
+    'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
+    'chapters.versionModel', 'chapters.versionInstruction', 'chapters.archivedBadge', 'common.details',
   ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
   }
