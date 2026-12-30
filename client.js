@@ -348,8 +348,6 @@ window.__ModuleLoader__.load({
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
-      "chapters.generationTitle": ["AI 生成正文", "AI prose generation"],
-      "chapters.generationSubtitle": ["生成结果会替换当前正文并自动保存。已有版本时不会自动新增；没有任何版本时会创建版本 1。", "The generated text replaces the current prose and is auto-saved. It adds no version when versions exist; with none, it creates version 1."],
       "chapters.context": ["{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线", "{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines"],
       "chapters.focus": ["AI 提示词", "AI prompt"],
       "chapters.focusPlaceholder": ["告诉 AI 如何改写、重写或续写这一章……", "Tell the AI how to rewrite, revise, or continue this chapter…"],
@@ -991,21 +989,16 @@ window.__ModuleLoader__.load({
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor-prose { min-height: 480px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
-.ns-prose-shell { position: relative; border: 1px solid var(--ns-border); border-radius: 20px; padding: clamp(8px, 1.2vw, 12px); background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ns-accent) 9%, transparent), transparent 42%), linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 96%, var(--ns-accent) 4%), var(--ns-surface)); box-shadow: 0 20px 46px color-mix(in srgb, var(--ns-text) 8%, transparent); transition: border-color 200ms ease, box-shadow 220ms ease, background-color 260ms ease; }
-.ns-prose-shell:focus-within { border-color: var(--ns-accent-line); box-shadow: 0 22px 54px color-mix(in srgb, var(--ns-accent) 12%, transparent); }
-.ns-prose-paper { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); }
+.ns-prose-paper { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-prose-paper::before { content: ""; position: absolute; left: clamp(13px, 2.6vw, 28px); top: 0; bottom: 0; width: 2px; border-radius: 999px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ns-accent) 55%, transparent) 10%, color-mix(in srgb, var(--ns-accent) 22%, transparent) 80%, transparent); pointer-events: none; }
 .ns-editor.ns-editor-prose { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; min-height: 560px; padding: clamp(24px, 4vw, 46px) clamp(22px, 5vw, 58px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 2.05; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
-.ns-editor.ns-editor-prose:focus-visible { outline: 2px solid var(--ns-accent-line); outline-offset: -4px; }
 .ns-prose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
 .ns-prose-actions-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--ns-muted); font-size: 12px; }
 .ns-prose-meta-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--ns-border); border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 70%, transparent); font-size: 11px; color: var(--ns-muted); }
 .ns-ai-panel { position: relative; overflow: hidden; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
-.ns-ai-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; }
-.ns-ai-title { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.4; font-weight: 600; }
-.ns-ai-title .ns-icon { color: var(--ns-accent); }
 .ns-ai-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
+.ns-ai-context { margin: 0 0 12px; }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
 .ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
 .ns-ai-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ns-muted); font-size: 12px; }
@@ -2474,13 +2467,12 @@ window.__ModuleLoader__.load({
                     h("div", { className: "ns-editor-head" },
                       h("div", { className: "ns-editor-badges", role: "status", "aria-live": "polite" }, autoBadge),
                       h("span", { className: "ns-editor-note" }, t("chapters.autoSaveNote"))),
-                    h("div", { className: "ns-prose-shell" },
-                      h("div", { className: "ns-prose-paper" },
-                        h("textarea", {
-                          className: "ns-editor ns-editor-prose", "aria-label": t("chapters.prose"), value: proseValue,
-                          placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
-                          onChange: event => editProse(event.target.value),
-                        }))),
+                    h("div", { className: "ns-prose-paper" },
+                      h("textarea", {
+                        className: "ns-editor ns-editor-prose", "aria-label": t("chapters.prose"), value: proseValue,
+                        placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
+                        onChange: event => editProse(event.target.value),
+                      })),
                     autoFailedForPending ? h("div", { className: "ns-error-row", role: "alert" },
                       h("span", { className: "ns-error-text" },
                         autoForSelected.error
@@ -2500,12 +2492,8 @@ window.__ModuleLoader__.load({
                         tone: "primary", icon: "save", onClick: () => void saveProseVersion(),
                         disabled: !canSaveVersion, title: saveVersionTitle,
                       }, savingVersion ? t("common.saving") : t("chapters.saveVersion"))),
-                    h("section", { className: "ns-ai-panel", "aria-labelledby": "ns-ai-title" },
-                      h("div", { className: "ns-ai-head" },
-                        h("div", null,
-                          h("h4", { id: "ns-ai-title", className: "ns-ai-title" }, h(Icon, { name: "sparkles", size: 16 }), t("chapters.generationTitle")),
-                          h("p", { className: "ns-ai-sub" }, t("chapters.generationSubtitle")),
-                          h("p", { className: "ns-ai-sub" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })))),
+                    h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
+                      h("p", { className: "ns-ai-sub ns-ai-context" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
                       h("label", { className: "ns-gen-label", htmlFor: "ns-focus", style: { display: "block", marginBottom: "5px" } }, t("chapters.focus")),
                       h("textarea", {
                         id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
