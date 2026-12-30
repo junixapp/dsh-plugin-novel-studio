@@ -32,8 +32,7 @@ window.__ModuleLoader__.load({
 
       "tabs.overview": ["总览", "Overview"],
       "tabs.books": ["书架", "Books"],
-      "tabs.characters": ["人物", "Characters"],
-      "tabs.relationships": ["人物关系", "Relationships"],
+      "tabs.characters": ["人物与关系", "Characters & relationships"],
       "tabs.storylines": ["故事线", "Storylines"],
       "tabs.world": ["世界观", "World"],
       "tabs.chapters": ["章节", "Chapters"],
@@ -188,6 +187,7 @@ window.__ModuleLoader__.load({
       "field.constraintsPlaceholder": ["每行一条不可违背的设定。", "One inviolable rule per line."],
       "field.keywordsPlaceholder": ["用逗号分隔", "Comma-separated"],
       "field.chapterTitle": ["章节标题", "Chapter title"],
+      "field.volume": ["所属卷", "Volume"],
       "field.chapterTitlePlaceholder": ["例如：雾起", "e.g. Mist Rising"],
 
       "modal.book.new": ["新建书籍", "New book"],
@@ -234,13 +234,13 @@ window.__ModuleLoader__.load({
       "toast.versionUsed": ["已使用该版本替换当前正文。", "Current prose replaced with the selected version."],
       "toast.versionRenamed": ["版本名称已更新。", "Version renamed."],
       "toast.versionDeleted": ["版本已删除。", "Version deleted."],
+      "toast.volumeCreated": ["已新建卷。", "Volume created."],
+      "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
       "toast.firstVersionSaved": ["已自动保存，并创建版本 {v}。", "Auto-saved and created version {v}."],
 
       "books.title": ["书架", "Bookshelf"],
       "books.subtitle": ["每本书都是独立的宇宙。书籍永久保留，不提供删除。", "Every book is its own universe. Books are kept permanently and cannot be deleted."],
-      "books.safetyTitle": ["数据安全", "Data safety"],
-      "books.safetyDesc": ["书籍不可删除；人物、设定与章节可归档而不丢失。没有版本时，首次非空正文会自动保存为版本 1；其余版本由你手动保存，可重命名或删除。当前正文和所有更改都会写入 DSH 本地存储。", "Books cannot be deleted; characters, settings, and chapters can be archived without loss. With no versions yet, the first non-empty prose auto-saves as version 1; later versions are saved manually and can be renamed or deleted. Current prose and every change are written to DSH local storage."],
       "books.backup": ["下载全部数据备份", "Download full backup"],
       "books.backupDesc": ["将当前所有书籍与版本导出为一个 JSON 备份文件。", "Exports every book and version into one JSON backup file."],
       "books.new": ["新建书籍", "New book"],
@@ -265,14 +265,13 @@ window.__ModuleLoader__.load({
       "dash.relationships": ["人物关系", "Relationships"],
       "dash.storylines": ["故事线", "Storylines"],
       "dash.stepCount": ["{count} 项", "{count} entries"],
-      "dash.portalsTitle": ["进入创作", "Enter the workspace"],
-      "dash.portalsDesc": ["四个核心空间，随时可以返回总览。", "Four core spaces. Return to Overview at any time."],
       "dash.portalWorld": ["世界观、规则与硬性约束", "World, rules, and hard constraints"],
-      "dash.portalCharacters": ["人物档案、动机与秘密", "Dossiers, motivations, and secrets"],
+      "dash.portalCharacters": ["人物档案、关系网络、动机与秘密", "Dossiers, relationship web, motives, and secrets"],
+      "dash.portalCharactersCount": ["{characters} 位人物 · {relations} 条关系", "{characters} characters · {relations} relationships"],
       "dash.portalStorylines": ["主线、支线与伏笔节拍", "Main arcs, subplots, and foreshadowing"],
       "dash.portalChapters": ["进入正文编辑器，继续写作", "Open the prose editor and keep writing"],
       "dash.moreTitle": ["更多入口", "More"],
-      "dash.moreDesc": ["管理人物关系，或把全书导出为 Word / PDF。", "Manage relationships or export the whole book as Word / PDF."],
+      "dash.moreDesc": ["把整本书导出为 Word 或 PDF。", "Export the whole book as Word or PDF."],
       "dash.recent": ["最近章节", "Recent chapters"],
       "dash.recentEmpty": ["还没有章节。先在“章节”中创建第一章，再开始写作。", "No chapters yet. Create the first one in Chapters, then start writing."],
       "dash.openChapter": ["打开章节", "Open chapter"],
@@ -280,8 +279,8 @@ window.__ModuleLoader__.load({
       "dash.noContent": ["待正文", "No prose"],
       "dash.contentV": ["正文 v{v}", "Prose v{v}"],
 
-      "characters.title": ["人物", "Characters"],
-      "characters.subtitle": ["记录每个人的动机、秘密与弧光；他们会连同关系网络一起进入每一次生成。", "Capture each person’s motives, secrets, and arc. They enter every generation together with the relationship web."],
+      "characters.title": ["人物与关系", "Characters & relationships"],
+      "characters.subtitle": ["记录每个人物的档案、动机与关系网络；人物与关系会一起进入每一次生成。", "Capture every character’s dossier, motives, and relationship web. Both enter every generation together."],
       "characters.add": ["新建人物", "New character"],
       "characters.search": ["搜索姓名、身份、动机…", "Search names, identities, motives…"],
       "characters.empty": ["还没有人物", "No characters yet"],
@@ -313,9 +312,6 @@ window.__ModuleLoader__.load({
 
       "world.title": ["世界观", "World bible"],
       "world.subtitle": ["这里的每一条有效设定都会进入全书每一次正文生成；硬性约束不可被单章覆盖。", "Every active entry here enters every prose generation in the book. Hard constraints cannot be overridden by a single chapter."],
-      "world.lockTitle": ["世界观锁", "World lock"],
-      "world.lockActive": ["已开启：全书的生成都会完整带入 {count} 条世界观设定及硬约束。", "On: all {count} active world entries and hard constraints are included in every generation."],
-      "world.lockEmpty": ["尚无设定。添加第一条后，它会自动贯穿全书。", "No entries yet. Once you add the first, it automatically applies across the whole book."],
       "world.add": ["新建世界观条目", "New world entry"],
       "world.noMatch": ["这个分类下暂时没有条目。", "There are no entries in this category yet."],
       "world.empty": ["世界还是一张白纸", "The world is still blank"],
@@ -326,7 +322,6 @@ window.__ModuleLoader__.load({
 
       "chapters.numberTitle": ["第 {n} 章 · {title}", "Chapter {n} · {title}"],
       "chapters.title": ["章节", "Chapters"],
-      "chapters.subtitle": ["正文修改会自动保存到当前正文。没有版本时，首次非空写入会自动创建版本 1；之后的版本只有点击“保存为新版本”才会创建。", "Prose edits are auto-saved to the current text. With no versions yet, the first non-empty save creates version 1; later versions are created only with “Save as new version”."],
       "chapters.add": ["新建章节", "New chapter"],
       "chapters.list": ["章节目录", "Chapter list"],
       "chapters.empty": ["还没有章节", "No chapters yet"],
@@ -340,6 +335,13 @@ window.__ModuleLoader__.load({
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
+      "chapters.addVolume": ["新建卷", "New volume"],
+      "chapters.volumeNameLabel": ["卷名", "Volume name"],
+      "chapters.volumeNamePlaceholder": ["例如：第二卷", "e.g. Volume II"],
+      "chapters.renameVolume": ["重命名卷", "Rename volume"],
+      "chapters.volumeChapterCount": ["{count} 章", "{count} chapters"],
+      "chapters.volumeEmpty": ["本卷还没有章节", "No chapters in this volume yet"],
+      "chapters.createVolumeAction": ["创建卷", "Create volume"],
       "chapters.context": ["{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线", "{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines"],
       "chapters.focus": ["AI 提示词", "AI prompt"],
       "chapters.focusPlaceholder": ["告诉 AI 如何改写、重写或续写这一章……", "Tell the AI how to rewrite, revise, or continue this chapter…"],
@@ -422,7 +424,7 @@ window.__ModuleLoader__.load({
     const STORY_TYPES = ["main", "subplot", "character", "romance", "foreshadow", "other"];
     const RELATION_KINDS = ["family", "mentor", "friend", "rival", "enemy", "lover", "ally", "subordinate", "other"];
     const WORLD_CATEGORIES = ["geography", "history", "system", "faction", "rule", "culture", "item", "other"];
-    const BOOK_ROUTES = new Set(["overview", "characters", "relationships", "storylines", "world", "chapters", "export"]);
+    const BOOK_ROUTES = new Set(["overview", "characters", "storylines", "world", "chapters", "export"]);
     const LIQUID_WORDS = [1500, 2500, 4000, 6000];
     const PROSE_AUTOSAVE_DELAY = 1500;
     // Browser-storage failures must not drop a draft while the client lives.
@@ -662,6 +664,7 @@ window.__ModuleLoader__.load({
       ],
       overview: ["M4 4h6.5v6.5H4z", "M13.5 4H20v6.5h-6.5z", "M4 13.5h6.5V20H4z", "M13.5 13.5H20V20h-6.5z"],
       books: ["M5.5 4.5H18a2 2 0 0 1 2 2v13H7.5a2.5 2.5 0 0 1-2-2.4z", "M5.5 4.5v12.6", "M9 8.5h7", "M9 12h5"],
+      volume: ["M4 5.5h6l2 2H20v11H4z", "M4 9.5h16", "M8 13h5"],
       characters: ["M9 11.3a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6z", "M3.3 20c.4-3.3 2.5-5.6 5.7-5.6s5.3 2.3 5.7 5.6", "M16.5 5.4a2.6 2.6 0 1 1 .1 5.2", "M17.2 14.6c1.9.5 3.1 2.3 3.4 5"],
       relationships: ["M7 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "M17 15.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z", "M8.8 8.8l6.4 3.4", "M4.2 18.2h5.3a3 3 0 0 0 2.6-1.5l1-1.8"],
       storylines: ["M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M19 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z", "M7 7l3 3", "M14 14l3 3"],
@@ -779,11 +782,6 @@ window.__ModuleLoader__.load({
 .ns-loading-mark { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--ns-accent-soft); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); animation: ns-breathe 1.8s ease-in-out infinite; }
 .ns-error-panel { max-width: 560px; margin: 10vh auto 0; text-align: center; padding: 32px; }
 .ns-error-panel .ns-empty-title { color: var(--ns-text); }
-.ns-safety { display: flex; align-items: flex-start; gap: 13px; padding: 16px 18px; border: 1px solid var(--ns-border); border-radius: 14px; background: color-mix(in srgb, var(--ns-surface) 72%, var(--ns-bg)); margin-bottom: 18px; }
-.ns-safety-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--ns-accent-soft); color: var(--ns-accent); }
-.ns-safety-body { min-width: 0; flex: 1; }
-.ns-safety-title { margin: 0 0 2px; font-size: 13px; font-weight: 600; }
-.ns-safety-desc { margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.75; }
 .ns-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .ns-book-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
 .ns-book-card:hover { border-color: var(--ns-border-strong); transform: translateY(-1px); box-shadow: 0 8px 28px color-mix(in srgb, var(--ns-text) 7%, transparent); }
@@ -851,6 +849,7 @@ window.__ModuleLoader__.load({
 .ns-input::placeholder, .ns-textarea::placeholder, .ns-search::placeholder { color: var(--ns-muted); opacity: 0.74; }
 .ns-textarea { resize: vertical; min-height: 72px; }
 .ns-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; align-items: start; }
+.ns-people-section + .ns-people-section { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--ns-border); }
 .ns-person-grid { align-items: stretch; grid-auto-rows: 1fr; }
 .ns-person-card { display: flex; flex-direction: column; height: 100%; padding: 16px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); min-width: 0; transition: border-color 130ms ease, transform 130ms ease; }
 .ns-person-card:hover, .ns-rel-card:hover, .ns-line-card:hover, .ns-world-card:hover { border-color: var(--ns-border-strong); }
@@ -886,11 +885,6 @@ window.__ModuleLoader__.load({
 .ns-line-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--ns-muted); font-size: 12px; }
 .ns-line-link-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
 .ns-line-link-label { color: var(--ns-muted); font-size: 11px; }
-.ns-lock-banner { display: flex; align-items: flex-start; gap: 12px; padding: 15px 17px; border: 1px solid var(--ns-accent-line); border-radius: 14px; background: var(--ns-accent-soft); margin-bottom: 16px; }
-.ns-lock-banner .ns-lock-iconbox { flex: none; width: 33px; height: 33px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: color-mix(in srgb, var(--ns-surface) 58%, transparent); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); }
-.ns-lock-banner-body { min-width: 0; }
-.ns-lock-banner-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--ns-text); }
-.ns-lock-banner-desc { margin: 3px 0 0; font-size: 12px; line-height: 1.7; color: var(--ns-text); opacity: 0.84; }
 .ns-filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .ns-filter-pill { border: 1px solid var(--ns-border-control); background: transparent; color: var(--ns-muted); font-size: 12px; line-height: 1.5; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
 .ns-filter-pill:hover { color: var(--ns-text); border-color: var(--ns-border-strong); background: var(--ns-surface); }
@@ -911,9 +905,20 @@ window.__ModuleLoader__.load({
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .ns-chapter-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ns-chapter-side { position: sticky; top: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; max-height: calc(100vh - 170px); display: flex; flex-direction: column; min-height: 0; }
-.ns-chapter-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
-.ns-chapter-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; margin: 0 -4px; padding: 0 4px 2px; }
+.ns-chapter-side-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ns-volume-list { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; min-height: 0; margin: 0 -4px; padding: 0 4px 2px; }
+.ns-volume-group { border-radius: 10px; }
+.ns-volume-head { display: flex; align-items: center; gap: 2px; }
+.ns-volume-toggle { display: flex; flex: 1; min-width: 0; align-items: center; gap: 5px; padding: 7px 5px; border: 0; border-radius: 8px; background: transparent; color: var(--ns-text); text-align: left; cursor: pointer; }
+.ns-volume-toggle:hover { background: var(--ns-surface-2); }
+.ns-volume-caret { display: inline-flex; color: var(--ns-muted); transition: transform 150ms ease; }
+.ns-volume-caret-collapsed { transform: rotate(-90deg); }
+.ns-volume-title { min-width: 0; flex: 1; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-volume-count { flex: none; color: var(--ns-muted); font-size: 10px; white-space: nowrap; }
+.ns-volume-chapters { display: flex; flex-direction: column; gap: 2px; margin: 0 0 6px 10px; padding-left: 6px; border-left: 1px solid var(--ns-border); }
+.ns-volume-empty { margin: 4px 8px 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-chapter-item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ns-text); cursor: pointer; }
 .ns-chapter-item:hover:not(:disabled) { background: var(--ns-surface-2); border-color: var(--ns-border); }
 .ns-chapter-item:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -1061,7 +1066,7 @@ window.__ModuleLoader__.load({
 .ns-crumb-link:hover { color: var(--ns-text); background: var(--ns-surface-2); }
 .ns-crumb-sep { color: var(--ns-border-strong); }
 .ns-crumb-current { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 6px; color: var(--ns-text); font-weight: 600; overflow-wrap: anywhere; }
-.ns-card, .ns-panel, .ns-hero, .ns-stat, .ns-safety, .ns-backup-row, .ns-chapter-side, .ns-modal, .ns-modal-head, .ns-modal-actions, .ns-gen-panel, .ns-version-card { transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease; }
+.ns-card, .ns-panel, .ns-hero, .ns-stat, .ns-backup-row, .ns-chapter-side, .ns-modal, .ns-modal-head, .ns-modal-actions, .ns-gen-panel, .ns-version-card { transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease; }
 .ns-chip, .ns-filter-pill, .ns-theme-option, .ns-theme-switch { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 .ns-select-caret { transition: color 240ms ease, opacity 160ms ease; }
 .ns-modal-icon { transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease; }
@@ -1319,7 +1324,7 @@ window.__ModuleLoader__.load({
       const [errorField, setErrorField] = useState(null);
       const [confirmClose, setConfirmClose] = useState(false);
       const fields = useMemo(() => buildFields(kind, record, data, book, t, isNew), [kind, record, data, book, t, isNew]);
-      const [values, setValues] = useState(() => initialValues(fields, record));
+      const [values, setValues] = useState(() => initialValues(fields, record, modal.defaults));
       const baselineRef = useRef(JSON.stringify(values));
       const dirty = JSON.stringify(values) !== baselineRef.current;
 
@@ -1491,17 +1496,22 @@ window.__ModuleLoader__.load({
           ...(!isNew ? [archived] : []),
         ];
       }
+      const volumes = (data ? data.volumes : []).filter(item => item.bookId === bookId)
+        .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       return [
         { key: "title", labelKey: "field.chapterTitle", type: "text", required: true, full: true, placeholderKey: "field.chapterTitlePlaceholder" },
+        { key: "volumeId", labelKey: "field.volume", type: "select", required: true, full: true, defaultValue: volumes[0] ? volumes[0].id : "", options: volumes.map(item => ({ value: item.id, label: item.title })) },
         { key: "order", labelKey: "field.order", type: "number", hintKey: "field.orderHint" },
         ...(!isNew ? [archived] : []),
       ];
     }
 
-    function initialValues(fields, record) {
+    function initialValues(fields, record, defaults = null) {
       const values = {};
       for (const field of fields) {
-        let value = record && record[field.key] !== undefined ? record[field.key] : field.defaultValue;
+        let value = record && record[field.key] !== undefined
+          ? record[field.key]
+          : defaults && defaults[field.key] !== undefined ? defaults[field.key] : field.defaultValue;
         if (field.type === "tags") value = Array.isArray(value) ? value.join(", ") : (value || "");
         else if (field.type === "chips") value = Array.isArray(value) ? value.slice() : [];
         else if (field.type === "checkbox") value = !!value;
@@ -1560,11 +1570,6 @@ window.__ModuleLoader__.load({
           subtitle: t("books.subtitle"),
           actions: books.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onNewBook }, t("books.new")) : null,
         }),
-        h("div", { className: "ns-safety" },
-          h("span", { className: "ns-safety-icon" }, h(Icon, { name: "lock", size: 17 })),
-          h("div", { className: "ns-safety-body" },
-            h("p", { className: "ns-safety-title" }, t("books.safetyTitle")),
-            h("p", { className: "ns-safety-desc" }, t("books.safetyDesc")))),
         books.length === 0
           ? h(EmptyState, {
               icon: "books", title: t("books.noBooksTitle"), desc: t("books.noBooksDesc"), large: true,
@@ -1612,7 +1617,7 @@ window.__ModuleLoader__.load({
       ];
       const portals = [
         { key: "world", label: t("tabs.world"), desc: t("dash.portalWorld"), count: metrics.worldEntries },
-        { key: "characters", label: t("tabs.characters"), desc: t("dash.portalCharacters"), count: metrics.characters },
+        { key: "characters", label: t("tabs.characters"), desc: t("dash.portalCharacters"), count: metrics.characters, detail: t("dash.portalCharactersCount", { characters: metrics.characters, relations: metrics.relationships }) },
         { key: "storylines", label: t("tabs.storylines"), desc: t("dash.portalStorylines"), count: metrics.storylines },
         { key: "chapters", label: t("tabs.chapters"), desc: t("dash.portalChapters"), count: metrics.chapters },
       ];
@@ -1638,17 +1643,13 @@ window.__ModuleLoader__.load({
             h("span", { className: "ns-stat-value" }, item.value),
             h("span", { className: "ns-stat-label" }, item.label)))),
         h("section", { className: "ns-portal-section" },
-          h("div", { className: "ns-section-head" },
-            h("div", null,
-              h("h3", { className: "ns-section-title" }, t("dash.portalsTitle")),
-              h("p", { className: "ns-section-desc" }, t("dash.portalsDesc")))),
           h("div", { className: "ns-portal-grid" },
             portals.map(portal => h("button", {
               key: portal.key, type: "button", className: "ns-portal", onClick: () => onNavigate(portal.key),
             },
               h("span", { className: "ns-portal-icon" }, h(Icon, { name: portal.key, size: 20 })),
               h("span", { className: "ns-portal-title" }, portal.label),
-              h("span", { className: "ns-portal-count" }, t("dash.stepCount", { count: portal.count })),
+              h("span", { className: "ns-portal-count" }, portal.detail || t("dash.stepCount", { count: portal.count })),
               h("span", { className: "ns-portal-desc" }, portal.desc),
               h("span", { className: "ns-portal-arrow" }, h(Icon, { name: "arrowRight", size: 15 })))))),
         h("div", { className: "ns-dash-grid" },
@@ -1676,7 +1677,6 @@ window.__ModuleLoader__.load({
               h("div", null, h("h3", { className: "ns-section-title" }, t("dash.moreTitle")))),
             h("p", { className: "ns-section-desc" }, t("dash.moreDesc")),
             h("div", { className: "ns-overview-links" },
-              h(Button, { icon: "relationships", onClick: () => onNavigate("relationships") }, t("tabs.relationships")),
               h(Button, { icon: "export", onClick: () => onNavigate("export") }, t("tabs.export"))))));
     }
 
@@ -1790,6 +1790,18 @@ window.__ModuleLoader__.load({
               })));
     }
 
+    function People({ t, data, book, onAddCharacter, onEditCharacter, onAddRelationship, onEditRelationship }) {
+      return h("div", { className: "ns-people-page" },
+        h("div", { className: "ns-people-section" },
+          h(Characters, {
+            t, data, book, onAdd: onAddCharacter, onEdit: onEditCharacter,
+          })),
+        h("div", { className: "ns-people-section" },
+          h(Relationships, {
+            t, data, book, onAdd: onAddRelationship, onEdit: onEditRelationship,
+          })));
+    }
+
     function Storylines({ t, data, book, onAdd, onEdit }) {
       const [showArchived, setShowArchived] = useState(false);
       const all = data.storylines.filter(item => item.bookId === book.id);
@@ -1850,7 +1862,6 @@ window.__ModuleLoader__.load({
       const [filter, setFilter] = useState("all");
       const all = data.worldEntries.filter(item => item.bookId === book.id);
       const archivedCount = all.filter(item => item.archived).length;
-      const activeCount = all.length - archivedCount;
       const base = all.filter(item => showArchived || !item.archived);
       const presentCategories = Array.from(new Set(base.map(item => item.category)));
       const effectiveFilter = filter !== "all" && presentCategories.includes(filter) ? filter : "all";
@@ -1862,11 +1873,6 @@ window.__ModuleLoader__.load({
           title: t("world.title"), subtitle: t("world.subtitle"),
           actions: all.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onAdd }, t("world.add")) : null,
         }),
-        h("div", { className: "ns-lock-banner" },
-          h("span", { className: "ns-lock-iconbox" }, h(Icon, { name: "lock", size: 17 })),
-          h("div", { className: "ns-lock-banner-body" },
-            h("p", { className: "ns-lock-banner-title" }, t("world.lockTitle")),
-            h("p", { className: "ns-lock-banner-desc" }, activeCount > 0 ? t("world.lockActive", { count: activeCount }) : t("world.lockEmpty")))),
         h("div", { className: "ns-filter-row", role: "group", "aria-label": t("field.category") },
           h("button", { type: "button", className: "ns-filter-pill", "aria-pressed": effectiveFilter === "all", onClick: () => setFilter("all") }, t("common.all") + " · " + base.length),
           presentCategories.map(category => h("button", {
@@ -1915,6 +1921,8 @@ window.__ModuleLoader__.load({
       const archivedCount = chaptersAll.filter(item => item.archived).length;
       const jumpNonce = jump ? jump.nonce : null;
       const chapterIdsKey = chaptersAll.map(item => item.id).join("|");
+      const volumesForBook = (data.volumes || []).filter(item => item.bookId === book.id)
+        .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       const versionCounts = new Map();
       for (const version of data.chapterVersions) versionCounts.set(version.chapterId, (versionCounts.get(version.chapterId) || 0) + 1);
 
@@ -1933,6 +1941,10 @@ window.__ModuleLoader__.load({
       const [versionBusy, setVersionBusy] = useState(false);
       const [versionDialog, setVersionDialog] = useState(null);
       const [generationConfirm, setGenerationConfirm] = useState(false);
+      const [volumeDialog, setVolumeDialog] = useState(null);
+      const [volumeBusy, setVolumeBusy] = useState(false);
+      const [volumeName, setVolumeName] = useState("");
+      const [collapsedVolumes, setCollapsedVolumes] = useState(() => new Set());
       const [renameValue, setRenameValue] = useState("");
       const [exporting, setExporting] = useState(null);
       const [clock, setClock] = useState(Date.now());
@@ -1946,6 +1958,8 @@ window.__ModuleLoader__.load({
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
       const selected = selectedChapter || null;
       const selectedKey = selected ? selected.id : null;
+      const defaultVolumeId = volumesForBook[0]?.id || null;
+      const selectedVolumeId = selected ? (selected.volumeId || defaultVolumeId) : defaultVolumeId;
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
       const jobError = job && !job.running && job.error ? job.error : "";
@@ -1980,6 +1994,16 @@ window.__ModuleLoader__.load({
         setVersionDialog(null);
         setGenerationConfirm(false);
       }, [selectedKey]);
+
+      useEffect(() => {
+        if (!selectedVolumeId) return;
+        setCollapsedVolumes(previous => {
+          if (!previous.has(selectedVolumeId)) return previous;
+          const next = new Set(previous);
+          next.delete(selectedVolumeId);
+          return next;
+        });
+      }, [selectedKey, selectedVolumeId]);
 
       useEffect(() => {
         if (!runningJobStart) return undefined;
@@ -2038,10 +2062,10 @@ window.__ModuleLoader__.load({
       const autoFailedForPending = !!(pendingProse && autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingProse.text);
       const autoSavedForPending = !!(pendingProse && autoForSelected && autoForSelected.status === "saved" && autoForSelected.savedText === pendingProse.text);
       const autoBlockText = autoFailedForPending ? t("chapters.autoSaveFailed") : t("chapters.autoSaveBlock");
-      const editorBusy = savingVersion || versionBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm;
+      const editorBusy = savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm || !!volumeDialog;
       const actionsBusy = editorBusy || autoSaving;
-      const listLocked = autoSaving || savingVersion || versionBusy || exporting !== null || !!versionDialog || generationConfirm;
-      const versionActionsDisabled = archived || autoSaving || dirtyProse || savingVersion || versionBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm;
+      const listLocked = autoSaving || savingVersion || versionBusy || volumeBusy || exporting !== null || !!versionDialog || generationConfirm || !!volumeDialog;
+      const versionActionsDisabled = archived || autoSaving || dirtyProse || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm || !!volumeDialog;
       const versionActionsTitle = archived
         ? t("chapters.archivedBanner")
         : (autoSaving || dirtyProse) ? autoBlockText
@@ -2050,7 +2074,7 @@ window.__ModuleLoader__.load({
         ? ""
         : (autoSaving || dirtyProse) ? autoBlockText
           : runningJob ? t("chapters.generatingContent") : "";
-      const canSaveVersion = !archived && !autoSaving && !savingVersion && !versionBusy && exporting === null && !runningJob && !versionDialog && !generationConfirm
+      const canSaveVersion = !archived && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !versionDialog && !generationConfirm && !volumeDialog
         && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
       const canGenerate = !!(models && models.available && chosenModel && !archived && !editorBusy && !autoSaving && !dirtyProse);
       const generationTitle = archived
@@ -2077,6 +2101,10 @@ window.__ModuleLoader__.load({
                 ? h(Badge, { tone: "success" }, t("chapters.autoSaveSaved"))
                 : h(Badge, { tone: "idle" }, t("chapters.noProse"));
       const visibleChapters = chaptersAll.filter(item => showArchived || !item.archived || item.id === selectedId);
+      const volumeGroups = volumesForBook.map(volume => ({
+        ...volume,
+        chapters: visibleChapters.filter(chapter => (chapter.volumeId || defaultVolumeId) === volume.id),
+      }));
       const elapsedSeconds = runningJob ? Math.max(0, Math.floor((clock - runningJob.startedAt) / 1000)) : 0;
       const metrics = bookMetrics(data, book.id);
       const versionDialogVersion = versionDialog ? versionDialog.version : null;
@@ -2319,6 +2347,40 @@ window.__ModuleLoader__.load({
         }
       }
 
+      function openVolumeDialog(kind, volume = null) {
+        if (actionsBusy) return;
+        setVolumeName(kind === "rename" ? volume.title : "");
+        setVolumeDialog({ kind, volume });
+      }
+
+      async function submitVolume() {
+        if (!volumeDialog || volumeBusy) return;
+        const title = volumeName.trim();
+        if (!title) return;
+        setVolumeBusy(true);
+        try {
+          const result = volumeDialog.kind === "create"
+            ? await apiRequest("/volumes", { method: "POST", body: { bookId: book.id, title } })
+            : await apiRequest("/volumes/" + encodeURIComponent(volumeDialog.volume.id), { method: "POST", body: { title } });
+          if (volumeDialog.kind === "create" && result && result.id) {
+            setCollapsedVolumes(previous => {
+              if (!previous.has(result.id)) return previous;
+              const next = new Set(previous);
+              next.delete(result.id);
+              return next;
+            });
+          }
+          notifyDataChanged();
+          await refresh(true);
+          setVolumeDialog(null);
+          notify(t(volumeDialog.kind === "create" ? "toast.volumeCreated" : "toast.volumeRenamed"), "success");
+        } catch (error) {
+          notify(errorText(t, error), "error");
+        } finally {
+          if (mountedRef.current) setVolumeBusy(false);
+        }
+      }
+
       function launchGeneration() {
         if (!selected || archived || !chosenModel) return;
         onGenerate(selected.id, {
@@ -2393,41 +2455,66 @@ window.__ModuleLoader__.load({
             h("pre", { className: "ns-version-preview" }, version.content)));
       }
 
+      function toggleVolume(volumeId) {
+        setCollapsedVolumes(previous => {
+          const next = new Set(previous);
+          if (next.has(volumeId)) next.delete(volumeId);
+          else next.add(volumeId);
+          return next;
+        });
+      }
+
+      function chapterItem(chapter) {
+        const prose = String(chapter.proseContent || "");
+        const versionCount = versionCounts.get(chapter.id) || 0;
+        const isSelected = chapter.id === selectedId;
+        const isRunning = !!(generationJobs && generationJobs[chapter.id] && generationJobs[chapter.id].running);
+        return h("button", {
+          key: chapter.id, type: "button", disabled: listLocked && !isSelected,
+          className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
+          "aria-current": isSelected ? "true" : undefined,
+          onClick: () => void selectChapter(chapter.id),
+        },
+          h("span", { className: "ns-chapter-item-top" },
+            h("span", { className: "ns-chapter-no" }, chapter.order),
+            h("span", { className: "ns-chapter-name" }, chapter.title),
+            isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
+            chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
+          h("span", { className: "ns-chapter-meta" },
+            h("span", null, prose.trim() ? t("common.words", { count: countChars(prose) }) : t("chapters.noProse")),
+            " · ", t("chapters.versionCount", { count: versionCount })));
+      }
+
       return h(React.Fragment, null,
         h("div", null,
-          h(PageHead, {
-            title: t("chapters.title"), subtitle: t("chapters.subtitle"),
-            actions: chaptersAll.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter, disabled: actionsBusy }, t("chapters.add")) : null,
-          }),
-          chaptersAll.length === 0
-            ? h(EmptyState, {
-                icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc"), large: true,
-                action: h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter }, t("chapters.add")),
-              })
-            : h("div", { className: "ns-chapter-layout" },
+          h("div", { className: "ns-chapter-layout" },
                 h("aside", { className: "ns-chapter-side" },
                   h("div", { className: "ns-chapter-side-head" },
-                    h("h3", { className: "ns-chapter-side-title" }, t("chapters.list"))),
-                  h("div", { className: "ns-chapter-list", "aria-label": t("chapters.list") },
-                    visibleChapters.map(chapter => {
-                      const prose = String(chapter.proseContent || "");
-                      const versionCount = versionCounts.get(chapter.id) || 0;
-                      const isSelected = chapter.id === selectedId;
-                      const isRunning = !!(generationJobs && generationJobs[chapter.id] && generationJobs[chapter.id].running);
-                      return h("button", {
-                        key: chapter.id, type: "button", disabled: listLocked && !isSelected,
-                        className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
-                        "aria-current": isSelected ? "true" : undefined,
-                        onClick: () => void selectChapter(chapter.id),
-                      },
-                        h("span", { className: "ns-chapter-item-top" },
-                          h("span", { className: "ns-chapter-no" }, chapter.order),
-                          h("span", { className: "ns-chapter-name" }, chapter.title),
-                          isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
-                          chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
-                        h("span", { className: "ns-chapter-meta" },
-                          h("span", null, prose.trim() ? t("common.words", { count: countChars(prose) }) : t("chapters.noProse")),
-                          " · ", t("chapters.versionCount", { count: versionCount })));
+                    h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
+                    h("div", { className: "ns-chapter-side-actions" },
+                      h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId), disabled: actionsBusy }, t("chapters.add")),
+                      h(Button, { size: "sm", tone: "ghost", icon: "volume", onClick: () => openVolumeDialog("create"), disabled: actionsBusy }, t("chapters.addVolume")))),
+                  h("div", { className: "ns-volume-list", "aria-label": t("chapters.list") },
+                    volumeGroups.map(volume => {
+                      const isCollapsed = collapsedVolumes.has(volume.id);
+                      return h("section", { key: volume.id, className: "ns-volume-group" },
+                        h("div", { className: "ns-volume-head" },
+                          h("button", {
+                            type: "button", className: "ns-volume-toggle", "aria-expanded": !isCollapsed,
+                            "aria-controls": "ns-volume-panel-" + volume.id,
+                            onClick: () => toggleVolume(volume.id),
+                          },
+                            h("span", { className: "ns-volume-caret" + (isCollapsed ? " ns-volume-caret-collapsed" : "") }, h(Icon, { name: "chevronDown", size: 14 })),
+                            h("span", { className: "ns-volume-title" }, volume.title),
+                            h("span", { className: "ns-volume-count" }, t("chapters.volumeChapterCount", { count: volume.chapters.length }))),
+                          h(IconButton, {
+                            label: t("chapters.renameVolume") + " · " + volume.title, icon: "edit", size: "sm",
+                            onClick: () => openVolumeDialog("rename", volume), disabled: listLocked,
+                          })),
+                        !isCollapsed ? h("div", { id: "ns-volume-panel-" + volume.id, className: "ns-volume-chapters" },
+                          volume.chapters.length > 0
+                            ? volume.chapters.map(chapterItem)
+                            : h("p", { className: "ns-volume-empty" }, t("chapters.volumeEmpty"))) : null);
                     })),
                   archivedCount > 0 ? h("div", { className: "ns-chapter-list-foot" },
                     h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
@@ -2525,7 +2612,9 @@ window.__ModuleLoader__.load({
                     versions.length === 0
                       ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
                       : h("div", { className: "ns-version-list" }, versions.map(versionCard))) : null)
-                  : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") })),
+                  : chaptersAll.length === 0
+                    ? h(EmptyState, { icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc") })
+                    : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") })),
           null),
         versionDialog ? h(Modal, {
           title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),
@@ -2569,7 +2658,26 @@ window.__ModuleLoader__.load({
               onClick: () => { setGenerationConfirm(false); launchGeneration(); },
             }, t("chapters.generateConfirmAction")),
           ],
-        }, h("p", { className: "ns-modal-body-copy" }, t("chapters.generateConfirm"))) : null);
+        }, h("p", { className: "ns-modal-body-copy" }, t("chapters.generateConfirm"))) : null,
+        volumeDialog ? h(Modal, {
+          title: t(volumeDialog.kind === "create" ? "chapters.addVolume" : "chapters.renameVolume"),
+          icon: "volume", t, narrow: true, busy: volumeBusy,
+          onClose: () => { if (!volumeBusy) setVolumeDialog(null); },
+          footer: [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!volumeBusy) setVolumeDialog(null); }, disabled: volumeBusy }, t("common.cancel")),
+            h(Button, {
+              key: "save", tone: "primary", icon: "save", onClick: () => void submitVolume(),
+              disabled: volumeBusy || !volumeName.trim(),
+            }, volumeBusy ? t("common.saving") : t(volumeDialog.kind === "create" ? "chapters.createVolumeAction" : "common.save")),
+          ],
+        }, h("div", { className: "ns-field" },
+          h("label", { className: "ns-field-label", htmlFor: "ns-volume-name" }, t("chapters.volumeNameLabel")),
+          h("input", {
+            id: "ns-volume-name", className: "ns-input", type: "text", maxLength: 120, value: volumeName,
+            placeholder: t("chapters.volumeNamePlaceholder"), disabled: volumeBusy, "data-autofocus": "true",
+            onChange: event => setVolumeName(event.target.value),
+            onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); void submitVolume(); } },
+          }))) : null);
     }
 
     function ExportPage({ t, data, book, notify, downloadExport, onGoChapters }) {
@@ -2859,13 +2967,13 @@ window.__ModuleLoader__.load({
         setPage("chapters");
       }
 
-      function openModal(type, record = null) {
+      function openModal(type, record = null, defaults = null) {
         if (modalCloseTimerRef.current) {
           window.clearTimeout(modalCloseTimerRef.current);
           modalCloseTimerRef.current = null;
         }
         setModalClosing(false);
-        setModal({ type, record });
+        setModal({ type, record, defaults });
       }
 
       function closeModalAnimated() {
@@ -3013,14 +3121,10 @@ window.__ModuleLoader__.load({
           onOpenChapter: openChapter,
         });
       } else if (activePage === "characters") {
-        content = h(Characters, {
+        content = h(People, {
           key: "characters-" + currentBook.id, t, data, book: currentBook,
-          onAdd: () => openModal("character"), onEdit: person => openModal("character", person),
-        });
-      } else if (activePage === "relationships") {
-        content = h(Relationships, {
-          key: "relationships-" + currentBook.id, t, data, book: currentBook,
-          onAdd: () => openModal("relationship"), onEdit: relation => openModal("relationship", relation),
+          onAddCharacter: () => openModal("character"), onEditCharacter: person => openModal("character", person),
+          onAddRelationship: () => openModal("relationship"), onEditRelationship: relation => openModal("relationship", relation),
         });
       } else if (activePage === "storylines") {
         content = h(Storylines, {
@@ -3036,7 +3140,7 @@ window.__ModuleLoader__.load({
         content = h(Chapters, {
           key: "chapters-" + currentBook.id, t, data, book: currentBook, locale,
           models, modelsLoading, chosenModel: selectedModel,
-          onAddChapter: () => openModal("chapter"), onEditChapter: chapter => openModal("chapter", chapter),
+          onAddChapter: volumeId => openModal("chapter", null, volumeId ? { volumeId } : null), onEditChapter: chapter => openModal("chapter", chapter),
           refresh, notify, downloadExport, jump, onJumpConsumed: () => setJump(null),
           generationJobs, onGenerate: startGeneration, onDismissGenerationError: dismissGenerationError,
         });
@@ -3081,7 +3185,7 @@ window.__ModuleLoader__.load({
                 }) : null,
                 content)))),
         modal ? h(EntityModal, {
-          key: modal.type + "-" + (modal.record ? modal.record.id : "new"),
+          key: modal.type + "-" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
           t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
         }) : null,
         toast ? h("div", { className: "ns-toast" + (toast.tone === "error" ? " ns-toast-error" : ""), role: toast.tone === "error" ? "alert" : "status", "aria-live": toast.tone === "error" ? "assertive" : "polite" },

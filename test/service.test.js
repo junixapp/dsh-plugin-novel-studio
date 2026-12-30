@@ -230,6 +230,64 @@ test('older chapter records without proseContent fall back to selected or latest
   assert.match(prompt.user, /【当前正文】\n旧版二。/)
 })
 
+test('every book gets a default first volume and older chapters migrate into it', async () => {
+  const { service, domain } = makeService()
+  const book = await service.createBook({ title: '分卷测试' })
+  let state = await service.listState()
+  let volumes = state.volumes.filter(item => item.bookId === book.id)
+  assert.equal(volumes.length, 1)
+  assert.equal(volumes[0].title, '第一卷')
+  assert.equal(volumes[0].order, 1)
+
+  const chapter = await service.createChapter({ bookId: book.id, title: '第一章' })
+  assert.equal(chapter.volumeId, volumes[0].id)
+  state = await service.listState()
+  assert.equal(state.chapters.find(item => item.id === chapter.id).volumeId, volumes[0].id)
+
+  // Simulate records written before volumes existed.
+  const oldVolumeId = volumes[0].id
+  domain.data.get('chapters').get(chapter.id).volumeId = null
+  domain.data.get('volumes').delete(oldVolumeId)
+  state = await service.listState()
+  volumes = state.volumes.filter(item => item.bookId === book.id)
+  assert.equal(volumes.length, 1)
+  assert.notEqual(volumes[0].id, oldVolumeId)
+  assert.equal(volumes[0].title, '第一卷')
+  assert.equal(state.chapters.find(item => item.id === chapter.id).volumeId, volumes[0].id)
+})
+
+test('volumes can be created and renamed, and chapters can belong to or move between them', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  assert.equal(first.title, '第一卷')
+  assert.equal((await service.listState()).chapters.find(item => item.id === seeded.chapter1.id).volumeId, first.id)
+
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  assert.equal(second.order, 2)
+  const renamed = await service.updateVolume(second.id, { title: '风起卷' })
+  assert.equal(renamed.title, '风起卷')
+  assert.equal(renamed.id, second.id)
+  await assert.rejects(service.createVolume({ bookId: seeded.book.id, title: '   ' }), /卷名不能为空/)
+  await assert.rejects(service.updateVolume(second.id, { title: '   ' }), /卷名不能为空/)
+
+  const createdInSecond = await service.createChapter({ bookId: seeded.book.id, title: '第二章', volumeId: second.id })
+  assert.equal(createdInSecond.volumeId, second.id)
+  const moved = await service.updateChapter(seeded.chapter1.id, { volumeId: second.id })
+  assert.equal(moved.volumeId, second.id)
+
+  const otherBook = await service.createBook({ title: '另一本' })
+  const otherVolume = await service.createVolume({ bookId: otherBook.id, title: '别卷' })
+  await assert.rejects(service.createChapter({ bookId: seeded.book.id, title: '错卷', volumeId: otherVolume.id }), /所属卷/)
+  await assert.rejects(service.updateChapter(seeded.chapter1.id, { volumeId: otherVolume.id }), /所属卷/)
+  await assert.rejects(service.createChapter({ bookId: seeded.book.id, title: '错卷', volumeId: 'vol_missing' }), /所属卷/)
+
+  const backup = await service.backup()
+  assert.equal(backup.data.volumes.some(item => item.id === first.id && item.title === '第一卷'), true)
+  assert.equal(backup.data.volumes.some(item => item.id === second.id && item.title === '风起卷'), true)
+  assert.equal(backup.data.chapters.find(item => item.id === seeded.chapter1.id).volumeId, second.id)
+})
+
 test('AI prose replaces current prose and creates version 1 only when the chapter has no versions', async () => {
   const texts = ['第一次 AI 正文。', '第二次 AI 正文。', '第二章第一次 AI 正文。']
   let call = 0
@@ -444,6 +502,18 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   for (const action of ['use_version', 'rename_version', 'delete_version']) {
     assert.match(tool.description, new RegExp(action))
   }
+  for (const action of ['create_volume', 'update_volume']) {
+    assert.match(tool.description, new RegExp(action))
+  }
+
+  const firstVolume = (await tool.execute({ action: 'get_book', bookId: seeded.book.id })).volumes[0]
+  assert.equal(firstVolume.title, '第一卷')
+  const newVolume = await tool.execute({ action: 'create_volume', bookId: seeded.book.id, title: '工具卷二' })
+  assert.equal(newVolume.volume.title, '工具卷二')
+  const renamedVolume = await tool.execute({ action: 'update_volume', volumeId: newVolume.volume.id, title: '工具卷名' })
+  assert.equal(renamedVolume.volume.title, '工具卷名')
+  const chapterInVolume = await tool.execute({ action: 'create_chapter', bookId: seeded.book.id, title: '卷内新章', volumeId: newVolume.volume.id })
+  assert.equal(chapterInVolume.chapter.volumeId, newVolume.volume.id)
 
   const saved = await tool.execute({ action: 'save_content', chapterId: seeded.chapter1.id, content: '手动版本一。' })
   assert.equal(saved.version.versionNo, 1)
@@ -470,6 +540,9 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   const created = await tool.execute({ action: 'create_chapter', bookId: seeded.book.id, title: '工具新章' })
   assert.equal('selectedOutlineVersionId' in created.chapter, false)
   assert.equal(created.chapter.proseContent, null)
+  assert.equal(created.chapter.volumeId, firstVolume.id)
+  const moved = await tool.execute({ action: 'update_chapter', chapterId: created.chapter.id, volumeId: newVolume.volume.id })
+  assert.equal(moved.chapter.volumeId, newVolume.volume.id)
   const generated = await tool.execute({ action: 'generate_content', chapterId: created.chapter.id, focus: '工具生成' })
   assert.equal(generated.version.versionNo, 1)
   assert.equal('outlineVersionId' in generated.version, false)
@@ -481,6 +554,7 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   assert.equal(book.chapterVersions.every(item => !('outlineVersionId' in item)), true)
   assert.equal('outlineVersions' in (await tool.execute({ action: 'list_books' })).books[0], false)
   assert.equal('outlineVersions' in (await tool.execute({ action: 'list_books' })).books[0].counts, false)
+  assert.equal((await tool.execute({ action: 'list_books' })).books[0].counts.volumes, 2)
 })
 
 test('docx generation handles blank lines, XML-sensitive text and long unicode content', () => {
@@ -540,6 +614,19 @@ test('HTTP API is owner-only and exposes current prose plus version rename and d
   const chapterResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters', body: { bookId: book.id, title: '接口第一章' } })
   assert.equal(chapterResponse.statusCode, 200)
   const chapter = chapterResponse.json
+  const volumeState = await request(handler, { url: '/api/novel-studio/state' })
+  const firstVolume = volumeState.json.volumes.find(item => item.bookId === book.id)
+  assert.equal(firstVolume.title, '第一卷')
+  assert.equal(chapter.volumeId, firstVolume.id)
+  const newVolumeResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/volumes', body: { bookId: book.id, title: '接口卷二' } })
+  assert.equal(newVolumeResponse.statusCode, 200)
+  assert.equal(newVolumeResponse.json.title, '接口卷二')
+  const renameVolumeResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/volumes/' + newVolumeResponse.json.id, body: { title: '接口风起卷' } })
+  assert.equal(renameVolumeResponse.statusCode, 200)
+  assert.equal(renameVolumeResponse.json.title, '接口风起卷')
+  const secondChapter = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters', body: { bookId: book.id, title: '接口第二章', volumeId: newVolumeResponse.json.id } })
+  assert.equal(secondChapter.statusCode, 200)
+  assert.equal(secondChapter.json.volumeId, newVolumeResponse.json.id)
   const proseUrl = '/api/novel-studio/chapters/' + chapter.id + '/prose'
   const firstAuto = await request(handler, { method: 'POST', url: proseUrl, body: { content: '自动保存的当前正文。' } })
   assert.equal(firstAuto.statusCode, 200)
@@ -578,6 +665,7 @@ test('HTTP API is owner-only and exposes current prose plus version rename and d
   assert.equal(backupResponse.statusCode, 200)
   assert.equal(backupResponse.json.format, 'novel-studio-backup')
   assert.equal(backupResponse.json.data.chapterVersions.length, 1)
+  assert.equal(backupResponse.json.data.volumes.filter(item => item.bookId === book.id).length, 2)
   const tooLarge = await request(handler, { method: 'POST', url: '/api/novel-studio/books', body: { title: 'x'.repeat(200), styleGuide: 'y'.repeat(30_000) } })
   assert.equal(tooLarge.statusCode, 400)
   assert.equal(tooLarge.json.error.code, 'validation')

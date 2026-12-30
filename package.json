@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-novel-studio",
   "version": "1.0.0",
-  "description": "Novel Studio for DeepSeek Harness: manage books, characters, relationships, storylines, and a whole-book world bible; auto-save current chapter prose, generate replacements, keep renameable prose versions, and export Word and PDF.",
+  "description": "Novel Studio for DeepSeek Harness: manage permanent books, characters and relationships, storylines, chapters organized into volumes, and a whole-book world bible; auto-save current prose, keep renameable versions, and export Word and PDF.",
   "type": "module",
   "license": "MIT",
   "author": "junixapp",

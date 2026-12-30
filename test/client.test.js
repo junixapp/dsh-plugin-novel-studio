@@ -77,7 +77,7 @@ test('client dictionaries have matching zh/en pairs and cover every literal t() 
     assert.ok(key in strings, `missing dictionary key: ${key}`)
   }
   const dynamic = []
-  for (const key of ['overview', 'books', 'characters', 'relationships', 'storylines', 'world', 'chapters', 'export']) dynamic.push('tabs.' + key)
+  for (const key of ['overview', 'books', 'characters', 'storylines', 'world', 'chapters', 'export']) dynamic.push('tabs.' + key)
   for (const key of ['planning', 'writing', 'revising', 'done', 'paused', 'planned', 'active', 'resolved']) dynamic.push('status.' + key)
   for (const key of ['main', 'subplot', 'character', 'romance', 'foreshadow', 'other']) dynamic.push('story.type.' + key)
   for (const key of ['family', 'mentor', 'friend', 'rival', 'enemy', 'lover', 'ally', 'subordinate', 'other']) dynamic.push('relation.kind.' + key)
@@ -102,7 +102,7 @@ test('navigation is shelf-first, then overview with four core portals and no top
   const appEnd = source.indexOf('class StudioErrorBoundary', appStart)
   assert.ok(appStart > 0 && appEnd > appStart)
   const app = source.slice(appStart, appEnd)
-  assert.match(source, /const BOOK_ROUTES = new Set\(\["overview", "characters", "relationships", "storylines", "world", "chapters", "export"\]\);/)
+  assert.match(source, /const BOOK_ROUTES = new Set\(\["overview", "characters", "storylines", "world", "chapters", "export"\]\);/)
   assert.match(app, /const \[bookId, setBookId\] = useState\(""\);/)
   assert.match(app, /const \[page, setPage\] = useState\("books"\);/)
   assert.match(app, /function selectBook\(id\) \{[\s\S]*?setPage\("overview"\);/)
@@ -126,9 +126,14 @@ test('navigation is shelf-first, then overview with four core portals and no top
   const order = [...portals.matchAll(/\{ key: "(world|characters|storylines|chapters)"/g)].map(match => match[1])
   assert.deepEqual(order, ['world', 'characters', 'storylines', 'chapters'])
   assert.match(dashboard, /className: "ns-portal-grid"/)
-  assert.match(dashboard, /t\("tabs\.relationships"\)/)
   assert.match(dashboard, /t\("tabs\.export"\)/)
+  assert.doesNotMatch(dashboard, /t\("tabs\.relationships"\)/)
   assert.doesNotMatch(dashboard, /dash\.writtenChapters|dash\.proseVersions/)
+  assert.match(source, /function People\(\{ t, data, book, onAddCharacter, onEditCharacter, onAddRelationship, onEditRelationship \}\)/)
+  assert.match(app, /content = h\(People, \{/)
+  assert.match(app, /onAddCharacter: \(\) => openModal\("character"\), onEditCharacter: person => openModal\("character", person\),/)
+  assert.match(app, /onAddRelationship: \(\) => openModal\("relationship"\), onEditRelationship: relation => openModal\("relationship", relation\),/)
+  assert.doesNotMatch(app, /activePage === "relationships"/)
 })
 
 test('character form omits the legacy arc field and character cards use an equal-height grid', () => {
@@ -143,7 +148,7 @@ test('character form omits the legacy arc field and character cards use an equal
 
 test('create buttons are data-gated: page header with data and empty state without data', () => {
   const gated = [...source.matchAll(/actions: (?:books|all|chaptersAll)\.length > 0 \? h\(Button, \{ tone: "primary", icon: "plus"/g)]
-  assert.equal(gated.length, 6)
+  assert.equal(gated.length, 5)
   assert.doesNotMatch(source, /actions: h\(Button, \{ tone: "primary", icon: "plus"/)
 })
 
@@ -191,14 +196,40 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /version\.origin === "autosave" \? t\("chapters\.versionAutosave"\)/)
 })
 
+test('chapter list is grouped into collapsible volumes with sidebar creation and rename actions', () => {
+  const start = source.indexOf('function Chapters(')
+  const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
+  assert.match(chapters, /const volumesForBook = \(data\.volumes \|\| \[\]\)\.filter\(item => item\.bookId === book\.id\)/)
+  assert.match(chapters, /const volumeGroups = volumesForBook\.map\(volume => \(\{/)
+  assert.match(chapters, /const \[collapsedVolumes, setCollapsedVolumes\] = useState\(\(\) => new Set\(\)\);/)
+  assert.match(chapters, /"aria-expanded": !isCollapsed/)
+  assert.match(chapters, /className: "ns-volume-chapters"/)
+  assert.match(chapters, /t\("chapters\.volumeChapterCount"/)
+  assert.match(chapters, /t\("chapters\.addVolume"\)/)
+  assert.match(chapters, /t\("chapters\.renameVolume"\)/)
+  assert.match(chapters, /openVolumeDialog\("create"\)/)
+  assert.match(chapters, /openVolumeDialog\("rename", volume\)/)
+  assert.match(chapters, /apiRequest\("\/volumes", \{ method: "POST", body: \{ bookId: book\.id, title \} \}\)/)
+  assert.match(chapters, /apiRequest\("\/volumes\/" \+ encodeURIComponent\(volumeDialog\.volume\.id\), \{ method: "POST", body: \{ title \} \}\)/)
+
+  const asideStart = chapters.indexOf('className: "ns-chapter-side"')
+  const addChapter = chapters.indexOf('onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId)')
+  const volumeList = chapters.indexOf('className: "ns-volume-list"')
+  assert.ok(asideStart > 0 && addChapter > asideStart && volumeList > addChapter, 'new chapter and volume actions should live in the left sidebar above the grouped list')
+  assert.doesNotMatch(chapters, /h\(PageHead, \{\s*title: t\("chapters\.title"\)/)
+  assert.match(source, /\{ key: "volumeId", labelKey: "field\.volume", type: "select", required: true/)
+})
+
 test('chapter copy explains the first-version exception and confirms destructive AI replacement', () => {
   const strings = stringsFrom(source)
-  for (const key of ['chapters.subtitle', 'chapters.selectDesc', 'chapters.autoSaveNote', 'chapters.versionsHint']) {
+  for (const key of ['chapters.selectDesc', 'chapters.autoSaveNote', 'chapters.versionsHint']) {
     assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
     assert.match(strings[key][1], /version 1/iu, `${key} en should explain version 1`)
   }
-  assert.match(strings['chapters.subtitle'][0], /首次/u)
-  assert.match(strings['chapters.subtitle'][1], /first non-empty save/iu)
+  for (const removed of ['chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty', 'dash.portalsTitle', 'dash.portalsDesc', 'tabs.relationships']) {
+    assert.equal(removed in strings, false, removed + ' should no longer be shipped')
+  }
+  assert.doesNotMatch(source, /ns-safety|ns-lock-banner|books\.safety|world\.lock|dash\.portals/)
   assert.equal('chapters.generationTitle' in strings, false)
   assert.equal('chapters.generationSubtitle' in strings, false)
   assert.equal(strings['chapters.context'][0], '{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线')
@@ -208,6 +239,7 @@ test('chapter copy explains the first-version exception and confirms destructive
   const start = source.indexOf('function Chapters(')
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
   assert.match(chapters, /const currentIsVersioned = versions\.some\(item => item\.content === proseValue\);/)
+  assert.doesNotMatch(chapters, /h\(PageHead, \{[\s\S]*?t\("chapters\.title"\)/)
   assert.match(chapters, /setGenerationConfirm\(true\)/)
   assert.match(chapters, /t\("chapters\.generateConfirmTitle"\)/)
   assert.match(chapters, /t\("chapters\.generateConfirmAction"\)/)
