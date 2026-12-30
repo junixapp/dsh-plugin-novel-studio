@@ -5,8 +5,8 @@
     "zh": "小说工坊"
   },
   "description": {
-    "en": "A curated DSH plugin index. The release currently listed here is a local build ready for hosting after the package is published to npm.",
-    "zh": "DSH 插件索引。此处列出的版本是已构建好的本地版本，发布到 npm 后即可托管使用。"
+    "en": "A DSH plugin index listing the published Novel Studio release, installable from npm.",
+    "zh": "DSH 插件索引。此处列出的 Novel Studio 版本已发布到 npm，可直接安装。"
   },
   "metadata": {
     "categories": {
@@ -45,7 +45,7 @@
       "versions": [
         {
           "version": "1.0.0",
-          "publishTimestamp": 1798609800,
+          "publishTimestamp": 1798613807,
           "source": {
             "type": "npm"
           },
