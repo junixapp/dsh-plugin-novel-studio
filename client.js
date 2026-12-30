@@ -223,6 +223,7 @@ window.__ModuleLoader__.load({
       "toast.saved": ["已更新", "Updated"],
       "toast.exported": ["已导出 {count} 章为 {format} 文件。", "Exported {count} chapters as {format}."],
       "toast.exportPartial": ["已导出 {count} 章；{skipped} 章没有正文，已跳过。", "Exported {count} chapters; skipped {skipped} chapters with no prose."],
+      "toast.bookExported": ["已导出全书压缩包：{count} 个章节文档（{format}）。", "Book archive exported: {count} chapter documents ({format})."],
       "toast.generatedProse": ["已生成新正文并保存到当前正文。", "New prose generated and saved to the current chapter."],
       "toast.versionUsed": ["已使用该版本替换当前正文。", "Current prose replaced with the selected version."],
       "toast.versionRenamed": ["版本名称已更新。", "Version renamed."],
@@ -316,6 +317,7 @@ window.__ModuleLoader__.load({
       "chapters.selectDesc": ["每章有一份自动保存的当前正文和若干版本。没有版本时首次非空写入自动创建版本 1；版本可重命名、删除或重新使用。", "Each chapter has auto-saved current prose and saved versions. With no versions yet, the first non-empty save creates version 1; versions can be renamed, deleted, or used again."],
       "chapters.exportWord": ["导出 Word", "Export Word"],
       "chapters.exportPdf": ["导出 PDF", "Export PDF"],
+      "chapters.exportMarkdown": ["导出 Markdown", "Export Markdown"],
       "chapters.exporting": ["导出中…", "Exporting…"],
       "chapters.edit": ["编辑章节", "Edit chapter"],
       "chapters.prose": ["正文", "Prose"],
@@ -371,8 +373,8 @@ window.__ModuleLoader__.load({
       "chapters.noProse": ["尚无正文", "No prose yet"],
       "chapters.noProseExport": ["本章还没有正文，暂时无法导出。", "This chapter has no prose to export yet."],
 
-      "export.title": ["导出章节", "Export chapters"],
-      "export.subtitle": ["将所选章节的当前正文合并为一份文档，导出为 Word 或 PDF。", "Combine the current prose of the selected chapters into one document for Word or PDF."],
+      "export.title": ["导出", "Export"],
+      "export.subtitle": ["导出整本书压缩包，或将所选章节合并为一份文档；支持 PDF、Word 与 Markdown。", "Export the whole book as a ZIP, or merge selected chapters into one document; supports PDF, Word, and Markdown."],
       "export.selectTitle": ["选择章节", "Choose chapters"],
       "export.selectAll": ["全选可导出章节", "Select all with prose"],
       "export.clear": ["清空选择", "Clear"],
@@ -380,17 +382,22 @@ window.__ModuleLoader__.load({
       "export.noProse": ["尚无正文", "No prose yet"],
       "export.formatTitle": ["选择格式", "Choose a format"],
       "export.wordTitle": ["Word 文档", "Word document"],
-      "export.wordDesc": ["可继续编辑的 .docx，带封面、章节标题与中文排版。", "An editable .docx with cover, chapter headings, and CJK typography."],
+      "export.wordDesc": ["可继续编辑的 .docx 文档。", "An editable .docx document."],
       "export.pdfTitle": ["PDF 文档", "PDF document"],
       "export.pdfDesc": ["由宿主 Office 转换组件生成，适合阅读与分享。", "Generated through the host Office converter for reading and sharing."],
-      "export.wordAction": ["导出为 Word", "Export as Word"],
-      "export.pdfAction": ["导出为 PDF", "Export as PDF"],
-      "export.pdfHint": ["若当前环境没有 Office 转换组件，可先导出 Word。", "If the host lacks the Office converter, export Word first."],
+      "export.markdownTitle": ["Markdown 文档", "Markdown document"],
+      "export.markdownDesc": ["纯文本 .md，适合版本管理、检索与在其他工具中继续编辑。", "Plain-text .md for version control, search, and editing in other tools."],
+      "export.bookTitle": ["全书压缩包", "Whole-book archive"],
+      "export.bookDesc": ["按“书名 / 卷 / 章节-版本”生成压缩包；根目录包含世界观、人物、故事线，每个章节的当前正文与已保存版本各自成文。", "Creates a ZIP organized by book / volume / chapter-version. The book root contains world, character, and storyline documents, and each chapter's current prose and saved versions are exported as separate files."],
+      "export.bookAction": ["导出全书压缩包", "Export whole-book ZIP"],
+      "export.selectedDesc": ["将选中的章节按顺序合并为一份文档，只使用各章当前正文。", "Merge the selected chapters in order into one document using each chapter's current prose."],
+      "export.selectedAction": ["导出所选章节", "Export selected chapters"],
+      "export.pdfHint": ["若当前环境没有 Office 转换组件，可先导出 Word 或 Markdown。", "If the host lacks the Office converter, export Word or Markdown instead."],
       "export.noContentTitle": ["还没有可以导出的正文", "Nothing to export yet"],
       "export.noContentDesc": ["先到“章节”中写下至少一章正文，再回来导出。", "Write prose for at least one chapter in Chapters, then return here."],
       "export.goChapters": ["去写章节", "Go to Chapters"],
       "export.nothingSelected": ["请至少选择一章。", "Select at least one chapter."],
-      "export.note": ["导出只读取各章的当前正文，不会修改或删除任何版本。", "Export only reads each chapter's current prose; it changes nothing and deletes nothing."],
+      "export.note": ["章节合并导出只读取当前正文；全书压缩包会包含当前正文与所有已保存版本。导出不会修改或删除任何数据。", "Chapter merge export reads only current prose; the whole-book ZIP includes current prose and all saved versions. Exporting never changes or deletes data."],
     };
     // END NOVEL STUDIO STRINGS
 
@@ -621,6 +628,7 @@ window.__ModuleLoader__.load({
     const storyStatusLabel = (t, value) => labelFor(t, "status", value);
     const relationKindLabel = (t, value) => labelFor(t, "relation.kind", value);
     const worldCategoryLabel = (t, value) => labelFor(t, "world.category", value);
+    const exportFormatName = format => format === "pdf" ? "PDF" : format === "md" ? "Markdown" : "Word";
 
     const ICONS = {
       mark: [
@@ -1004,11 +1012,18 @@ window.__ModuleLoader__.load({
 .ns-export-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 7px; }
 .ns-export-total { color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
 .ns-format-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 11px; }
-.ns-format-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--ns-border); border-radius: 13px; background: color-mix(in srgb, var(--ns-surface-2) 35%, var(--ns-surface)); }
+.ns-format-card { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--ns-border); border-radius: 13px; background: color-mix(in srgb, var(--ns-surface-2) 35%, var(--ns-surface)); color: var(--ns-text); font-family: inherit; text-align: left; cursor: pointer; transition: background-color 170ms ease, border-color 170ms ease, box-shadow 170ms ease; }
+.ns-format-card:hover:not(:disabled) { border-color: var(--ns-border-strong); background: var(--ns-surface-2); }
+.ns-format-card[aria-pressed="true"] { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 42%, var(--ns-surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ns-accent) 26%, transparent); }
+.ns-format-card:disabled { opacity: 0.62; cursor: not-allowed; }
 .ns-format-icon { flex: none; width: 37px; height: 37px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--ns-accent-soft); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); }
 .ns-format-copy { min-width: 0; flex: 1; }
 .ns-format-title { margin: 0; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.5; }
-.ns-format-desc { margin: 2px 0 9px; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
+.ns-format-desc { margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
+.ns-export-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ns-border); }
+.ns-export-action-block { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; padding: 12px; border: 1px solid var(--ns-border); border-radius: 13px; background: color-mix(in srgb, var(--ns-surface-2) 45%, transparent); }
+.ns-export-action-copy { min-width: 0; flex: 1 1 220px; }
+.ns-export-action-block .ns-btn { flex: none; }
 .ns-export-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ns-border); color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-toast { position: fixed; right: 26px; bottom: 26px; z-index: 1400; display: flex; align-items: flex-start; gap: 9px; max-width: min(440px, calc(100vw - 36px)); padding: 12px 15px; border-radius: 13px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); font-size: 13px; line-height: 1.65; animation: ns-toast-in 180ms ease-out; }
 .ns-toast-error { border-color: color-mix(in srgb, var(--ns-danger) 48%, var(--ns-border)); color: var(--ns-danger); }
@@ -2366,7 +2381,7 @@ window.__ModuleLoader__.load({
         try {
           const result = await downloadExport([selected.id], format);
           if (result.skipped > 0) notify(t("toast.exportPartial", { count: result.count, skipped: result.skipped }), "success");
-          else notify(t("toast.exported", { count: result.count, format: format === "pdf" ? "PDF" : "Word" }), "success");
+          else notify(t("toast.exported", { count: result.count, format: exportFormatName(format) }), "success");
         } catch (error) {
           notify(errorText(t, error), "error");
         } finally {
@@ -2501,7 +2516,12 @@ window.__ModuleLoader__.load({
                             type: "button", role: "menuitem", className: "ns-menu-item",
                             disabled: !canExport, title: exportTitle,
                             onClick: () => { setChapterMenuOpen(false); void exportChapter("pdf"); },
-                          }, h(Icon, { name: "download", size: 15 }), exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf"))) : null)),
+                          }, h(Icon, { name: "download", size: 15 }), exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")),
+                          h("button", {
+                            type: "button", role: "menuitem", className: "ns-menu-item",
+                            disabled: !canExport, title: exportTitle,
+                            onClick: () => { setChapterMenuOpen(false); void exportChapter("md"); },
+                          }, h(Icon, { name: "download", size: 15 }), exporting === "md" ? t("chapters.exporting") : t("chapters.exportMarkdown"))) : null)),
                     h("div", { className: "ns-chapter-side-actions" },
                       h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId), disabled: actionsBusy }, t("chapters.add")),
                       h(Button, { size: "sm", tone: "ghost", icon: "volume", onClick: () => openVolumeDialog("create"), disabled: actionsBusy }, t("chapters.addVolume")))),
@@ -2635,7 +2655,7 @@ window.__ModuleLoader__.load({
           }))) : null);
     }
 
-    function ExportPage({ t, data, book, notify, downloadExport, onGoChapters }) {
+    function ExportPage({ t, data, book, notify, downloadExport, downloadBookExport, onGoChapters }) {
       const chapters = data.chapters.filter(item => item.bookId === book.id && !item.archived)
         .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       const ready = chapters.map(chapter => {
@@ -2644,10 +2664,16 @@ window.__ModuleLoader__.load({
       }).filter(Boolean);
       const readyIds = ready.map(item => item.chapter.id);
       const [selected, setSelected] = useState(() => new Set(readyIds));
+      const [format, setFormat] = useState("docx");
       const [pending, setPending] = useState(null);
       const [error, setError] = useState("");
       const selectedReady = ready.filter(item => selected.has(item.chapter.id));
       const totalWords = selectedReady.reduce((sum, item) => sum + countChars(item.content), 0);
+      const formatOptions = [
+        { value: "pdf", icon: "export", titleKey: "export.pdfTitle", descKey: "export.pdfDesc" },
+        { value: "docx", icon: "chapters", titleKey: "export.wordTitle", descKey: "export.wordDesc" },
+        { value: "md", icon: "edit", titleKey: "export.markdownTitle", descKey: "export.markdownDesc" },
+      ];
 
       function toggle(id) {
         setSelected(previous => {
@@ -2658,18 +2684,35 @@ window.__ModuleLoader__.load({
         });
       }
 
-      async function exportChosen(format) {
+      async function exportChosen() {
         if (pending) return;
         if (selectedReady.length === 0) {
           setError(t("export.nothingSelected"));
           return;
         }
-        setPending(format);
+        const target = format;
+        setPending("chapters:" + target);
         setError("");
         try {
-          const result = await downloadExport(selectedReady.map(item => item.chapter.id), format);
+          const result = await downloadExport(selectedReady.map(item => item.chapter.id), target);
           if (result.skipped > 0) notify(t("toast.exportPartial", { count: result.count, skipped: result.skipped }), "success");
-          else notify(t("toast.exported", { count: result.count, format: format === "pdf" ? "PDF" : "Word" }), "success");
+          else notify(t("toast.exported", { count: result.count, format: exportFormatName(target) }), "success");
+        } catch (failure) {
+          setError(errorText(t, failure));
+          notify(errorText(t, failure), "error");
+        } finally {
+          setPending(null);
+        }
+      }
+
+      async function exportWholeBook() {
+        if (pending) return;
+        const target = format;
+        setPending("book:" + target);
+        setError("");
+        try {
+          const result = await downloadBookExport(target);
+          notify(t("toast.bookExported", { count: result.count, format: exportFormatName(target) }), "success");
         } catch (failure) {
           setError(errorText(t, failure));
           notify(errorText(t, failure), "error");
@@ -2683,59 +2726,68 @@ window.__ModuleLoader__.load({
           title: t("export.title"), subtitle: t("export.subtitle"),
           actions: h(Button, { tone: "ghost", icon: "arrowRight", onClick: onGoChapters }, t("export.goChapters")),
         }),
-        ready.length === 0
-          ? h(EmptyState, {
-              icon: "export", title: t("export.noContentTitle"), desc: t("export.noContentDesc"), large: true,
-              action: h(Button, { tone: "primary", icon: "arrowRight", onClick: onGoChapters }, t("export.goChapters")),
-            })
-          : h("div", { className: "ns-export-grid" },
-              h("section", { className: "ns-card ns-export-section" },
-                h("div", { className: "ns-section-head" },
-                  h("div", null, h("h3", { className: "ns-section-title" }, t("export.selectTitle")))),
-                h("div", { className: "ns-export-toolbar" },
-                  h("div", { className: "ns-toolbar-group" },
-                    h(Button, { size: "sm", tone: "ghost", icon: "check", onClick: () => setSelected(new Set(readyIds)) }, t("export.selectAll")),
-                    h(Button, { size: "sm", tone: "ghost", icon: "close", onClick: () => setSelected(new Set()) }, t("export.clear"))),
-                  h("span", { className: "ns-export-total" }, t("export.ready", { count: selectedReady.length, words: totalWords.toLocaleString() }))),
-                h("div", { className: "ns-chapter-check-list" },
-                  chapters.map(chapter => {
-                    const content = String(chapter.proseContent || "");
-                    const disabled = !content.trim();
-                    const checked = !disabled && selected.has(chapter.id);
-                    return h("label", { key: chapter.id, className: "ns-chapter-check" + (disabled ? " ns-chapter-check-disabled" : "") },
-                      h("input", {
-                        type: "checkbox", checked, disabled: !!disabled,
-                        onChange: () => toggle(chapter.id),
-                      }),
-                      h("span", { className: "ns-chapter-check-body" },
-                        h("span", { className: "ns-chapter-check-title" }, t("chapters.numberTitle", { n: chapter.order, title: chapter.title })),
-                        h("span", { className: "ns-chapter-check-meta" },
-                          content.trim() ? t("common.words", { count: countChars(content) }) : t("export.noProse"))));
-                  }))),
-              h("section", { className: "ns-card ns-export-section" },
-                h("h3", { className: "ns-section-title" }, t("export.formatTitle")),
-                h("div", { className: "ns-format-grid" },
-                  h("div", { className: "ns-format-card" },
-                    h("span", { className: "ns-format-icon" }, h(Icon, { name: "chapters", size: 19 })),
-                    h("div", { className: "ns-format-copy" },
-                      h("h4", { className: "ns-format-title" }, t("export.wordTitle")),
-                      h("p", { className: "ns-format-desc" }, t("export.wordDesc")),
-                      h(Button, {
-                        tone: "primary", icon: "download", disabled: !!pending || selectedReady.length === 0,
-                        onClick: () => exportChosen("docx"),
-                      }, pending === "docx" ? t("chapters.exporting") : t("export.wordAction")))),
-                  h("div", { className: "ns-format-card" },
-                    h("span", { className: "ns-format-icon" }, h(Icon, { name: "export", size: 19 })),
-                    h("div", { className: "ns-format-copy" },
-                      h("h4", { className: "ns-format-title" }, t("export.pdfTitle")),
-                      h("p", { className: "ns-format-desc" }, t("export.pdfDesc")),
-                      h(Button, {
-                        icon: "download", disabled: !!pending || selectedReady.length === 0,
-                        onClick: () => exportChosen("pdf"),
-                      }, pending === "pdf" ? t("chapters.exporting") : t("export.pdfAction"))))),
-                error ? h("p", { className: "ns-inline-error", role: "alert" }, error) : null,
-                h("p", { className: "ns-export-note" }, h(Icon, { name: "lock", size: 14 }), t("export.note")),
-                h("p", { className: "ns-export-note" }, h(Icon, { name: "export", size: 14 }), t("export.pdfHint")))));
+        h("div", { className: "ns-export-grid" },
+          h("section", { className: "ns-card ns-export-section" },
+            h("div", { className: "ns-section-head" },
+              h("div", null, h("h3", { className: "ns-section-title" }, t("export.selectTitle")))),
+            ready.length === 0
+              ? h(EmptyState, {
+                  icon: "export", title: t("export.noContentTitle"), desc: t("export.noContentDesc"),
+                  action: h(Button, { tone: "primary", icon: "arrowRight", onClick: onGoChapters }, t("export.goChapters")),
+                })
+              : h(React.Fragment, null,
+                  h("div", { className: "ns-export-toolbar" },
+                    h("div", { className: "ns-toolbar-group" },
+                      h(Button, { size: "sm", tone: "ghost", icon: "check", onClick: () => setSelected(new Set(readyIds)) }, t("export.selectAll")),
+                      h(Button, { size: "sm", tone: "ghost", icon: "close", onClick: () => setSelected(new Set()) }, t("export.clear"))),
+                    h("span", { className: "ns-export-total" }, t("export.ready", { count: selectedReady.length, words: totalWords.toLocaleString() }))),
+                  h("div", { className: "ns-chapter-check-list" },
+                    chapters.map(chapter => {
+                      const content = String(chapter.proseContent || "");
+                      const disabled = !content.trim();
+                      const checked = !disabled && selected.has(chapter.id);
+                      return h("label", { key: chapter.id, className: "ns-chapter-check" + (disabled ? " ns-chapter-check-disabled" : "") },
+                        h("input", {
+                          type: "checkbox", checked, disabled: !!disabled,
+                          onChange: () => toggle(chapter.id),
+                        }),
+                        h("span", { className: "ns-chapter-check-body" },
+                          h("span", { className: "ns-chapter-check-title" }, t("chapters.numberTitle", { n: chapter.order, title: chapter.title })),
+                          h("span", { className: "ns-chapter-check-meta" },
+                            content.trim() ? t("common.words", { count: countChars(content) }) : t("export.noProse"))));
+                    })))),
+          h("section", { className: "ns-card ns-export-section" },
+            h("h3", { className: "ns-section-title" }, t("export.formatTitle")),
+            h("div", { className: "ns-format-grid", role: "group", "aria-label": t("export.formatTitle") },
+              formatOptions.map(option => h("button", {
+                key: option.value, type: "button", className: "ns-format-card",
+                "aria-pressed": format === option.value, disabled: !!pending,
+                onClick: () => setFormat(option.value),
+              },
+                h("span", { className: "ns-format-icon" }, h(Icon, { name: option.icon, size: 19 })),
+                h("div", { className: "ns-format-copy" },
+                  h("h4", { className: "ns-format-title" }, t(option.titleKey)),
+                  h("p", { className: "ns-format-desc" }, t(option.descKey)))))),
+            h("div", { className: "ns-export-actions" },
+              h("div", { className: "ns-export-action-block" },
+                h("div", { className: "ns-export-action-copy" },
+                  h("h4", { className: "ns-format-title" }, t("export.bookTitle")),
+                  h("p", { className: "ns-format-desc" }, t("export.bookDesc"))),
+                h(Button, {
+                  tone: "primary", icon: "export", disabled: !!pending,
+                  onClick: () => void exportWholeBook(),
+                }, pending && pending.startsWith("book:") ? t("chapters.exporting") : t("export.bookAction"))),
+              h("div", { className: "ns-export-action-block" },
+                h("div", { className: "ns-export-action-copy" },
+                  h("h4", { className: "ns-format-title" }, t("export.selectedAction")),
+                  h("p", { className: "ns-format-desc" }, t("export.selectedDesc"))),
+                h(Button, {
+                  icon: "download", disabled: !!pending || selectedReady.length === 0,
+                  onClick: () => void exportChosen(),
+                }, pending && pending.startsWith("chapters:") ? t("chapters.exporting") : t("export.selectedAction")))),
+            error ? h("p", { className: "ns-inline-error", role: "alert" }, error) : null,
+            h("p", { className: "ns-export-note" }, h(Icon, { name: "lock", size: 14 }), t("export.note")),
+            h("p", { className: "ns-export-note" }, h(Icon, { name: "export", size: 14 }), t("export.pdfHint")))));
     }
 
     function NovelStudioPage({ ctx }) {
@@ -3007,6 +3059,14 @@ window.__ModuleLoader__.load({
         });
       }
 
+      async function downloadBookExport(format) {
+        if (!currentBook) throw Object.assign(new Error("No current book"), { code: "not_found" });
+        return downloadFromApi("/export-book", {
+          method: "POST",
+          body: { bookId: currentBook.id, format },
+        });
+      }
+
       const themeButtons = [
         { value: "host", key: "theme.host" },
         { value: "paper", key: "theme.paper" },
@@ -3076,7 +3136,7 @@ window.__ModuleLoader__.load({
       } else if (activePage === "export") {
         content = h(ExportPage, {
           key: "export-" + currentBook.id, t, data, book: currentBook,
-          notify, downloadExport, onGoChapters: () => goTo("chapters"),
+          notify, downloadExport, downloadBookExport, onGoChapters: () => goTo("chapters"),
         });
       }
 
