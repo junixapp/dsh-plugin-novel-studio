@@ -9,7 +9,6 @@ window.__ModuleLoader__.load({
     const NS = "novelStudio";
     const API = "/api/novel-studio";
     const THEME_KEY = "novelStudio.theme";
-    const BOOK_KEY = "novelStudio.currentBook";
     const MODEL_KEY = "novelStudio.model";
     const DRAFT_PREFIX = "novelStudio.draft.";
 
@@ -17,7 +16,9 @@ window.__ModuleLoader__.load({
     const STRINGS = {
       "app.title": ["小说工坊", "Novel Studio"],
       "app.tagline": ["把想象写成一部完整的书", "Write the book you imagine"],
-      "app.navAria": ["小说工坊导航", "Novel Studio navigation"],
+      "app.navAria": ["页面路径", "Page path"],
+      "nav.backToShelf": ["返回书架", "Back to bookshelf"],
+      "nav.backToOverview": ["返回总览", "Back to Overview"],
       "app.loading": ["正在铺开稿纸…", "Opening your manuscript…"],
       "app.loadErrorTitle": ["无法读取创作数据", "Could not load your manuscript"],
       "app.loadErrorDesc": ["数据仍安全保存在本机。请确认 DSH 正常运行后重试。", "Your data is still stored safely on this host. Check DSH and try again."],
@@ -65,7 +66,7 @@ window.__ModuleLoader__.load({
       "common.archiveHint": ["归档只会隐藏条目，不会删除任何数据；之后可在这里恢复。", "Archiving only hides an item. Nothing is deleted; restore it here at any time."],
       "common.data": ["数据", "Data"],
       "common.refresh": ["刷新", "Refresh"],
-      "common.refreshHint": ["重新读取本书全部数据", "Reload all data for this book"],
+      "common.refreshHint": ["重新读取全部创作数据", "Reload all creative data"],
       "common.onlyArchived": ["当前条目都已归档", "All items are archived"],
       "common.items": ["{count} 项", "{count} items"],
       "common.words": ["{count} 字", "{count} chars"],
@@ -244,10 +245,8 @@ window.__ModuleLoader__.load({
       "books.backupDesc": ["将当前所有书籍与版本导出为一个 JSON 备份文件。", "Exports every book and version into one JSON backup file."],
       "books.new": ["新建书籍", "New book"],
       "books.newHint": ["把下一段故事放进一个新世界。", "Start another story in a new world."],
-      "books.enter": ["进入创作", "Open workspace"],
+      "books.enter": ["进入总览", "Open overview"],
       "books.edit": ["编辑书籍", "Edit book"],
-      "books.current": ["当前", "Current"],
-      "books.selectLabel": ["当前书籍", "Book"],
       "books.keep": ["永久保留", "Kept forever"],
       "books.noBooksTitle": ["让第一本书开始存在", "Bring your first book into being"],
       "books.noBooksDesc": ["先建一本书，再逐步添加人物、世界观与章节。这里没有“删除书籍”这个按钮。", "Start with a book, then add characters, a world, and chapters. There is no delete-book button here."],
@@ -261,26 +260,19 @@ window.__ModuleLoader__.load({
       "dash.editBook": ["编辑书籍", "Edit book"],
       "dash.words": ["当前正文字数", "Current prose words"],
       "dash.chapters": ["章节", "Chapters"],
-      "dash.writtenChapters": ["已写章节", "Chapters with prose"],
-      "dash.proseVersions": ["正文版本", "Prose versions"],
       "dash.worldEntries": ["世界观条目", "World entries"],
       "dash.characters": ["人物", "Characters"],
       "dash.relationships": ["人物关系", "Relationships"],
       "dash.storylines": ["故事线", "Storylines"],
-      "dash.pipelineTitle": ["这本书的创作准备", "This book’s foundations"],
-      "dash.pipelineDesc": ["设定越完整，每次生成能带入的上下文就越可靠。", "The richer your foundations, the more reliable the context for every generation."],
-      "dash.stepWorld": ["世界观", "World"],
-      "dash.stepCharacters": ["人物", "Characters"],
-      "dash.stepRelationships": ["人物关系", "Relationships"],
-      "dash.stepStory": ["故事线", "Storyline"],
-      "dash.stepChapters": ["章节", "Chapters"],
-      "dash.ready": ["已就绪", "Ready"],
-      "dash.todo": ["待补充", "To add"],
       "dash.stepCount": ["{count} 项", "{count} entries"],
-      "dash.worldLockTitle": ["世界观锁已开启", "World bible lock is on"],
-      "dash.worldLockActive": ["全书 {chapters} 章、{world} 条设定：每次生成正文都会完整带入，不由单章选择覆盖。", "Across all {chapters} chapters, all {world} world entries are included in every prose generation."],
-      "dash.worldLockEmpty": ["尚未填写世界观。添加后，它会自动贯穿全书每一次生成。", "No world entries yet. Once added, they automatically apply to every generation in the book."],
-      "dash.manage": ["管理世界观", "Manage world"],
+      "dash.portalsTitle": ["进入创作", "Enter the workspace"],
+      "dash.portalsDesc": ["四个核心空间，随时可以返回总览。", "Four core spaces. Return to Overview at any time."],
+      "dash.portalWorld": ["世界观、规则与硬性约束", "World, rules, and hard constraints"],
+      "dash.portalCharacters": ["人物档案、动机与秘密", "Dossiers, motivations, and secrets"],
+      "dash.portalStorylines": ["主线、支线与伏笔节拍", "Main arcs, subplots, and foreshadowing"],
+      "dash.portalChapters": ["进入正文编辑器，继续写作", "Open the prose editor and keep writing"],
+      "dash.moreTitle": ["更多入口", "More"],
+      "dash.moreDesc": ["管理人物关系，或把全书导出为 Word / PDF。", "Manage relationships or export the whole book as Word / PDF."],
       "dash.recent": ["最近章节", "Recent chapters"],
       "dash.recentEmpty": ["还没有章节。先在“章节”中创建第一章，再开始写作。", "No chapters yet. Create the first one in Chapters, then start writing."],
       "dash.openChapter": ["打开章节", "Open chapter"],
@@ -430,17 +422,12 @@ window.__ModuleLoader__.load({
     const STORY_TYPES = ["main", "subplot", "character", "romance", "foreshadow", "other"];
     const RELATION_KINDS = ["family", "mentor", "friend", "rival", "enemy", "lover", "ally", "subordinate", "other"];
     const WORLD_CATEGORIES = ["geography", "history", "system", "faction", "rule", "culture", "item", "other"];
-    const TAB_KEYS = ["overview", "books", "world", "characters", "storylines", "relationships", "chapters", "export"];
-    const TAB_NEEDS_BOOK = new Set(["overview", "characters", "relationships", "storylines", "world", "chapters", "export"]);
-    const TAB_ICONS = {
-      overview: "overview", books: "books", characters: "characters", relationships: "relationships",
-      storylines: "storylines", world: "world", chapters: "chapters", export: "export",
-    };
+    const BOOK_ROUTES = new Set(["overview", "characters", "relationships", "storylines", "world", "chapters", "export"]);
     const LIQUID_WORDS = [1500, 2500, 4000, 6000];
     const PROSE_AUTOSAVE_DELAY = 1500;
     // Browser-storage failures must not drop a draft while the client lives.
     const FALLBACK_DRAFTS = new Map();
-    // Generation outlives top-level tab switches and chapter remounts. Jobs are
+    // Generation outlives page switches and chapter remounts. Jobs are
     // keyed by chapter so a completion never touches another chapter's drafts.
     const GENERATION_JOBS = new Map();
     const GENERATION_LISTENERS = new Set();
@@ -692,6 +679,7 @@ window.__ModuleLoader__.load({
       save: ["M5 4h12l3 3v13H5z", "M8 4v5h8V4", "M8 20v-6h8v6"],
       lock: ["M7 11V8a5 5 0 0 1 10 0v3", "M5 11h14v9H5z", "M12 14v3"],
       download: ["M12 4v11", "M8 11l4 4 4-4", "M5 20h14"],
+      arrowLeft: ["M19 12H5", "M11 6l-6 6 6 6"],
       arrowRight: ["M5 12h14", "M13 6l6 6-6 6"],
       chevronDown: ["M6 9l6 6 6-6"],
     };
@@ -712,7 +700,7 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.ns-root { --ns-radius: 14px; --ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: var(--ns-font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
+.ns-root { --ns-radius: 14px; --ns-page-gutter: clamp(10px, 1.2vw, 16px); --ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: var(--ns-font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
 .ns-root[data-theme="host"] { --ns-bg: var(--dsw-alias-bg-base); --ns-surface: var(--dsw-alias-bg-layer-1); --ns-surface-2: var(--dsw-alias-bg-layer-2); --ns-overlay: var(--dsw-alias-bg-overlay); --ns-border: var(--dsw-alias-border-l1); --ns-border-strong: var(--dsw-alias-border-l2); --ns-border-control: var(--dsw-alias-border-l2); --ns-text: var(--dsw-alias-label-primary); --ns-muted: var(--dsw-alias-label-secondary); --ns-accent: var(--dsw-alias-brand-primary); --ns-success: var(--dsw-alias-state-success-primary); --ns-warn: var(--dsw-alias-state-warn-primary); --ns-danger: var(--dsw-alias-state-error-primary); --ns-idle: var(--dsw-alias-state-idle-primary); --ns-accent-soft: color-mix(in srgb, var(--ns-accent) 13%, var(--ns-surface)); --ns-accent-line: color-mix(in srgb, var(--ns-accent) 42%, var(--ns-border)); --ns-shadow: 0 18px 46px color-mix(in srgb, var(--ns-text) 12%, transparent); --ns-scrim: rgba(0, 0, 0, 0.46); }
 .ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #edf2e4; --ns-surface: #f8faf2; --ns-surface-2: #e2ead6; --ns-overlay: #fcfdf7; --ns-border: #d3dec8; --ns-border-strong: #b6c7a8; --ns-border-control: #6e8769; --ns-text: #1f2e24; --ns-muted: #526453; --ns-accent: #2f6b4f; --ns-accent-soft: #dfece0; --ns-accent-line: #9fbea5; --ns-success: #326a4a; --ns-warn: #7d5612; --ns-danger: #9e3b32; --ns-idle: #8e9f8f; --ns-shadow: 0 18px 46px rgba(27, 54, 36, 0.16); --ns-scrim: rgba(20, 40, 28, 0.38); }
 .ns-root[data-theme="night"] { color-scheme: dark; --ns-bg: #0f141c; --ns-surface: #171f2b; --ns-surface-2: #212b3a; --ns-overlay: #1b2432; --ns-border: #2b3747; --ns-border-strong: #415169; --ns-border-control: #5c6e86; --ns-text: #ede5d8; --ns-muted: #a4a699; --ns-accent: #d5a55f; --ns-accent-soft: #2a251e; --ns-accent-line: #75603f; --ns-success: #84bc97; --ns-warn: #e0b368; --ns-danger: #e28277; --ns-idle: #7d8b9c; --ns-shadow: 0 20px 52px rgba(0, 0, 0, 0.45); --ns-scrim: rgba(0, 0, 0, 0.62); }
@@ -720,8 +708,8 @@ window.__ModuleLoader__.load({
 .ns-root :where(button, select, input, textarea, summary, a):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
 .ns-root button, .ns-root select, .ns-root input, .ns-root textarea { font: inherit; }
 .ns-app { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ns-bg); transition: background-color 260ms ease, color 260ms ease; }
-.ns-chrome { flex: none; padding: calc(12px + var(--dsh-frame-top-clearance, 0px)) clamp(18px, 3vw, 36px) 0; background: color-mix(in srgb, var(--ns-bg) 90%, var(--ns-surface)); border-bottom: 1px solid var(--ns-border); transition: background-color 260ms ease, border-color 260ms ease; }
-.ns-chrome-inner { width: 100%; max-width: 1280px; margin: 0 auto; }
+.ns-chrome { flex: none; padding: calc(10px + var(--dsh-frame-top-clearance, 0px)) var(--ns-page-gutter) 0; background: color-mix(in srgb, var(--ns-bg) 90%, var(--ns-surface)); border-bottom: 1px solid var(--ns-border); transition: background-color 260ms ease, border-color 260ms ease; }
+.ns-chrome-inner { width: 100%; max-width: none; margin: 0; }
 .ns-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .ns-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .ns-brand-mark { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
@@ -746,15 +734,9 @@ window.__ModuleLoader__.load({
 .ns-theme-option { border: 0; background: transparent; color: var(--ns-muted); font-size: 12px; line-height: 1.4; padding: 5px 9px; min-height: 28px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .ns-theme-option:hover { color: var(--ns-text); background: var(--ns-surface-2); }
 .ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); font-weight: 600; }
-.ns-tabs { display: flex; align-items: stretch; gap: 2px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
-.ns-tabs::-webkit-scrollbar { display: none; }
-.ns-tab { display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 9px 12px 11px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--ns-muted); font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; border-radius: 8px 8px 0 0; transition: color 160ms ease, background-color 160ms ease, border-color 180ms ease; }
-.ns-tab:hover:not(:disabled) { color: var(--ns-text); background: color-mix(in srgb, var(--ns-surface) 65%, transparent); }
-.ns-tab[aria-selected="true"] { color: var(--ns-text); border-bottom-color: var(--ns-accent); font-weight: 600; }
-.ns-tab:disabled { opacity: 0.36; cursor: not-allowed; }
 .ns-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ns-bg); scrollbar-gutter: stable; }
 .ns-root[data-theme="paper"] .ns-scroll { background-image: radial-gradient(color-mix(in srgb, var(--ns-accent) 5%, transparent) 0.7px, transparent 0.8px); background-size: 7px 7px; }
-.ns-content { width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px clamp(18px, 3vw, 36px) 64px; }
+.ns-content { width: 100%; max-width: none; margin: 0; padding: 0; }
 .ns-icon { flex: none; display: block; }
 .ns-serif { font-family: inherit; }
 .ns-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -805,7 +787,6 @@ window.__ModuleLoader__.load({
 .ns-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .ns-book-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
 .ns-book-card:hover { border-color: var(--ns-border-strong); transform: translateY(-1px); box-shadow: 0 8px 28px color-mix(in srgb, var(--ns-text) 7%, transparent); }
-.ns-book-card-current { border-color: var(--ns-accent-line); box-shadow: inset 3px 0 0 var(--ns-accent); }
 .ns-book-top { display: flex; gap: 14px; padding: 18px 18px 12px; }
 .ns-book-cover { flex: none; width: 82px; height: 112px; border-radius: 5px 10px 10px 5px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: linear-gradient(150deg, var(--ns-surface-2), var(--ns-bg)); border: 1px solid var(--ns-border-strong); box-shadow: 3px 4px 0 color-mix(in srgb, var(--ns-border-strong) 50%, transparent); }
 .ns-book-cover::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--ns-accent) 35%, transparent); }
@@ -841,21 +822,17 @@ window.__ModuleLoader__.load({
 .ns-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .ns-section-title { margin: 0; font-family: inherit; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ns-section-desc { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
-.ns-pipeline { display: flex; flex-direction: column; gap: 7px; }
-.ns-step { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 10px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ns-text); text-align: left; cursor: pointer; }
-.ns-step:hover { background: var(--ns-surface-2); border-color: var(--ns-border); }
-.ns-step-index { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; background: var(--ns-surface-2); color: var(--ns-muted); border: 1px solid var(--ns-border); }
-.ns-step-ready .ns-step-index { background: var(--ns-accent-soft); color: var(--ns-accent); border-color: var(--ns-accent-line); }
-.ns-step-body { flex: 1; min-width: 0; }
-.ns-step-title { display: block; font-size: 13px; font-weight: 500; }
-.ns-step-meta { display: block; color: var(--ns-muted); font-size: 11px; margin-top: 1px; }
-.ns-step-state { flex: none; font-size: 11px; color: var(--ns-muted); }
-.ns-step-ready .ns-step-state { color: var(--ns-success); }
-.ns-lock-card { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 14px; border-radius: 13px; border: 1px solid var(--ns-accent-line); background: var(--ns-accent-soft); }
-.ns-lock-head { display: flex; align-items: center; gap: 8px; color: var(--ns-accent); font-size: 13px; font-weight: 600; }
-.ns-lock-text { margin: 0; color: var(--ns-text); font-size: 12px; line-height: 1.75; }
-.ns-lock-empty { border-color: var(--ns-border-strong); background: var(--ns-surface-2); }
-.ns-lock-empty .ns-lock-head { color: var(--ns-muted); }
+.ns-portal-section { margin-top: 18px; }
+.ns-portal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ns-portal { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 178px; padding: 18px; border: 1px solid var(--ns-border); border-radius: 17px; background: var(--ns-surface); color: var(--ns-text); text-align: left; cursor: pointer; transition: border-color 170ms ease, transform 170ms ease, box-shadow 170ms ease, background-color 240ms ease; }
+.ns-portal:hover { border-color: var(--ns-accent-line); transform: translateY(-1px); box-shadow: 0 10px 26px color-mix(in srgb, var(--ns-text) 7%, transparent); }
+.ns-portal-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
+.ns-portal-title { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.ns-portal-count { display: block; margin-top: 2px; color: var(--ns-accent); font-size: 11px; font-weight: 600; }
+.ns-portal-desc { display: block; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
+.ns-portal-arrow { display: inline-flex; align-self: flex-end; margin-top: auto; color: var(--ns-muted); transition: color 170ms ease, transform 170ms ease; }
+.ns-portal:hover .ns-portal-arrow { color: var(--ns-accent); transform: translateX(2px); }
+.ns-overview-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .ns-recent-list { display: flex; flex-direction: column; gap: 4px; }
 .ns-recent-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 8px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ns-text); text-align: left; cursor: pointer; }
 .ns-recent-row:hover { background: var(--ns-surface-2); border-color: var(--ns-border); }
@@ -966,6 +943,7 @@ window.__ModuleLoader__.load({
 .ns-gen-hint { margin: 9px 0 0; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-inline-error { margin: 9px 0 0; padding: 9px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ns-danger) 40%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 9%, var(--ns-surface)); color: var(--ns-danger); font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-error-row { display: flex; align-items: flex-start; gap: 8px; margin: 9px 0 0; padding: 9px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ns-danger) 40%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 9%, var(--ns-surface)); color: var(--ns-danger); font-size: 12px; line-height: 1.7; }
+.ns-error-row.ns-prose-error { width: 100%; max-width: 900px; margin-left: auto; margin-right: auto; }
 .ns-error-row .ns-btn { flex: none; color: var(--ns-danger); border-color: transparent; background: transparent; }
 .ns-error-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-inline-warn { margin: 9px 0 0; padding: 9px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ns-warn) 38%, var(--ns-border)); background: color-mix(in srgb, var(--ns-warn) 9%, var(--ns-surface)); color: var(--ns-warn); font-size: 12px; line-height: 1.7; }
@@ -982,21 +960,21 @@ window.__ModuleLoader__.load({
 .ns-subtab:disabled { opacity: 0.5; cursor: not-allowed; }
 .ns-subtab-count { color: var(--ns-muted); font-size: 11px; font-weight: 400; }
 .ns-editor-wrap { display: flex; flex-direction: column; gap: 9px; animation: ns-panel-in 260ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.ns-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.ns-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; max-width: 900px; margin: 0 auto; }
 .ns-editor-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .ns-editor-note { color: var(--ns-muted); font-size: 11px; line-height: 1.65; }
 .ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor-prose { min-height: 480px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
-.ns-prose-paper { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
+.ns-prose-paper { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-prose-paper::before { content: ""; position: absolute; left: clamp(13px, 2.6vw, 28px); top: 0; bottom: 0; width: 2px; border-radius: 999px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ns-accent) 55%, transparent) 10%, color-mix(in srgb, var(--ns-accent) 22%, transparent) 80%, transparent); pointer-events: none; }
 .ns-editor.ns-editor-prose { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; min-height: 560px; padding: clamp(24px, 4vw, 46px) clamp(22px, 5vw, 58px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 2.05; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
-.ns-prose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.ns-prose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; width: 100%; max-width: 900px; margin: 0 auto; }
 .ns-prose-actions-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--ns-muted); font-size: 12px; }
 .ns-prose-meta-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--ns-border); border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 70%, transparent); font-size: 11px; color: var(--ns-muted); }
-.ns-ai-panel { position: relative; overflow: hidden; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
+.ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-ai-context { margin: 0 0 12px; }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
@@ -1077,7 +1055,12 @@ window.__ModuleLoader__.load({
 .ns-toast-error .ns-toast-dot { background: var(--ns-danger); }
 .ns-toast-message { min-width: 0; overflow-wrap: anywhere; }
 .ns-modal [role="button"], .ns-root summary { -webkit-tap-highlight-color: transparent; }
-.ns-page-transition { animation: ns-page-in 290ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.ns-page-transition { width: 100%; padding: 14px var(--ns-page-gutter) 48px; animation: ns-page-in 290ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.ns-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 16px; color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
+.ns-crumb-link { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--ns-muted); font-size: 12px; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; transition: color 160ms ease, background-color 160ms ease; }
+.ns-crumb-link:hover { color: var(--ns-text); background: var(--ns-surface-2); }
+.ns-crumb-sep { color: var(--ns-border-strong); }
+.ns-crumb-current { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 6px; color: var(--ns-text); font-weight: 600; overflow-wrap: anywhere; }
 .ns-card, .ns-panel, .ns-hero, .ns-stat, .ns-safety, .ns-backup-row, .ns-chapter-side, .ns-modal, .ns-modal-head, .ns-modal-actions, .ns-gen-panel, .ns-version-card { transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease; }
 .ns-chip, .ns-filter-pill, .ns-theme-option, .ns-theme-switch { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 .ns-select-caret { transition: color 240ms ease, opacity 160ms ease; }
@@ -1106,6 +1089,7 @@ window.__ModuleLoader__.load({
 @keyframes ns-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1020px) {
   .ns-dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-chapter-layout { grid-template-columns: 230px minmax(0, 1fr); }
   .ns-brand-tagline { max-width: 250px; }
@@ -1122,8 +1106,9 @@ window.__ModuleLoader__.load({
   .ns-control-group:last-child { flex: 0 0 auto; }
 }
 @media (max-width: 620px) {
-  .ns-chrome { padding-inline: 16px; }
-  .ns-content { padding: 20px 16px 48px; }
+  .ns-chrome { padding-inline: var(--ns-page-gutter); }
+  .ns-page-transition { padding: 10px var(--ns-page-gutter) 36px; }
+  .ns-portal-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-page-title { font-size: 22px; }
   .ns-hero { padding: 20px; border-radius: 18px; }
   .ns-hero-seal { width: 54px; height: 54px; border-radius: 15px; }
@@ -1181,6 +1166,21 @@ window.__ModuleLoader__.load({
           h("h2", { className: "ns-page-title" }, title),
           subtitle ? h("p", { className: "ns-page-sub" }, subtitle) : null),
         actions ? h("div", { className: "ns-page-actions" }, actions) : null);
+    }
+
+    function BookBreadcrumb({ t, book, page, onShelf, onOverview }) {
+      return h("nav", { className: "ns-breadcrumb", "aria-label": t("app.navAria") },
+        h("button", {
+          type: "button", className: "ns-crumb-link", onClick: onShelf, title: t("nav.backToShelf"),
+        }, h(Icon, { name: "arrowLeft", size: 13 }), t("tabs.books")),
+        h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
+        h("button", {
+          type: "button", className: "ns-crumb-link", onClick: onOverview,
+          title: page === "overview" ? undefined : t("nav.backToOverview"),
+        }, h(Icon, { name: "overview", size: 13 }), book.title),
+        h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
+        h("span", { className: "ns-crumb-current", "aria-current": "page" },
+          h(Icon, { name: page, size: 13 }), t("tabs." + page)));
     }
 
     function EmptyState({ icon = "sparkles", title, desc, action, large = false }) {
@@ -1547,13 +1547,12 @@ window.__ModuleLoader__.load({
         archivedWorldEntries: data.worldEntries.filter(item => item.bookId === bookId && item.archived).length,
         chapters: activeChapters.length,
         archivedChapters: chapters.filter(item => item.archived).length,
-        chaptersWithContent: activeChapters.filter(item => String(item.proseContent || "").trim()).length,
         contentVersions: chapterVersions.length,
         selectedWords,
       };
     }
 
-    function BookShelf({ t, data, bookId, onSelect, onNewBook, onEdit, onBackup }) {
+    function BookShelf({ t, data, onSelect, onNewBook, onEdit, onBackup }) {
       const books = data.books;
       return h("div", null,
         h(PageHead, {
@@ -1575,7 +1574,7 @@ window.__ModuleLoader__.load({
               books.map(book => {
                 const metrics = bookMetrics(data, book.id);
                 const glyph = Array.from(String(book.title || "").trim())[0] || "·";
-                return h("article", { key: book.id, className: "ns-book-card" + (book.id === bookId ? " ns-book-card-current" : "") },
+                return h("article", { key: book.id, className: "ns-book-card" },
                   h("div", { className: "ns-book-top" },
                     h("div", { className: "ns-book-cover", "aria-hidden": "true" },
                       h("span", { className: "ns-book-cover-glyph" }, glyph),
@@ -1585,7 +1584,6 @@ window.__ModuleLoader__.load({
                       book.genre ? h("span", { className: "ns-book-author" }, book.genre) : null,
                       h("div", { className: "ns-book-badges" },
                         h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status)),
-                        book.id === bookId ? h(Badge, { tone: "success" }, t("books.current")) : null,
                         h(Badge, null, t("books.keep"))))),
                   h("div", { className: "ns-book-stats" },
                     h("span", null, t("books.statsChapters", { count: metrics.chapters })),
@@ -1593,7 +1591,7 @@ window.__ModuleLoader__.load({
                     h("span", null, t("books.statsVersions", { count: metrics.contentVersions }))),
                   h("div", { className: "ns-book-actions" },
                     h(Button, { size: "sm", tone: "ghost", icon: "edit", onClick: () => onEdit(book) }, t("books.edit")),
-                    h(Button, { size: "sm", tone: book.id === bookId ? "default" : "primary", icon: "arrowRight", onClick: () => onSelect(book.id) }, t("books.enter"))));
+                    h(Button, { size: "sm", tone: "primary", icon: "arrowRight", onClick: () => onSelect(book.id) }, t("books.enter"))));
               })),
         h("div", { className: "ns-backup-row" },
           h("div", { className: "ns-backup-copy" },
@@ -1602,24 +1600,21 @@ window.__ModuleLoader__.load({
           h(Button, { icon: "download", onClick: onBackup }, t("books.backup"))));
     }
 
-    function Dashboard({ t, data, book, locale, onTab, onEditBook, onOpenChapter }) {
+    function Dashboard({ t, data, book, locale, onNavigate, onEditBook, onOpenChapter }) {
       const metrics = bookMetrics(data, book.id);
       const metricsRows = [
         { label: t("dash.words"), value: metrics.selectedWords.toLocaleString(locale === "zh" ? "zh-CN" : "en-US") },
         { label: t("dash.chapters"), value: metrics.chapters },
-        { label: t("dash.writtenChapters"), value: metrics.chaptersWithContent },
-        { label: t("dash.proseVersions"), value: metrics.contentVersions },
         { label: t("dash.worldEntries"), value: metrics.worldEntries },
         { label: t("dash.characters"), value: metrics.characters },
         { label: t("dash.relationships"), value: metrics.relationships },
         { label: t("dash.storylines"), value: metrics.storylines },
       ];
-      const steps = [
-        { key: "world", label: t("dash.stepWorld"), count: metrics.worldEntries, ready: metrics.worldEntries > 0, tab: "world" },
-        { key: "characters", label: t("dash.stepCharacters"), count: metrics.characters, ready: metrics.characters > 0, tab: "characters" },
-        { key: "storylines", label: t("dash.stepStory"), count: metrics.storylines, ready: metrics.storylines > 0, tab: "storylines" },
-        { key: "relationships", label: t("dash.stepRelationships"), count: metrics.relationships, ready: metrics.relationships > 0, tab: "relationships" },
-        { key: "chapters", label: t("dash.stepChapters"), count: metrics.chapters, ready: metrics.chapters > 0, tab: "chapters" },
+      const portals = [
+        { key: "world", label: t("tabs.world"), desc: t("dash.portalWorld"), count: metrics.worldEntries },
+        { key: "characters", label: t("tabs.characters"), desc: t("dash.portalCharacters"), count: metrics.characters },
+        { key: "storylines", label: t("tabs.storylines"), desc: t("dash.portalStorylines"), count: metrics.storylines },
+        { key: "chapters", label: t("tabs.chapters"), desc: t("dash.portalChapters"), count: metrics.chapters },
       ];
       const versionCounts = new Map();
       for (const version of data.chapterVersions) versionCounts.set(version.chapterId, (versionCounts.get(version.chapterId) || 0) + 1);
@@ -1635,37 +1630,28 @@ window.__ModuleLoader__.load({
                 h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status)),
                 book.genre ? h("span", null, book.genre) : null),
               h("div", { className: "ns-hero-actions" },
-                h(Button, { tone: "primary", icon: "sparkles", onClick: () => onTab("chapters") }, t("dash.continue")),
+                h(Button, { tone: "primary", icon: "sparkles", onClick: () => onNavigate("chapters") }, t("dash.continue")),
                 h(Button, { icon: "edit", onClick: onEditBook }, t("dash.editBook")))),
             h("div", { className: "ns-hero-seal", "aria-hidden": "true" }, h(Icon, { name: "mark", size: 34 })))),
         h("div", { className: "ns-stats" },
           metricsRows.map(item => h("div", { key: item.label, className: "ns-stat" },
             h("span", { className: "ns-stat-value" }, item.value),
             h("span", { className: "ns-stat-label" }, item.label)))),
+        h("section", { className: "ns-portal-section" },
+          h("div", { className: "ns-section-head" },
+            h("div", null,
+              h("h3", { className: "ns-section-title" }, t("dash.portalsTitle")),
+              h("p", { className: "ns-section-desc" }, t("dash.portalsDesc")))),
+          h("div", { className: "ns-portal-grid" },
+            portals.map(portal => h("button", {
+              key: portal.key, type: "button", className: "ns-portal", onClick: () => onNavigate(portal.key),
+            },
+              h("span", { className: "ns-portal-icon" }, h(Icon, { name: portal.key, size: 20 })),
+              h("span", { className: "ns-portal-title" }, portal.label),
+              h("span", { className: "ns-portal-count" }, t("dash.stepCount", { count: portal.count })),
+              h("span", { className: "ns-portal-desc" }, portal.desc),
+              h("span", { className: "ns-portal-arrow" }, h(Icon, { name: "arrowRight", size: 15 })))))),
         h("div", { className: "ns-dash-grid" },
-          h("section", { className: "ns-panel" },
-            h("div", { className: "ns-section-head" },
-              h("div", null,
-                h("h3", { className: "ns-section-title" }, t("dash.pipelineTitle")),
-                h("p", { className: "ns-section-desc" }, t("dash.pipelineDesc")))),
-            h("div", { className: "ns-pipeline" },
-              steps.map((step, index) => h("button", {
-                key: step.key, type: "button", className: "ns-step" + (step.ready ? " ns-step-ready" : ""),
-                onClick: () => onTab(step.tab),
-              },
-                h("span", { className: "ns-step-index" }, step.ready ? h(Icon, { name: "check", size: 13 }) : index + 1),
-                h("span", { className: "ns-step-body" },
-                  h("span", { className: "ns-step-title" }, step.label),
-                  h("span", { className: "ns-step-meta" }, t("dash.stepCount", { count: step.count }))),
-                h("span", { className: "ns-step-state" }, step.ready ? t("dash.ready") : t("dash.todo"))))),
-            h("div", { className: "ns-lock-card" + (metrics.worldEntries === 0 ? " ns-lock-empty" : "") },
-              h("div", { className: "ns-lock-head" },
-                h(Icon, { name: "lock", size: 15 }),
-                t("dash.worldLockTitle")),
-              h("p", { className: "ns-lock-text" }, metrics.worldEntries === 0
-                ? t("dash.worldLockEmpty")
-                : t("dash.worldLockActive", { chapters: metrics.chapters, world: metrics.worldEntries })),
-              metrics.worldEntries === 0 ? h(Button, { size: "sm", icon: "plus", onClick: () => onTab("world") }, t("dash.manage")) : null)),
           h("section", { className: "ns-panel" },
             h("div", { className: "ns-section-head" },
               h("div", null, h("h3", { className: "ns-section-title" }, t("dash.recent")))),
@@ -1684,7 +1670,14 @@ window.__ModuleLoader__.load({
                           " · ", t("chapters.versionCount", { count: versionCount }),
                           chapter.archived ? " · " + t("common.archived") : "")),
                       h(Icon, { name: "arrowRight", size: 15 }));
-                  })))));
+                  }))),
+          h("section", { className: "ns-panel" },
+            h("div", { className: "ns-section-head" },
+              h("div", null, h("h3", { className: "ns-section-title" }, t("dash.moreTitle")))),
+            h("p", { className: "ns-section-desc" }, t("dash.moreDesc")),
+            h("div", { className: "ns-overview-links" },
+              h(Button, { icon: "relationships", onClick: () => onNavigate("relationships") }, t("tabs.relationships")),
+              h(Button, { icon: "export", onClick: () => onNavigate("export") }, t("tabs.export"))))));
     }
 
     function Characters({ t, data, book, onAdd, onEdit }) {
@@ -2473,7 +2466,7 @@ window.__ModuleLoader__.load({
                         placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
                         onChange: event => editProse(event.target.value),
                       })),
-                    autoFailedForPending ? h("div", { className: "ns-error-row", role: "alert" },
+                    autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
                       h("span", { className: "ns-error-text" },
                         autoForSelected.error
                           ? t("chapters.autoSaveError", { message: autoForSelected.error })
@@ -2494,9 +2487,9 @@ window.__ModuleLoader__.load({
                       }, savingVersion ? t("common.saving") : t("chapters.saveVersion"))),
                     h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
                       h("p", { className: "ns-ai-sub ns-ai-context" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
-                      h("label", { className: "ns-gen-label", htmlFor: "ns-focus", style: { display: "block", marginBottom: "5px" } }, t("chapters.focus")),
                       h("textarea", {
                         id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
+                        "aria-label": t("chapters.focus"),
                         placeholder: t("chapters.focusPlaceholder"), disabled: archived || !!runningJob,
                         onChange: event => setFocus(event.target.value),
                       }),
@@ -2698,8 +2691,8 @@ window.__ModuleLoader__.load({
       const [models, setModels] = useState({ available: false, models: [], default: null });
       const [modelsLoading, setModelsLoading] = useState(true);
       const [choiceToken, setChoiceToken] = useState(() => storageGet(MODEL_KEY, ""));
-      const [bookId, setBookId] = useState(() => storageGet(BOOK_KEY, ""));
-      const [tab, setTab] = useState(() => (storageGet(BOOK_KEY, "") ? "overview" : "books"));
+      const [bookId, setBookId] = useState("");
+      const [page, setPage] = useState("books");
       const [modal, setModal] = useState(null);
       const [modalClosing, setModalClosing] = useState(false);
       const [toast, setToast] = useState(null);
@@ -2774,19 +2767,15 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (!data) return;
         if (data.books.length === 0) {
-          if (bookId) {
-            setBookId("");
-            storageRemove(BOOK_KEY);
-          }
-          if (tab !== "books") setTab("books");
+          if (bookId) setBookId("");
+          if (page !== "books") setPage("books");
           return;
         }
-        if (!data.books.some(book => book.id === bookId)) {
-          const first = data.books[0];
-          setBookId(first.id);
-          storageSet(BOOK_KEY, first.id);
+        if (bookId && !data.books.some(book => book.id === bookId)) {
+          setBookId("");
+          if (page !== "books") setPage("books");
         }
-      }, [data, bookId, tab]);
+      }, [data, bookId, page]);
 
       const currentBook = data ? data.books.find(book => book.id === bookId) || null : null;
       const modelList = models.models || [];
@@ -2806,14 +2795,11 @@ window.__ModuleLoader__.load({
         }
       }, [models.available, selectedModel, choiceToken]);
 
-      const activeTab = currentBook ? tab : "books";
-      // Book-specific destinations stay out of the navigation until a book is
-      // actually selected; the shelf is the only global entry before that.
-      const visibleTabKeys = currentBook ? TAB_KEYS : ["books"];
+      const activePage = currentBook ? page : "books";
 
       useEffect(() => {
         if (scrollRef.current) scrollRef.current.scrollTop = 0;
-      }, [activeTab, currentBook ? currentBook.id : ""]);
+      }, [activePage, currentBook ? currentBook.id : ""]);
 
       useEffect(() => {
         return () => {
@@ -2851,20 +2837,26 @@ window.__ModuleLoader__.load({
       function selectBook(id) {
         if (!id) return;
         setBookId(id);
-        storageSet(BOOK_KEY, id);
-        setTab("overview");
+        setPage("overview");
         setJump(null);
       }
 
-      function handleTab(next) {
-        if (TAB_NEEDS_BOOK.has(next) && !currentBook) return;
-        setTab(next);
+      function goTo(next) {
+        if (next === "books") {
+          setBookId("");
+          setPage("books");
+          setJump(null);
+          return;
+        }
+        if (!currentBook || !BOOK_ROUTES.has(next)) return;
+        setPage(next);
         setJump(null);
       }
 
       function openChapter(chapterId) {
+        if (!currentBook) return;
         setJump({ chapterId, nonce: Date.now() });
-        setTab("chapters");
+        setPage("chapters");
       }
 
       function openModal(type, record = null) {
@@ -2900,12 +2892,11 @@ window.__ModuleLoader__.load({
         if (kind === "book" && isNew) {
           setData(previous => previous ? { ...previous, books: [...previous.books, record] } : previous);
           setBookId(record.id);
-          storageSet(BOOK_KEY, record.id);
-          setTab("overview");
+          setPage("overview");
         } else if (kind === "chapter" && isNew) {
           setData(previous => previous ? { ...previous, chapters: [...previous.chapters, record] } : previous);
           setJump({ chapterId: record.id, nonce: Date.now() });
-          setTab("chapters");
+          setPage("chapters");
         }
         notifyNotice(t(isNew ? "toast.created" : "toast.saved"), "success");
         await refresh();
@@ -3010,38 +3001,38 @@ window.__ModuleLoader__.load({
       for (const [chapterId, job] of GENERATION_JOBS) generationJobs[chapterId] = { ...job };
 
       let content = null;
-      if (activeTab === "books" || !currentBook) {
+      if (activePage === "books" || !currentBook) {
         content = h(BookShelf, {
-          t, data, bookId: currentBook ? currentBook.id : "",
+          t, data,
           onSelect: selectBook, onNewBook: () => openModal("book"), onEdit: book => openModal("book", book), onBackup: downloadBackup,
         });
-      } else if (activeTab === "overview") {
+      } else if (activePage === "overview") {
         content = h(Dashboard, {
           t, data, book: currentBook, locale,
-          onTab: handleTab, onEditBook: () => openModal("book", currentBook),
+          onNavigate: goTo, onEditBook: () => openModal("book", currentBook),
           onOpenChapter: openChapter,
         });
-      } else if (activeTab === "characters") {
+      } else if (activePage === "characters") {
         content = h(Characters, {
           key: "characters-" + currentBook.id, t, data, book: currentBook,
           onAdd: () => openModal("character"), onEdit: person => openModal("character", person),
         });
-      } else if (activeTab === "relationships") {
+      } else if (activePage === "relationships") {
         content = h(Relationships, {
           key: "relationships-" + currentBook.id, t, data, book: currentBook,
           onAdd: () => openModal("relationship"), onEdit: relation => openModal("relationship", relation),
         });
-      } else if (activeTab === "storylines") {
+      } else if (activePage === "storylines") {
         content = h(Storylines, {
           key: "storylines-" + currentBook.id, t, data, book: currentBook,
           onAdd: () => openModal("storyline"), onEdit: line => openModal("storyline", line),
         });
-      } else if (activeTab === "world") {
+      } else if (activePage === "world") {
         content = h(WorldBible, {
           key: "world-" + currentBook.id, t, data, book: currentBook,
           onAdd: () => openModal("world"), onEdit: entry => openModal("world", entry),
         });
-      } else if (activeTab === "chapters") {
+      } else if (activePage === "chapters") {
         content = h(Chapters, {
           key: "chapters-" + currentBook.id, t, data, book: currentBook, locale,
           models, modelsLoading, chosenModel: selectedModel,
@@ -3049,10 +3040,10 @@ window.__ModuleLoader__.load({
           refresh, notify, downloadExport, jump, onJumpConsumed: () => setJump(null),
           generationJobs, onGenerate: startGeneration, onDismissGenerationError: dismissGenerationError,
         });
-      } else if (activeTab === "export") {
+      } else if (activePage === "export") {
         content = h(ExportPage, {
           key: "export-" + currentBook.id, t, data, book: currentBook,
-          notify, downloadExport, onGoChapters: () => handleTab("chapters"),
+          notify, downloadExport, onGoChapters: () => goTo("chapters"),
         });
       }
 
@@ -3068,12 +3059,6 @@ window.__ModuleLoader__.load({
                     h("h1", { className: "ns-brand-title" }, t("app.title")),
                     h("span", { className: "ns-brand-tagline" }, t("app.tagline")))),
                 h("div", { className: "ns-top-controls" },
-                  data.books.length > 0 ? h("div", { className: "ns-control-group" },
-                    h("label", { className: "ns-control-label", htmlFor: "ns-book-select" }, t("books.selectLabel")),
-                    h(NsSelect, {
-                      compact: true, id: "ns-book-select", className: "ns-select-compact", value: currentBook ? currentBook.id : "",
-                      onChange: event => selectBook(event.target.value),
-                    }, data.books.map(book => h("option", { key: book.id, value: book.id }, book.title)))) : null,
                   h("div", { className: "ns-control-group" },
                     h("label", { className: "ns-control-label", htmlFor: "ns-model-select" }, t("model.label")),
                     modelSelect),
@@ -3086,18 +3071,15 @@ window.__ModuleLoader__.load({
                       }, t(option.key))))),
                   h("div", { className: "ns-control-group" },
                     h("span", { className: "ns-control-label" }, t("common.data")),
-                    h(Button, { size: "sm", icon: "history", onClick: () => refresh(), title: t("common.refreshHint") }, t("common.refresh"))))),
-              h("nav", { className: "ns-tabs", role: "tablist", "aria-label": t("app.navAria") },
-                visibleTabKeys.map(key => {
-                  const disabled = TAB_NEEDS_BOOK.has(key) && !currentBook;
-                  return h("button", {
-                    key, id: "ns-tab-" + key, type: "button", role: "tab", className: "ns-tab", "aria-selected": activeTab === key,
-                    "aria-controls": "ns-tabpanel", disabled, onClick: () => handleTab(key),
-                  }, h(Icon, { name: TAB_ICONS[key], size: 15 }), t("tabs." + key));
-                })))),
+                    h(Button, { size: "sm", icon: "history", onClick: () => refresh(), title: t("common.refreshHint") }, t("common.refresh"))))))),
           h("div", { className: "ns-scroll", ref: scrollRef },
-            h("main", { id: "ns-tabpanel", className: "ns-content", role: "tabpanel", "aria-labelledby": "ns-tab-" + activeTab },
-              h("div", { key: (currentBook ? currentBook.id : "shelf") + ":" + activeTab, className: "ns-page-transition" }, content)))),
+            h("main", { className: "ns-content" },
+              h("div", { key: (currentBook ? currentBook.id : "shelf") + ":" + activePage, className: "ns-page-transition" },
+                currentBook && activePage !== "books" ? h(BookBreadcrumb, {
+                  t, book: currentBook, page: activePage,
+                  onShelf: () => goTo("books"), onOverview: () => goTo("overview"),
+                }) : null,
+                content)))),
         modal ? h(EntityModal, {
           key: modal.type + "-" + (modal.record ? modal.record.id : "new"),
           t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
