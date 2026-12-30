@@ -330,6 +330,7 @@ window.__ModuleLoader__.load({
       "chapters.createVolumeAction": ["创建卷", "Create volume"],
       "chapters.context": ["{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线", "{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines"],
       "chapters.focus": ["AI 提示词", "AI prompt"],
+      "chapters.versionsAndPrompt": ["版本与 AI 提示词", "Versions and AI prompt"],
       "chapters.focusPlaceholder": ["告诉 AI 如何改写、重写或续写这一章……", "Tell the AI how to rewrite, revise, or continue this chapter…"],
       "chapters.targetWords": ["目标正文字数", "Target prose length"],
       "chapters.wordsOption": ["{count} 字", "{count} chars"],
@@ -369,7 +370,6 @@ window.__ModuleLoader__.load({
       "chapters.versionManual": ["手工保存", "Manual save"],
       "chapters.versionModel": ["模型：{name}", "Model: {name}"],
       "chapters.versionInstruction": ["要求：{text}", "Direction: {text}"],
-      "chapters.versionsHint": ["版本是你手动保存的正文快照；没有任何版本时，首次非空写入会自动创建版本 1。版本可重命名或删除，“使用该版本”会把内容载入当前正文。", "Versions are snapshots you save manually; with no versions yet, the first non-empty save creates version 1. Rename or delete versions as needed; Use this version loads it into the current prose."],
       "chapters.noVersionsTitle": ["还没有保存的版本", "No saved versions yet"],
       "chapters.archivedBanner": ["本章已归档。可查看和导出；恢复后才能编辑或生成。", "This chapter is archived. You can read and export it; restore it before editing or generating."],
       "chapters.archivedBadge": ["已归档", "Archived"],
@@ -697,7 +697,7 @@ window.__ModuleLoader__.load({
 .ns-root :where(button, select, input, textarea, summary, a):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
 .ns-root button, .ns-root select, .ns-root input, .ns-root textarea { font: inherit; }
 .ns-app { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--ns-bg); transition: background-color 260ms ease, color 260ms ease; }
-.ns-chrome { flex: none; padding: var(--dsh-frame-top-clearance, 0px) var(--ns-page-gutter) 0; background: color-mix(in srgb, var(--ns-bg) 90%, var(--ns-surface)); border-bottom: 1px solid var(--ns-border); transition: background-color 260ms ease, border-color 260ms ease; }
+.ns-chrome { flex: none; padding: 0 var(--ns-page-gutter) 8px; background: color-mix(in srgb, var(--ns-bg) 90%, var(--ns-surface)); border-bottom: 1px solid var(--ns-border); transition: background-color 260ms ease, border-color 260ms ease; }
 .ns-chrome-inner { width: 100%; max-width: none; margin: 0; }
 .ns-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .ns-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
@@ -717,10 +717,12 @@ window.__ModuleLoader__.load({
 .ns-select-wrap-compact > .ns-select { width: auto; }
 .ns-select-caret { position: absolute; right: 10px; top: 50%; display: inline-flex; transform: translateY(-50%); color: var(--ns-muted); pointer-events: none; }
 .ns-select-wrap > .ns-select:disabled + .ns-select-caret { opacity: 0.5; }
-.ns-theme-switch { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; border-radius: 7px; background: transparent; }
-.ns-theme-option { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ns-border-control); background: var(--ns-surface); color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 7px; min-height: 24px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 0; border: 1px solid var(--ns-border-control); border-radius: 7px; background: var(--ns-surface); }
+.ns-theme-option { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 6px; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 8px; cursor: pointer; white-space: nowrap; }
 .ns-theme-option:hover { color: var(--ns-text); background: var(--ns-surface-2); }
-.ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); border-color: var(--ns-accent-line); font-weight: 600; }
+.ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); font-weight: 600; }
+.ns-theme-option:first-child { border-radius: 6px 0 0 6px; }
+.ns-theme-option:last-child { border-radius: 0 6px 6px 0; }
 .ns-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ns-bg); scrollbar-gutter: stable; }
 .ns-root[data-theme="paper"] .ns-scroll { background-image: radial-gradient(color-mix(in srgb, var(--ns-accent) 5%, transparent) 0.7px, transparent 0.8px); background-size: 7px 7px; }
 .ns-content { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -875,8 +877,8 @@ window.__ModuleLoader__.load({
 .ns-details[open] summary::before { transform: rotate(90deg); }
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.ns-chapter-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 16px; align-items: start; }
-.ns-chapter-side { position: sticky; top: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; max-height: calc(100vh - 170px); display: flex; flex-direction: column; min-height: 0; }
+.ns-chapter-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(260px, 300px); grid-template-areas: "side work rail"; gap: 16px; align-items: start; }
+.ns-chapter-side { grid-area: side; position: sticky; top: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; max-height: calc(100vh - 170px); display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
 .ns-chapter-side-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -901,11 +903,8 @@ window.__ModuleLoader__.load({
 .ns-chapter-name { min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ns-chapter-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--ns-muted); font-size: 11px; padding-left: 25px; }
 .ns-chapter-list-foot { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ns-border); }
-.ns-chapter-work { min-width: 0; display: flex; flex-direction: column; gap: 13px; }
-.ns-work-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; }
-.ns-work-heading { min-width: 0; flex: 1; }
-.ns-work-title { margin: 0; font-family: inherit; font-size: 22px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
-.ns-work-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--ns-muted); font-size: 12px; }
+.ns-chapter-work { grid-area: work; min-width: 0; display: flex; flex-direction: column; gap: 13px; }
+.ns-work-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .ns-work-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .ns-archived-banner { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--ns-border-strong); border-radius: 11px; background: var(--ns-surface-2); color: var(--ns-muted); font-size: 12px; line-height: 1.65; }
 .ns-gen-panel { padding: 16px; border: 1px solid var(--ns-border); border-radius: 16px; background: color-mix(in srgb, var(--ns-surface-2) 43%, var(--ns-surface)); }
@@ -930,12 +929,6 @@ window.__ModuleLoader__.load({
 .ns-progress-track { height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent) 17%, var(--ns-surface-2)); }
 .ns-progress-bar { height: 100%; width: 36%; border-radius: inherit; background: var(--ns-accent); animation: ns-slide 1.45s ease-in-out infinite; }
 .ns-progress-note { margin: 8px 0 0; color: var(--ns-muted); font-size: 11px; line-height: 1.65; }
-.ns-subtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; border-bottom: 1px solid var(--ns-border); padding-bottom: 0; }
-.ns-subtab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px 10px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--ns-muted); font-size: 13px; cursor: pointer; border-radius: 8px 8px 0 0; white-space: nowrap; transition: color 160ms ease, background-color 160ms ease, border-color 180ms ease; }
-.ns-subtab:hover:not(:disabled) { color: var(--ns-text); background: color-mix(in srgb, var(--ns-surface-2) 60%, transparent); }
-.ns-subtab[aria-selected="true"] { color: var(--ns-text); border-bottom-color: var(--ns-accent); font-weight: 600; }
-.ns-subtab:disabled { opacity: 0.5; cursor: not-allowed; }
-.ns-subtab-count { color: var(--ns-muted); font-size: 11px; font-weight: 400; }
 .ns-editor-wrap { display: flex; flex-direction: column; gap: 9px; animation: ns-panel-in 260ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
 .ns-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; max-width: 900px; margin: 0 auto; }
 .ns-editor-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
@@ -945,7 +938,6 @@ window.__ModuleLoader__.load({
 .ns-editor-prose { min-height: 480px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
 .ns-prose-paper { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
-.ns-prose-paper::before { content: ""; position: absolute; left: clamp(13px, 2.6vw, 28px); top: 0; bottom: 0; width: 2px; border-radius: 999px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ns-accent) 55%, transparent) 10%, color-mix(in srgb, var(--ns-accent) 22%, transparent) 80%, transparent); pointer-events: none; }
 .ns-editor.ns-editor-prose { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; min-height: 560px; padding: clamp(24px, 4vw, 46px) clamp(22px, 5vw, 58px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 2.05; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-prose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; width: 100%; max-width: 900px; margin: 0 auto; }
@@ -961,12 +953,9 @@ window.__ModuleLoader__.load({
 .ns-ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .ns-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ns-draft-note { display: flex; align-items: flex-start; gap: 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
-.ns-version-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 11px 13px; border: 1px solid var(--ns-border); border-radius: 11px; background: color-mix(in srgb, var(--ns-surface-2) 45%, transparent); color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
-.ns-version-section { margin-top: 18px; }
-.ns-version-section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-family: inherit; font-size: 15px; font-weight: 600; }
 .ns-version-list { display: flex; flex-direction: column; gap: 9px; }
 .ns-version-card { border: 1px solid var(--ns-border); border-radius: 13px; background: var(--ns-surface); padding: 12px 13px; }
-.ns-version-card-current { border-color: var(--ns-accent-line); box-shadow: inset 3px 0 0 var(--ns-accent); background: color-mix(in srgb, var(--ns-accent-soft) 38%, var(--ns-surface)); }
+.ns-version-card-current { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 48%, var(--ns-surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ns-accent) 28%, transparent); }
 .ns-version-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
 .ns-version-heading { min-width: 0; flex: 1; }
 .ns-version-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -979,6 +968,24 @@ window.__ModuleLoader__.load({
 .ns-version-details summary { color: var(--ns-muted); font-size: 11px; cursor: pointer; width: fit-content; }
 .ns-version-preview { margin: 9px 0 0; padding: 12px; max-height: 320px; overflow: auto; border-radius: 10px; background: var(--ns-surface-2); color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-version-empty { color: var(--ns-muted); font-size: 12px; padding: 12px 0; }
+.ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: calc(100vh - 170px); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.ns-version-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); }
+.ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
+.ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
+.ns-chapter-versions .ns-version-card { padding: 11px 12px; }
+.ns-chapter-versions .ns-ai-panel { flex: none; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
+.ns-chapter-versions .ns-ai-context { margin-bottom: 10px; }
+.ns-chapter-versions .ns-ai-prompt { min-height: 96px; }
+.ns-chapter-versions .ns-ai-actions { align-items: stretch; }
+.ns-chapter-versions .ns-ai-target { width: 100%; justify-content: space-between; }
+.ns-chapter-versions .ns-ai-target .ns-select-wrap { width: 130px; }
+.ns-chapter-versions .ns-ai-controls { width: 100%; margin-left: 0; }
+.ns-chapter-versions .ns-ai-controls .ns-btn { width: 100%; }
+.ns-chapter-versions .ns-empty { padding: 24px 12px; border-radius: 14px; }
+.ns-chapter-versions .ns-empty-icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 10px; }
+.ns-chapter-versions .ns-empty-title { font-size: 16px; }
+.ns-chapter-versions .ns-empty-desc { margin: 6px 0 14px; font-size: 12px; }
 .ns-modal-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ns-scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: ns-fade-in 190ms ease-out both; }
 .ns-modal { width: min(760px, 100%); max-height: min(90vh, 940px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); animation: ns-modal-in 250ms cubic-bezier(0.22, 0.9, 0.28, 1) both; }
 .ns-modal-narrow { width: min(460px, 100%); }
@@ -1032,12 +1039,12 @@ window.__ModuleLoader__.load({
 .ns-toast-error .ns-toast-dot { background: var(--ns-danger); }
 .ns-toast-message { min-width: 0; overflow-wrap: anywhere; }
 .ns-modal [role="button"], .ns-root summary { -webkit-tap-highlight-color: transparent; }
-.ns-page-transition { width: 100%; padding: 0 var(--ns-page-gutter) 48px; animation: ns-page-in 290ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
-.ns-breadcrumb { display: flex; flex: 1 1 300px; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
-.ns-crumb-link { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--ns-muted); font-size: 12px; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; transition: color 160ms ease, background-color 160ms ease; }
+.ns-page-transition { width: 100%; padding: 16px var(--ns-page-gutter) 48px; animation: ns-page-in 290ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
+.ns-breadcrumb { display: flex; flex: 1 1 300px; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; color: var(--ns-muted); font-size: 24px; line-height: 1.4; }
+.ns-crumb-link { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ns-muted); font-size: 24px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; transition: color 160ms ease, background-color 160ms ease; }
 .ns-crumb-link:hover { color: var(--ns-text); background: var(--ns-surface-2); }
-.ns-crumb-sep { color: var(--ns-border-strong); }
-.ns-crumb-current { display: inline-flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 6px; color: var(--ns-text); font-weight: 600; overflow-wrap: anywhere; }
+.ns-crumb-sep { color: var(--ns-border-strong); font-size: 24px; }
+.ns-crumb-current { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; color: var(--ns-text); font-size: 24px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
 .ns-card, .ns-panel, .ns-hero, .ns-stat, .ns-chapter-side, .ns-modal, .ns-modal-head, .ns-modal-actions, .ns-gen-panel, .ns-version-card { transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease, box-shadow 260ms ease; }
 .ns-chip, .ns-filter-pill, .ns-theme-option, .ns-theme-switch { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease; }
 .ns-select-caret { transition: color 240ms ease, opacity 160ms ease; }
@@ -1064,14 +1071,19 @@ window.__ModuleLoader__.load({
 @keyframes ns-notice-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes ns-breathe { 0%, 100% { transform: translateY(0); opacity: 0.8; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes ns-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 1260px) {
+  .ns-chapter-layout { grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 280px); }
+}
 @media (max-width: 1020px) {
   .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
-  .ns-chapter-layout { grid-template-columns: 230px minmax(0, 1fr); }
+  .ns-chapter-layout { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
+  .ns-chapter-versions { position: static; height: auto; max-height: none; }
+  .ns-chapter-versions .ns-version-pane { max-height: 360px; }
   .ns-brand-tagline { max-width: 250px; }
 }
 @media (max-width: 820px) {
-  .ns-chapter-layout { grid-template-columns: minmax(0, 1fr); }
+  .ns-chapter-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "work" "rail"; }
   .ns-chapter-side { position: static; max-height: 270px; }
   .ns-chapter-list { max-height: 160px; }
   .ns-brand-tagline { display: none; }
@@ -1080,7 +1092,7 @@ window.__ModuleLoader__.load({
 }
 @media (max-width: 620px) {
   .ns-chrome { padding-inline: var(--ns-page-gutter); }
-  .ns-page-transition { padding: 0 var(--ns-page-gutter) 36px; }
+  .ns-page-transition { padding: 16px var(--ns-page-gutter) 36px; }
   .ns-portal-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-page-title { font-size: 22px; }
   .ns-hero { padding: 20px; border-radius: 18px; }
@@ -1094,7 +1106,6 @@ window.__ModuleLoader__.load({
   .ns-modal-head { padding: 17px 17px 12px; }
   .ns-modal-body { padding: 14px 17px 0; }
   .ns-modal-actions { padding: 12px 17px 15px; }
-  .ns-work-head { gap: 8px; }
   .ns-work-actions { width: 100%; }
   .ns-theme-switch { width: fit-content; }
   .ns-toast { right: 16px; left: 16px; bottom: 16px; max-width: none; }
@@ -1144,15 +1155,15 @@ window.__ModuleLoader__.load({
       return h("nav", { className: "ns-breadcrumb", "aria-label": t("app.navAria") },
         h("button", {
           type: "button", className: "ns-crumb-link", onClick: onShelf, title: t("nav.backToShelf"),
-        }, h(Icon, { name: "arrowLeft", size: 13 }), t("tabs.books")),
+        }, h(Icon, { name: "arrowLeft", size: 26 }), t("tabs.books")),
         h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
         h("button", {
           type: "button", className: "ns-crumb-link", onClick: onOverview,
           title: page === "overview" ? undefined : t("nav.backToOverview"),
-        }, h(Icon, { name: "overview", size: 13 }), book.title),
+        }, h(Icon, { name: "overview", size: 26 }), book.title),
         h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
         h("span", { className: "ns-crumb-current", "aria-current": "page" },
-          h(Icon, { name: page, size: 13 }), t("tabs." + page)));
+          h(Icon, { name: page, size: 26 }), t("tabs." + page)));
     }
 
     function EmptyState({ icon = "sparkles", title, desc, action, large = false }) {
@@ -1876,7 +1887,6 @@ window.__ModuleLoader__.load({
         return initial ? initial.id : null;
       });
       const [showArchived, setShowArchived] = useState(false);
-      const [view, setView] = useState("content");
       const [focus, setFocus] = useState("");
       const [targetWords, setTargetWords] = useState(2500);
       const [pending, setPending] = useState(null);
@@ -1929,7 +1939,6 @@ window.__ModuleLoader__.load({
         const restored = saved && saved.text !== serverText ? saved : null;
         setPending(restored);
         if (saved && !restored) writeDraft(selectedKey, "content", null);
-        setView("content");
         setFocus("");
         setTargetWords(2500);
         setAutoSaveStatus({ chapterId: selectedKey, status: "idle", savedText: "", failedText: "", error: "" });
@@ -1997,6 +2006,9 @@ window.__ModuleLoader__.load({
         ? data.chapterVersions.filter(item => item.chapterId === selected.id).slice().sort((a, b) => b.versionNo - a.versionNo)
         : [];
       const latestVersion = versions[0] || null;
+      const activeVersionId = selected && versions.some(item => item.id === selected.selectedContentVersionId)
+        ? selected.selectedContentVersionId
+        : (versions.find(item => item.content === proseText) || {}).id || null;
       const pendingProse = pending;
       const proseValue = pendingProse ? pendingProse.text : proseText;
       const dirtyProse = !!pendingProse && pendingProse.text !== proseText;
@@ -2221,7 +2233,6 @@ window.__ModuleLoader__.load({
           if (mountedRef.current && selectedIdRef.current === chapterId) {
             setPending({ text: version.content, savedAt: Date.now() });
             setAutoSaveStatus({ chapterId, status: "saved", savedText: version.content, failedText: "", error: "" });
-            setView("content");
           }
           setVersionDialog(null);
           notifyDataChanged();
@@ -2366,7 +2377,11 @@ window.__ModuleLoader__.load({
       function versionCard(version) {
         const displayName = version.name || t("chapters.defaultVersionName", { n: version.versionNo });
         const model = version.provider || version.model ? (version.provider ? version.provider + " / " : "") + (version.model || "") : "";
-        return h("article", { key: version.id, className: "ns-version-card" },
+        const isActive = version.id === activeVersionId;
+        return h("article", {
+          key: version.id, className: "ns-version-card" + (isActive ? " ns-version-card-current" : ""),
+          "aria-current": isActive ? "true" : undefined,
+        },
           h("div", { className: "ns-version-head" },
             h("div", { className: "ns-version-heading" },
               h("div", { className: "ns-version-title" },
@@ -2429,6 +2444,43 @@ window.__ModuleLoader__.load({
             " · ", t("chapters.versionCount", { count: versionCount })));
       }
 
+      function aiPanel() {
+        return h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
+          h("p", { className: "ns-ai-sub ns-ai-context" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
+          h("textarea", {
+            id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
+            "aria-label": t("chapters.focus"),
+            placeholder: t("chapters.focusPlaceholder"), disabled: archived || !!runningJob,
+            onChange: event => setFocus(event.target.value),
+          }),
+          h("div", { className: "ns-ai-actions" },
+            h("div", { className: "ns-ai-target" },
+              h("label", { className: "ns-gen-label", htmlFor: "ns-target" }, t("chapters.targetWords")),
+              h(NsSelect, {
+                id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
+                onChange: event => setTargetWords(Number(event.target.value)),
+              }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
+            h("div", { className: "ns-ai-controls" },
+              h(Button, {
+                tone: "primary", icon: "sparkles", onClick: requestGeneration, disabled: !canGenerate, title: generationTitle,
+              }, runningJob ? t("chapters.generatingContent") : t("chapters.generateContent")))),
+          dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
+          modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : (!models || !models.available || !chosenModel) ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
+          runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
+            h("div", { className: "ns-progress-head" },
+              h("span", null, t("chapters.generatingContent")),
+              h("span", { className: "ns-progress-time" }, t("chapters.elapsed", { seconds: elapsedSeconds }))),
+            h("div", { className: "ns-progress-track", role: "progressbar", "aria-label": t("chapters.generatingContent") },
+              h("div", { className: "ns-progress-bar" })),
+            h("p", { className: "ns-progress-note" }, t("chapters.generationSlow"))) : null,
+          jobError ? h("div", { className: "ns-error-row", role: "alert" },
+            h("span", { className: "ns-error-text" }, jobError),
+            h(IconButton, {
+              label: t("common.close"), icon: "close", size: "sm",
+              onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
+            })) : null);
+      }
+
       return h(React.Fragment, null,
         h("div", null,
           h("div", { className: "ns-chapter-layout" },
@@ -2464,12 +2516,7 @@ window.__ModuleLoader__.load({
                     h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
                       showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null),
                 selected ? h("section", { className: "ns-chapter-work" },
-                  h("div", { className: "ns-work-head" },
-                    h("div", { className: "ns-work-heading" },
-                      h("h3", { className: "ns-work-title" }, t("chapters.numberTitle", { n: selected.order, title: selected.title })),
-                      h("div", { className: "ns-work-meta" },
-                        h("span", null, t("chapters.versionCount", { count: versions.length })),
-                        archived ? h(Badge, { tone: "idle" }, t("chapters.archivedBadge")) : null)),
+                  h("div", { className: "ns-work-toolbar" },
                     h("div", { className: "ns-work-actions" },
                       h(Button, { size: "sm", icon: "edit", onClick: () => onEditChapter(selected), disabled: actionsBusy }, t("chapters.edit")),
                       h(Button, {
@@ -2482,12 +2529,7 @@ window.__ModuleLoader__.load({
                       }, exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")))),
                   archived ? h("div", { className: "ns-archived-banner" },
                     h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
-                  h("div", { className: "ns-subtabs", role: "tablist", "aria-label": t("chapters.title") },
-                    h("button", { id: "ns-chapter-tab-content", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "content", className: "ns-subtab", onClick: () => setView("content") },
-                      h(Icon, { name: "edit", size: 14 }), t("chapters.prose")),
-                    h("button", { id: "ns-chapter-tab-versions", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "versions", className: "ns-subtab", onClick: () => setView("versions") },
-                      h(Icon, { name: "history", size: 14 }), t("chapters.versions"), h("span", { className: "ns-subtab-count" }, versions.length))),
-                  view === "content" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-content" },
+                  h("div", { className: "ns-editor-wrap" },
                     h("div", { className: "ns-editor-head" },
                       h("div", { className: "ns-editor-badges", role: "status", "aria-live": "polite" }, autoBadge),
                       h("span", { className: "ns-editor-note" }, t("chapters.autoSaveNote"))),
@@ -2510,55 +2552,24 @@ window.__ModuleLoader__.load({
                     h("div", { className: "ns-prose-actions" },
                       h("div", { className: "ns-prose-actions-info" },
                         h("span", { className: "ns-prose-meta-chip" }, h(Icon, { name: "edit", size: 13 }), t("chapters.prose")),
-                        h("span", null, t("common.words", { count: countChars(proseValue) })),
-                        h("span", null, t("chapters.versionCount", { count: versions.length }))),
+                        h("span", null, t("common.words", { count: countChars(proseValue) }))),
                       h(Button, {
                         tone: "primary", icon: "save", onClick: () => void saveProseVersion(),
                         disabled: !canSaveVersion, title: saveVersionTitle,
-                      }, savingVersion ? t("common.saving") : t("chapters.saveVersion"))),
-                    h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
-                      h("p", { className: "ns-ai-sub ns-ai-context" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
-                      h("textarea", {
-                        id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
-                        "aria-label": t("chapters.focus"),
-                        placeholder: t("chapters.focusPlaceholder"), disabled: archived || !!runningJob,
-                        onChange: event => setFocus(event.target.value),
-                      }),
-                      h("div", { className: "ns-ai-actions" },
-                        h("div", { className: "ns-ai-target" },
-                          h("label", { className: "ns-gen-label", htmlFor: "ns-target" }, t("chapters.targetWords")),
-                          h(NsSelect, {
-                            id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
-                            onChange: event => setTargetWords(Number(event.target.value)),
-                          }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
-                        h("div", { className: "ns-ai-controls" },
-                          h(Button, {
-                            tone: "primary", icon: "sparkles", onClick: requestGeneration, disabled: !canGenerate, title: generationTitle,
-                          }, runningJob ? t("chapters.generatingContent") : t("chapters.generateContent")))),
-                      dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
-                      modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : (!models || !models.available || !chosenModel) ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
-                      runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
-                        h("div", { className: "ns-progress-head" },
-                          h("span", null, t("chapters.generatingContent")),
-                          h("span", { className: "ns-progress-time" }, t("chapters.elapsed", { seconds: elapsedSeconds }))),
-                        h("div", { className: "ns-progress-track", role: "progressbar", "aria-label": t("chapters.generatingContent") },
-                          h("div", { className: "ns-progress-bar" })),
-                        h("p", { className: "ns-progress-note" }, t("chapters.generationSlow"))) : null,
-                      jobError ? h("div", { className: "ns-error-row", role: "alert" },
-                        h("span", { className: "ns-error-text" }, jobError),
-                        h(IconButton, {
-                          label: t("common.close"), icon: "close", size: "sm",
-                          onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
-                        })) : null)) : null,
-                  view === "versions" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-versions" },
-                    h("div", { className: "ns-version-intro" }, t("chapters.versionsHint")),
-                    versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
-                    versions.length === 0
-                      ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
-                      : h("div", { className: "ns-version-list" }, versions.map(versionCard))) : null)
+                      }, savingVersion ? t("common.saving") : t("chapters.saveVersion")))))
                   : chaptersAll.length === 0
                     ? h(EmptyState, { icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc") })
-                    : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") })),
+                    : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") }),
+                selected ? h("aside", { className: "ns-chapter-versions", "aria-label": t("chapters.versionsAndPrompt") },
+                  h("div", { className: "ns-version-pane" },
+                    h("div", { className: "ns-version-pane-head" },
+                      h("h3", { className: "ns-version-pane-title" }, t("chapters.versions"))),
+                    h("div", { className: "ns-version-pane-body" },
+                      versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
+                      versions.length === 0
+                        ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
+                        : h("div", { className: "ns-version-list" }, versions.map(versionCard)))),
+                  aiPanel()) : null),
           null),
         versionDialog ? h(Modal, {
           title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),

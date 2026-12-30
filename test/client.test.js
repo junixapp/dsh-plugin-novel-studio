@@ -168,10 +168,16 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
   assert.equal('books.backup' in strings, false)
   assert.equal('books.backupDesc' in strings, false)
   assert.equal('toast.backupStarted' in strings, false)
-  assert.match(source, /\.ns-chrome \{[^}]*padding: var\(--dsh-frame-top-clearance, 0px\) var\(--ns-page-gutter\) 0;/)
-  assert.match(source, /\.ns-page-transition \{[^}]*padding: 0 var\(--ns-page-gutter\) 48px;/)
-  assert.match(source, /\.ns-theme-option \{[^}]*font-size: 11px;[^}]*padding: 0 7px;[^}]*min-height: 24px;/)
-  assert.match(source, /\.ns-theme-switch \{[^}]*gap: 2px; padding: 0; border: 0;/)
+  assert.doesNotMatch(source, /dsh-frame-top-clearance/)
+  assert.match(source, /\.ns-chrome \{[^}]*padding: 0 var\(--ns-page-gutter\) 8px;/)
+  assert.match(source, /\.ns-page-transition \{[^}]*padding: 16px var\(--ns-page-gutter\) 48px;/)
+  assert.match(source, /\.ns-breadcrumb \{[^}]*font-size: 24px;/)
+  assert.match(source, /\.ns-crumb-link \{[^}]*font-size: 24px;/)
+  assert.match(source, /\.ns-crumb-current \{[^}]*font-size: 24px;/)
+  assert.equal((source.match(/h\(Icon, \{ name: (?:page|"overview"|"arrowLeft"), size: 26 \}\)/g) ?? []).length, 3, 'all breadcrumb icons should be enlarged')
+  assert.match(source, /\.ns-theme-switch \{[^}]*height: 24px; gap: 0; padding: 0; border: 1px solid var\(--ns-border-control\);/)
+  assert.match(source, /\.ns-theme-option \{[^}]*border: 0; border-radius: 6px;/)
+  assert.doesNotMatch(source, /\.ns-theme-option \{[^}]*min-height:/)
   assert.match(source, /\.ns-btn\.ns-btn-sm\.ns-refresh-compact \{ min-height: 24px; padding: 0 7px; font-size: 11px;/)
 })
 
@@ -207,9 +213,11 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.ok(start > 0 && end > start)
   const chapters = source.slice(start, end)
 
-  assert.match(chapters, /id: "ns-chapter-tab-content"/)
-  assert.match(chapters, /id: "ns-chapter-tab-versions"/)
-  assert.doesNotMatch(chapters, /id: "ns-chapter-tab-(?:outline|draft)"/)
+  assert.doesNotMatch(chapters, /ns-chapter-tab|ns-subtabs|ns-subtab|setView|view ===/)
+  assert.doesNotMatch(chapters, /ns-work-title|ns-work-heading|ns-work-meta/)
+  assert.match(chapters, /const activeVersionId = selected && versions\.some\(item => item\.id === selected\.selectedContentVersionId\)/)
+  assert.match(chapters, /className: "ns-version-card" \+ \(isActive \? " ns-version-card-current" : ""\)/)
+  assert.match(chapters, /"aria-current": isActive \? "true" : undefined/)
   assert.doesNotMatch(chapters, /大纲|草稿|outlineVersion|selectedOutline/u)
   assert.doesNotMatch(chapters, /autosave: true/)
   assert.match(chapters, /body: \{ content: text \}/)
@@ -224,9 +232,16 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(chapters, /onGenerate\(selected\.id, \{/)
 
   const editorAt = chapters.indexOf('className: "ns-editor ns-editor-prose"')
-  const promptAt = chapters.indexOf('id: "ns-focus"')
   const aiPanelAt = chapters.indexOf('className: "ns-ai-panel"')
-  assert.ok(editorAt > 0 && promptAt > editorAt && aiPanelAt > editorAt, 'AI prompt must sit below the prose editor')
+  assert.ok(editorAt > 0 && aiPanelAt > 0)
+  assert.match(chapters, /function aiPanel\(\) \{\s*return h\("section", \{ className: "ns-ai-panel"/)
+  const railAt = chapters.indexOf('className: "ns-chapter-versions"')
+  const rail = chapters.slice(railAt, chapters.indexOf('versionDialog ?', railAt))
+  assert.ok(railAt > 0 && rail.includes('className: "ns-version-pane"'), 'versions should sit in the right rail')
+  assert.ok(rail.indexOf('versions.map(versionCard)') > rail.indexOf('className: "ns-version-pane-body"'), 'versions should render inside the right pane')
+  assert.ok(rail.indexOf('aiPanel()') > rail.indexOf('versions.map(versionCard)'), 'the prompt panel should follow the version list in the right rail')
+  assert.doesNotMatch(chapters, /ns-work-title|ns-work-heading|ns-work-meta|ns-subtabs|ns-subtab/)
+  assert.doesNotMatch(chapters, /h\("span", null, t\("chapters\.versionCount", \{ count: versions\.length \}\)\)/)
   assert.doesNotMatch(chapters, /h\("label"[^\n]*"ns-focus"/, 'the AI prompt should not have a visible label')
   assert.match(chapters, /"aria-label": t\("chapters\.focus"\)/)
   assert.doesNotMatch(chapters, /"ns-prose-shell"/)
@@ -235,9 +250,13 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /\.ns-editor\.ns-editor-prose \{/)
   assert.doesNotMatch(source, /\.ns-editor\.ns-editor-prose:focus-visible/)
   assert.match(source, /\.ns-prose-paper \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
+  assert.doesNotMatch(source, /\.ns-prose-paper::before/)
   assert.match(source, /\.ns-ai-panel \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
+  assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*max-width: none;[^}]*margin: 0;/)
+  assert.match(source, /\.ns-chapter-layout \{[^}]*grid-template-areas: "side work rail";/)
+  assert.match(source, /\.ns-chapter-versions \{[^}]*position: sticky;[^}]*height: calc\(100vh - 170px\);/)
   assert.match(source, /\.ns-content \{[^}]*max-width: none;[^}]*padding: 0;/)
-  assert.match(source, /\.ns-page-transition \{[^}]*padding: 0 var\(--ns-page-gutter\) 48px;/)
+  assert.match(source, /\.ns-page-transition \{[^}]*padding: 16px var\(--ns-page-gutter\) 48px;/)
 
   assert.doesNotMatch(source, /大纲|草稿|outlineVersions|selectedOutlineVersionId|generate-outline/u)
   assert.doesNotMatch(source, /chapters\.saveContent|chapters\.unsavedDraft/)
@@ -270,14 +289,14 @@ test('chapter list is grouped into collapsible volumes with sidebar creation and
 
 test('chapter copy explains the first-version exception and confirms destructive AI replacement', () => {
   const strings = stringsFrom(source)
-  for (const key of ['chapters.selectDesc', 'chapters.autoSaveNote', 'chapters.versionsHint']) {
+  for (const key of ['chapters.selectDesc', 'chapters.autoSaveNote']) {
     assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
     assert.match(strings[key][1], /version 1/iu, `${key} en should explain version 1`)
   }
   for (const removed of [
     'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
     'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
-    'books.backup', 'books.backupDesc', 'toast.backupStarted',
+    'books.backup', 'books.backupDesc', 'toast.backupStarted', 'chapters.versionsHint',
   ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
   }
