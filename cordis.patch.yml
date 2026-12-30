@@ -1,0 +1,4 @@
+- insert:
+    - id: novel-studio
+      name: dsh-plugin-novel-studio
+      config: {}

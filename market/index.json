@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Novel Studio",
+    "zh": "小说工坊"
+  },
+  "description": {
+    "en": "A curated DSH plugin index. The release currently listed here is a local build ready for hosting after the package is published to npm.",
+    "zh": "DSH 插件索引。此处列出的版本是已构建好的本地版本，发布到 npm 后即可托管使用。"
+  },
+  "metadata": {
+    "categories": {
+      "knowledge": {
+        "title": {
+          "en": "Data & Knowledge",
+          "zh": "数据与知识"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-plugin-novel-studio",
+      "title": {
+        "en": "Novel Studio",
+        "zh": "小说工坊"
+      },
+      "description": {
+        "en": "Permanent books, character relationships, storylines, a whole-book world bible, versioned outline/prose generation, and Word/PDF export. Includes Bamboo and Night Voyage themes.",
+        "zh": "永久保留的书籍、人物关系、故事线、贯穿全书的世界观、可切换历史的章节大纲与正文版本，以及 Word/PDF 导出。含“青竹”“夜航”两款主题。"
+      },
+      "icon": "icon.svg",
+      "author": "junixapp",
+      "homepage": "https://github.com/junixapp/dsh-plugin-novel-studio#readme",
+      "repository": {
+        "url": "https://github.com/junixapp/dsh-plugin-novel-studio"
+      },
+      "metadata": {
+        "category": "knowledge",
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1798609800,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.4.0-rc.2"
+          }
+        }
+      ]
+    }
+  ]
+}

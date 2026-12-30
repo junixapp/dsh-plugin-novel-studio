@@ -1,0 +1,62 @@
+{
+  "name": "dsh-plugin-novel-studio",
+  "version": "1.0.0",
+  "description": "Novel Studio for DeepSeek Harness: manage books, characters, relationships, storylines, and a whole-book world bible; generate and version chapter outlines and prose; export Word and PDF.",
+  "type": "module",
+  "license": "MIT",
+  "author": "junixapp",
+  "homepage": "https://github.com/junixapp/dsh-plugin-novel-studio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/junixapp/dsh-plugin-novel-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/junixapp/dsh-plugin-novel-studio/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "novel",
+    "writing",
+    "worldbuilding",
+    "fiction"
+  ],
+  "engines": {
+    "dsh": ">=0.4.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check client.js && node --test test/*.test.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}
