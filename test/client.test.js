@@ -123,17 +123,55 @@ test('navigation is shelf-first, then overview with four core portals and no top
   const portalsEnd = dashboard.indexOf('];', portalsStart)
   assert.ok(portalsStart > 0 && portalsEnd > portalsStart)
   const portals = dashboard.slice(portalsStart, portalsEnd)
-  const order = [...portals.matchAll(/\{ key: "(world|characters|storylines|chapters)"/g)].map(match => match[1])
+  const order = [...portals.matchAll(/\{\s*key: "(world|characters|storylines|chapters)"/g)].map(match => match[1])
   assert.deepEqual(order, ['world', 'characters', 'storylines', 'chapters'])
   assert.match(dashboard, /className: "ns-portal-grid"/)
-  assert.match(dashboard, /t\("tabs\.export"\)/)
+  assert.match(dashboard, /t\("dash\.latestChapter"\)/)
+  assert.match(dashboard, /onOpenChapter\(latestChapter\.id\)/)
+  assert.match(dashboard, /onClick: \(\) => latestChapter \? onOpenChapter\(latestChapter\.id\) : onNavigate\("chapters"\),/)
+  assert.match(dashboard, /t\("dash\.exportBook"\)/)
   assert.doesNotMatch(dashboard, /t\("tabs\.relationships"\)/)
   assert.doesNotMatch(dashboard, /dash\.writtenChapters|dash\.proseVersions/)
+  assert.doesNotMatch(dashboard, /ns-dash-grid|ns-recent-list|dash\.moreTitle|dash\.moreDesc/)
   assert.match(source, /function People\(\{ t, data, book, onAddCharacter, onEditCharacter, onAddRelationship, onEditRelationship \}\)/)
   assert.match(app, /content = h\(People, \{/)
   assert.match(app, /onAddCharacter: \(\) => openModal\("character"\), onEditCharacter: person => openModal\("character", person\),/)
   assert.match(app, /onAddRelationship: \(\) => openModal\("relationship"\), onEditRelationship: relation => openModal\("relationship", relation\),/)
   assert.doesNotMatch(app, /activePage === "relationships"/)
+})
+
+test('shelf header is compact, backup is removed, and in-book pages show the path in the header', () => {
+  const strings = stringsFrom(source)
+  const appStart = source.indexOf('function NovelStudioPage(')
+  const appEnd = source.indexOf('class StudioErrorBoundary', appStart)
+  const app = source.slice(appStart, appEnd)
+  assert.match(app, /const shelfChrome = activePage === "books" \|\| !currentBook;/)
+  assert.match(app, /!shelfChrome \? h\(BookBreadcrumb, \{[\s\S]*?\) : h\("div", \{ className: "ns-brand" \},/)
+  assert.match(app, /!shelfChrome \? h\("div", \{ className: "ns-control-group" \},[\s\S]*?modelSelect\) : null,/)
+  assert.match(app, /!shelfChrome \? h\("span", \{ className: "ns-control-label" \}, t\("theme\.aria"\)\) : null,/)
+  assert.match(app, /!shelfChrome \? h\("span", \{ className: "ns-control-label" \}, t\("common\.data"\)\) : null,/)
+  assert.match(app, /className: shelfChrome \? "ns-refresh-compact" : ""/)
+  assert.equal((app.match(/h\(BookBreadcrumb, \{/g) ?? []).length, 1, 'the page path should only exist in the header')
+  assert.doesNotMatch(source, /ns-backup|books\.backup|downloadBackup|\/backup/u)
+
+  assert.equal(strings['theme.host'][0], '跟随系统')
+  assert.equal(strings['theme.host'][1], 'Follow system')
+  assert.equal('books.backup' in strings, false)
+  assert.equal('books.backupDesc' in strings, false)
+  assert.equal('toast.backupStarted' in strings, false)
+  assert.match(source, /\.ns-chrome \{[^}]*padding: var\(--dsh-frame-top-clearance, 0px\) var\(--ns-page-gutter\) 0;/)
+  assert.match(source, /\.ns-page-transition \{[^}]*padding: 0 var\(--ns-page-gutter\) 48px;/)
+  assert.match(source, /\.ns-theme-option \{[^}]*font-size: 11px;[^}]*padding: 3px 7px;[^}]*min-height: 24px;/)
+  assert.match(source, /\.ns-btn\.ns-btn-sm\.ns-refresh-compact \{ min-height: 24px; padding: 0 7px; font-size: 11px;/)
+})
+
+test('overview uses shorter metric labels and taller stat cards', () => {
+  const strings = stringsFrom(source)
+  assert.equal(strings['dash.words'][0], '字数')
+  assert.equal(strings['dash.words'][1], 'Words')
+  assert.equal(strings['dash.worldEntries'][0], '世界观')
+  assert.equal(strings['dash.worldEntries'][1], 'World')
+  assert.match(source, /\.ns-stat \{[^}]*padding: 20px 16px 18px;[^}]*min-height: 100px;/)
 })
 
 test('character form omits the legacy arc field and character cards use an equal-height grid', () => {
@@ -189,7 +227,7 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /\.ns-prose-paper \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
   assert.match(source, /\.ns-ai-panel \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
   assert.match(source, /\.ns-content \{[^}]*max-width: none;[^}]*padding: 0;/)
-  assert.match(source, /\.ns-page-transition \{[^}]*padding: 14px var\(--ns-page-gutter\) 48px;/)
+  assert.match(source, /\.ns-page-transition \{[^}]*padding: 0 var\(--ns-page-gutter\) 48px;/)
 
   assert.doesNotMatch(source, /大纲|草稿|outlineVersions|selectedOutlineVersionId|generate-outline/u)
   assert.doesNotMatch(source, /chapters\.saveContent|chapters\.unsavedDraft/)
@@ -226,7 +264,11 @@ test('chapter copy explains the first-version exception and confirms destructive
     assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
     assert.match(strings[key][1], /version 1/iu, `${key} en should explain version 1`)
   }
-  for (const removed of ['chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty', 'dash.portalsTitle', 'dash.portalsDesc', 'tabs.relationships']) {
+  for (const removed of [
+    'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
+    'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
+    'books.backup', 'books.backupDesc', 'toast.backupStarted',
+  ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
   }
   assert.doesNotMatch(source, /ns-safety|ns-lock-banner|books\.safety|world\.lock|dash\.portals/)

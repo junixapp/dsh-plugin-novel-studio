@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Novel Studio",
-    "description": "Write and manage novels in DSH: permanent books, characters and relationships, storylines, chapters organized into volumes, and a world bible whose active entries and hard constraints are sent to every prose generation. Prose edits auto-save to the current text; the first non-empty save with no versions creates version 1, and later versions are saved manually and can be renamed, deleted, or used again. Export selected chapters to Word or PDF. Includes two exclusive themes, Bamboo and Night Voyage, plus follow-DSH. Generation uses your configured DSH model and sends the book's settings, current prose, and earlier chapters to it; PDF export requires the host Office converter."
+    "description": "Write and manage novels in DSH: permanent books, characters and relationships, storylines, chapters organized into volumes, and a world bible whose active entries and hard constraints are sent to every prose generation. Prose edits auto-save to the current text; the first non-empty save with no versions creates version 1, and later versions are saved manually and can be renamed, deleted, or used again. Export selected chapters to Word or PDF. Includes two exclusive themes, Bamboo and Night Voyage, plus a follow-system option. Generation uses your configured DSH model and sends the book's settings, current prose, and earlier chapters to it; PDF export requires the host Office converter."
   }
 }
