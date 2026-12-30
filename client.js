@@ -434,7 +434,7 @@ window.__ModuleLoader__.load({
     const STORY_TYPES = ["main", "subplot", "character", "romance", "foreshadow", "other"];
     const RELATION_KINDS = ["family", "mentor", "friend", "rival", "enemy", "lover", "ally", "subordinate", "other"];
     const WORLD_CATEGORIES = ["geography", "history", "system", "faction", "rule", "culture", "item", "other"];
-    const TAB_KEYS = ["overview", "books", "characters", "relationships", "storylines", "world", "chapters", "export"];
+    const TAB_KEYS = ["overview", "books", "world", "characters", "storylines", "relationships", "chapters", "export"];
     const TAB_NEEDS_BOOK = new Set(["overview", "characters", "relationships", "storylines", "world", "chapters", "export"]);
     const TAB_ICONS = {
       overview: "overview", books: "books", characters: "characters", relationships: "relationships",
@@ -1621,8 +1621,8 @@ window.__ModuleLoader__.load({
       const steps = [
         { key: "world", label: t("dash.stepWorld"), count: metrics.worldEntries, ready: metrics.worldEntries > 0, tab: "world" },
         { key: "characters", label: t("dash.stepCharacters"), count: metrics.characters, ready: metrics.characters > 0, tab: "characters" },
-        { key: "relationships", label: t("dash.stepRelationships"), count: metrics.relationships, ready: metrics.relationships > 0, tab: "relationships" },
         { key: "storylines", label: t("dash.stepStory"), count: metrics.storylines, ready: metrics.storylines > 0, tab: "storylines" },
+        { key: "relationships", label: t("dash.stepRelationships"), count: metrics.relationships, ready: metrics.relationships > 0, tab: "relationships" },
         { key: "chapters", label: t("dash.stepChapters"), count: metrics.chapters, ready: metrics.chapters > 0, tab: "chapters" },
       ];
       const outlineById = new Map(data.outlineVersions.map(item => [item.id, item]));

@@ -99,3 +99,13 @@ test('client uses the system font stack and world entry form omits the legacy su
   assert.doesNotMatch(worldForm, /\{ key: "summary", labelKey: "field\.summary"/)
   assert.match(worldForm, /\{ key: "details", labelKey: "field\.details"/)
 })
+
+test('navigation and dashboard workflow follow world, characters, storylines, relationships, chapters', () => {
+  assert.match(source, /const TAB_KEYS = \["overview", "books", "world", "characters", "storylines", "relationships", "chapters", "export"\];/)
+  const stepsStart = source.indexOf('const steps = [')
+  const stepsEnd = source.indexOf('];', stepsStart)
+  assert.ok(stepsStart > 0 && stepsEnd > stepsStart)
+  const steps = source.slice(stepsStart, stepsEnd)
+  const order = [...steps.matchAll(/\{ key: "(world|characters|storylines|relationships|chapters)"/g)].map(match => match[1])
+  assert.deepEqual(order, ['world', 'characters', 'storylines', 'relationships', 'chapters'])
+})
