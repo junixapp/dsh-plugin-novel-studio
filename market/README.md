@@ -5,37 +5,38 @@
 - ✅ 插件已构建，依赖完整，`npm test` 全部通过。
 - ✅ 已安装到当前 DSH Desktop profile，并在运行中的客户端注册侧栏入口与主面板。
 - ✅ 已生成发布物料：[`index.json`](index.json)、[`icon.svg`](icon.svg)，以及 npm tarball `dist/dsh-plugin-novel-studio-1.0.0.tgz`（可用 `npm pack` 重建）；已在干净临时项目中安装 tarball 并成功导入插件入口。
-- ⛔ **尚未发布到公共插件市场或 npm**。当前环境没有 npm 登录凭据，没有 GitHub CLI，也没有配置任何 DSH 插件索引源；因此无法创建公开仓库、推送源码、设置 `dsh-plugin` topic 或执行 `npm publish`。这是凭据与目标市场缺失，不是包构建失败。2026-12-30 已实际尝试 `npm publish --access public`：对当前配置的 `https://registry.npmmirror.com` 和显式指定的 `https://registry.npmjs.org/` 都返回 `ENEEDAUTH`（需要 `npm adduser`）。发布时请显式指定可写的公共 registry（例如 `--registry=https://registry.npmjs.org/`）；当前配置的 npmmirror 是镜像，不宜作为发布目标。
+- ✅ 公开 GitHub 仓库已创建并推送源码、标签：<https://github.com/junixapp/dsh-plugin-novel-studio>。远端 `main` 与 `v1.0.0` 均指向发布提交 `6a405fe`。
+- ✅ 已完成 npm 网页登录，账号为 `junixapp`。
+- ⛔ **尚未发布到公共 npm**。2026-12-30 实际执行 `npm publish --access public --registry=https://registry.npmjs.org/` 后，npm 返回 `E403`：账号开启了双重验证，发布需要 2FA，或使用启用了 Bypass 2FA 的 granular access token。这是账号安全验证阻塞，不是包构建失败。npm 当前默认 registry 仍是镜像 `https://registry.npmmirror.com`，发布时必须显式指定公共 registry。
+- ⏳ 尚未设置 GitHub 仓库的 `dsh-plugin` topic，也尚未配置自托管 DSH 索引源。npm 首次发布成功后，才可考虑用索引或社区目录分发。
 
 DSH 本身不运营统一的官方插件市场；DSH 的“插件市场”是通过索引源（format 1 的 JSON 文件）或社区目录实现的。上架社区目录通常需要一个带 `dsh-plugin` topic 的公开 GitHub 仓库，npm 包是可选的“一键安装”来源。
 
-## 拿到发布凭据后的最短路径
+## 完成 npm 发布的两种方式
 
-### 1. 发布 npm 包
+### 方式 A：在本机终端输入 OTP（最直接）
 
 ```sh
-npm login --registry=https://registry.npmjs.org/
 npm publish --access public --registry=https://registry.npmjs.org/
 ```
 
-预期发布的包名是 `dsh-plugin-novel-studio@1.0.0`。发布前可执行：
+终端会要求输入当前 6 位 OTP。验证码只在本机终端中输入，不要发到聊天中。发布成功后执行 `npm view dsh-plugin-novel-studio version --registry=https://registry.npmjs.org/`，预期输出 `1.0.0`。
+
+### 方式 B：配置带 Bypass 2FA 的 granular access token
+
+在 npm 网站为 `dsh-plugin-novel-studio` 创建具备发布权限且启用 **Bypass 2FA** 的 granular access token，并在本机保存到 npm 配置。之后即可执行：
 
 ```sh
-npm pack --dry-run
-npm test
+npm publish --access public --registry=https://registry.npmjs.org/
 ```
 
-### 2. 建公开仓库并加 topic
+预期发布的包名是 `dsh-plugin-novel-studio@1.0.0`。凭据准备好之前可执行 `npm pack --dry-run` 和 `npm test` 验证发布物料。
 
-```sh
-git remote add origin <your-public-repo-url>
-git push -u origin main
-git tag v1.0.0 && git push origin v1.0.0
-```
+## 源码仓库与社区收录
 
-在仓库设置中添加 topic `dsh-plugin`，并确认 README 中的安装命令与实际包名一致。DSH Plugin Hub（dsh-plugin.org）等社区目录会扫描公开仓库与 topic。若要被社区目录收录，仓库根目录需要包含插件源码、`package.json` 与 README。
+仓库已公开并推送。若要让 DSH Plugin Hub（dsh-plugin.org）等社区目录自动收录，还应在仓库设置中添加 topic `dsh-plugin`，并确认 README 中的安装命令与实际包名一致。仓库根目录已包含插件源码、`package.json` 与 README。
 
-### 3. 托管 DSH 索引
+## 可选的 DSH 索引托管
 
 将 `market/index.json` 与 `market/icon.svg` 一起放到静态 HTTPS 主机上，路径保持同一目录。把索引中 `publishTimestamp` 更新为实际发布时间。用户随后在 DSH 中开启实验性“自定义插件索引”（Custom plugin indexes / Custom plugin markets）bundle，进入 **插件 → 发现 → 添加索引源**，输入托管后的 `index.json` URL，即可搜索并安装。
 
