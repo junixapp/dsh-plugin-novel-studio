@@ -126,7 +126,7 @@ export function makeService({ domain = new FakeDomain(), llm = new FakeLlm(), of
 
 export async function seedBook(service) {
   const book = await service.createBook({ title: '雾海纪事', author: '测试作者', genre: '幻想', tone: '冷峻而克制', styleGuide: '第三人称有限视角', logline: '一名制图师寻找会移动的岛。' })
-  const a = await service.saveCharacter({ bookId: book.id, name: '林雾', role: '主角', motivation: '找到失踪的姐姐' })
+  const a = await service.saveCharacter({ bookId: book.id, name: '林雾', role: '主角', motivation: '找到失踪的姐姐', arc: '从独行者走向承担者。' })
   const b = await service.saveCharacter({ bookId: book.id, name: '沈砚', role: '对手', motivation: '守住群岛的秘密' })
   const relation = await service.saveRelationship({ bookId: book.id, fromCharacterId: a.id, toCharacterId: b.id, kind: 'rival', label: '亦敌亦友', description: '两人被迫合作。', tension: '目标相悖', development: '从敌对到信任' })
   const world = await service.saveWorldEntry({ bookId: book.id, category: 'system', title: '潮汐契约', summary: '岛屿会回应血誓。', details: '每次启航前必须以真名立誓，毁誓者会被潮水标记。', constraints: '任何人不得在没有立誓的情况下穿越雾墙。', keywords: ['潮汐', '真名'] })

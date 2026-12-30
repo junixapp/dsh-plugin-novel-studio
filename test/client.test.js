@@ -89,9 +89,6 @@ test('client dictionaries have matching zh/en pairs and cover every literal t() 
 test('client uses the system font stack and world entry form omits the legacy summary', () => {
   assert.match(source, /--ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC"/)
   assert.doesNotMatch(source, /font-family: (?:Georgia|"Songti SC")/)
-  // Page headers must not carry a primary "new" action; creation lives inside
-  // the content area so it is never duplicated in the top-right corner.
-  assert.doesNotMatch(source, /actions: h\(Button, \{ tone: "primary", icon: "plus"/)
   const worldStart = source.indexOf('if (kind === "world") {')
   const chapterStart = source.indexOf('        { key: "title", labelKey: "field.chapterTitle"', worldStart)
   assert.ok(worldStart > 0 && chapterStart > worldStart)
@@ -108,4 +105,20 @@ test('navigation and dashboard workflow follow world, characters, storylines, re
   const steps = source.slice(stepsStart, stepsEnd)
   const order = [...steps.matchAll(/\{ key: "(world|characters|storylines|relationships|chapters)"/g)].map(match => match[1])
   assert.deepEqual(order, ['world', 'characters', 'storylines', 'relationships', 'chapters'])
+})
+
+test('character form omits the legacy arc field and character cards use an equal-height grid', () => {
+  const characterStart = source.indexOf('if (kind === "character") {')
+  const characterEnd = source.indexOf('const bookId = record ? record.bookId', characterStart)
+  assert.ok(characterStart > 0 && characterEnd > characterStart)
+  const characterForm = source.slice(characterStart, characterEnd)
+  assert.doesNotMatch(characterForm, /\{ key: "arc", labelKey: "field\.arc"/)
+  assert.match(source, /\.ns-person-grid \{ align-items: stretch; grid-auto-rows: 1fr; \}/)
+  assert.match(source, /className: "ns-grid-cards ns-person-grid"/)
+})
+
+test('create buttons are data-gated: page header with data and empty state without data', () => {
+  const gated = [...source.matchAll(/actions: (?:books|all|chaptersAll)\.length > 0 \? h\(Button, \{ tone: "primary", icon: "plus"/g)]
+  assert.equal(gated.length, 6)
+  assert.doesNotMatch(source, /actions: h\(Button, \{ tone: "primary", icon: "plus"/)
 })

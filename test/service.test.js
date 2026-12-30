@@ -57,6 +57,7 @@ test('every outline and prose prompt contains all active world entries, relation
   const { service, llm } = makeService({ llm: new FakeLlm({ respond: outlineResponder }) })
   const seeded = await seedBook(service)
   const state = await service.listState()
+  assert.equal(state.characters.find(item => item.id === seeded.a.id).arc, '从独行者走向承担者。')
   for (const chapter of [seeded.chapter1, seeded.chapter2]) {
     const prompt = buildOutlinePrompt(state, chapter.id, '')
     assert.match(prompt.user, /潮汐契约/)
@@ -84,6 +85,9 @@ test('every outline and prose prompt contains all active world entries, relation
     assert.doesNotMatch(prompt.user, /摘要：/)
     assert.match(prompt.user, /详细设定：/)
     assert.match(prompt.user, /概要：林雾追查姐姐留下的海图。/)
+    // Character arcs are kept for existing records but no longer sent.
+    assert.doesNotMatch(prompt.user, /人物弧光：/)
+    assert.doesNotMatch(prompt.user, /从独行者走向承担者。/)
     assert.equal(prompt.sourceIds.sourceWorldIds.length, 2)
     assert.equal(prompt.sourceIds.sourceRelationshipIds.length, 1)
     assert.equal(prompt.sourceIds.sourceStorylineIds.length, 1)
