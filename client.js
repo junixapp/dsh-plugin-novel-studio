@@ -714,7 +714,7 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
-.ns-root { --ns-radius: 14px; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: inherit; font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
+.ns-root { --ns-radius: 14px; --ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: var(--ns-font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
 .ns-root[data-theme="host"] { --ns-bg: var(--dsw-alias-bg-base); --ns-surface: var(--dsw-alias-bg-layer-1); --ns-surface-2: var(--dsw-alias-bg-layer-2); --ns-overlay: var(--dsw-alias-bg-overlay); --ns-border: var(--dsw-alias-border-l1); --ns-border-strong: var(--dsw-alias-border-l2); --ns-border-control: var(--dsw-alias-border-l2); --ns-text: var(--dsw-alias-label-primary); --ns-muted: var(--dsw-alias-label-secondary); --ns-accent: var(--dsw-alias-brand-primary); --ns-success: var(--dsw-alias-state-success-primary); --ns-warn: var(--dsw-alias-state-warn-primary); --ns-danger: var(--dsw-alias-state-error-primary); --ns-idle: var(--dsw-alias-state-idle-primary); --ns-accent-soft: color-mix(in srgb, var(--ns-accent) 13%, var(--ns-surface)); --ns-accent-line: color-mix(in srgb, var(--ns-accent) 42%, var(--ns-border)); --ns-shadow: 0 18px 46px color-mix(in srgb, var(--ns-text) 12%, transparent); --ns-scrim: rgba(0, 0, 0, 0.46); }
 .ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #edf2e4; --ns-surface: #f8faf2; --ns-surface-2: #e2ead6; --ns-overlay: #fcfdf7; --ns-border: #d3dec8; --ns-border-strong: #b6c7a8; --ns-border-control: #6e8769; --ns-text: #1f2e24; --ns-muted: #526453; --ns-accent: #2f6b4f; --ns-accent-soft: #dfece0; --ns-accent-line: #9fbea5; --ns-success: #326a4a; --ns-warn: #7d5612; --ns-danger: #9e3b32; --ns-idle: #8e9f8f; --ns-shadow: 0 18px 46px rgba(27, 54, 36, 0.16); --ns-scrim: rgba(20, 40, 28, 0.38); }
 .ns-root[data-theme="night"] { color-scheme: dark; --ns-bg: #0f141c; --ns-surface: #171f2b; --ns-surface-2: #212b3a; --ns-overlay: #1b2432; --ns-border: #2b3747; --ns-border-strong: #415169; --ns-border-control: #5c6e86; --ns-text: #ede5d8; --ns-muted: #a4a699; --ns-accent: #d5a55f; --ns-accent-soft: #2a251e; --ns-accent-line: #75603f; --ns-success: #84bc97; --ns-warn: #e0b368; --ns-danger: #e28277; --ns-idle: #7d8b9c; --ns-shadow: 0 20px 52px rgba(0, 0, 0, 0.45); --ns-scrim: rgba(0, 0, 0, 0.62); }
@@ -728,7 +728,7 @@ window.__ModuleLoader__.load({
 .ns-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .ns-brand-mark { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
 .ns-brand-text { display: flex; flex-direction: column; min-width: 0; }
-.ns-brand-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; color: var(--ns-text); }
+.ns-brand-title { margin: 0; font-family: inherit; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; color: var(--ns-text); }
 .ns-brand-tagline { margin-top: 2px; font-size: 11px; color: var(--ns-muted); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
 .ns-top-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 10px 14px; }
 .ns-control-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -758,7 +758,7 @@ window.__ModuleLoader__.load({
 .ns-root[data-theme="paper"] .ns-scroll { background-image: radial-gradient(color-mix(in srgb, var(--ns-accent) 5%, transparent) 0.7px, transparent 0.8px); background-size: 7px 7px; }
 .ns-content { width: 100%; max-width: 1280px; margin: 0 auto; padding: 26px clamp(18px, 3vw, 36px) 64px; }
 .ns-icon { flex: none; display: block; }
-.ns-serif { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; }
+.ns-serif { font-family: inherit; }
 .ns-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .ns-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px; border: 1px solid var(--ns-border-control); border-radius: 10px; background: var(--ns-surface); color: var(--ns-text); font-size: 13px; line-height: 1.4; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease, transform 110ms ease, box-shadow 170ms ease; }
 .ns-btn:hover:not(:disabled) { background: var(--ns-surface-2); border-color: var(--ns-border-strong); }
@@ -779,7 +779,7 @@ window.__ModuleLoader__.load({
 .ns-badge-idle { color: var(--ns-muted); }
 .ns-pagehead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 20px; margin-bottom: 20px; }
 .ns-pagehead-text { max-width: 760px; }
-.ns-page-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 25px; line-height: 1.3; font-weight: 600; letter-spacing: 0.015em; }
+.ns-page-title { margin: 0; font-family: inherit; font-size: 25px; line-height: 1.3; font-weight: 600; letter-spacing: 0.015em; }
 .ns-page-sub { margin: 7px 0 0; color: var(--ns-muted); font-size: 13px; line-height: 1.75; }
 .ns-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ns-card { background: var(--ns-surface); border: 1px solid var(--ns-border); border-radius: 16px; }
@@ -787,8 +787,14 @@ window.__ModuleLoader__.load({
 .ns-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 22px; border: 1px dashed var(--ns-border-strong); border-radius: 18px; background: color-mix(in srgb, var(--ns-surface) 52%, transparent); }
 .ns-empty-large { padding: 64px 24px; }
 .ns-empty-icon { width: 52px; height: 52px; display: inline-flex; align-items: center; justify-content: center; border-radius: 15px; background: var(--ns-accent-soft); color: var(--ns-accent); margin-bottom: 14px; border: 1px solid var(--ns-accent-line); }
-.ns-empty-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 20px; font-weight: 600; }
+.ns-empty-title { margin: 0; font-family: inherit; font-size: 20px; font-weight: 600; }
 .ns-empty-desc { max-width: 520px; margin: 8px 0 18px; color: var(--ns-muted); font-size: 13px; line-height: 1.8; }
+.ns-add-row { display: flex; justify-content: center; align-items: center; margin: 18px 0 2px; }
+.ns-add-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 0 18px; border: 1px dashed var(--ns-border-control); border-radius: 13px; background: color-mix(in srgb, var(--ns-surface) 44%, transparent); color: var(--ns-text); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; white-space: nowrap; cursor: pointer; transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease, transform 110ms ease, box-shadow 170ms ease; }
+.ns-add-button:hover:not(:disabled) { border-color: var(--ns-accent); background: var(--ns-accent-soft); color: var(--ns-accent); box-shadow: 0 5px 16px color-mix(in srgb, var(--ns-accent) 14%, transparent); transform: translateY(-1px); }
+.ns-add-button:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+.ns-add-button:disabled { opacity: 0.46; cursor: not-allowed; }
+.ns-add-button-icon { width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--ns-accent-soft); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease; }
 .ns-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 60vh; color: var(--ns-muted); }
 .ns-loading-mark { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; background: var(--ns-accent-soft); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); animation: ns-breathe 1.8s ease-in-out infinite; }
 .ns-error-panel { max-width: 560px; margin: 10vh auto 0; text-align: center; padding: 32px; }
@@ -802,18 +808,19 @@ window.__ModuleLoader__.load({
 .ns-book-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 250px; width: 100%; padding: 24px; border: 1px dashed var(--ns-border-control); border-radius: 18px; background: color-mix(in srgb, var(--ns-surface) 34%, transparent); color: var(--ns-muted); text-align: center; cursor: pointer; transition: border-color 150ms ease, background 150ms ease, transform 150ms ease, color 150ms ease; }
 .ns-book-add:hover { border-color: var(--ns-accent); background: var(--ns-accent-soft); color: var(--ns-text); transform: translateY(-1px); }
 .ns-book-add-icon { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 13px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
-.ns-book-add-title { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 17px; line-height: 1.4; font-weight: 600; color: var(--ns-text); }
+.ns-book-add-title { font-family: inherit; font-size: 17px; line-height: 1.4; font-weight: 600; color: var(--ns-text); }
 .ns-book-add-desc { max-width: 195px; font-size: 12px; line-height: 1.7; color: var(--ns-muted); }
+.ns-shelf-grid > .ns-book-add { grid-column: 1 / -1; justify-self: center; width: min(100%, 360px); min-height: 200px; }
 .ns-book-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
 .ns-book-card:hover { border-color: var(--ns-border-strong); transform: translateY(-1px); box-shadow: 0 8px 28px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-book-card-current { border-color: var(--ns-accent-line); box-shadow: inset 3px 0 0 var(--ns-accent); }
 .ns-book-top { display: flex; gap: 14px; padding: 18px 18px 12px; }
 .ns-book-cover { flex: none; width: 82px; height: 112px; border-radius: 5px 10px 10px 5px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: linear-gradient(150deg, var(--ns-surface-2), var(--ns-bg)); border: 1px solid var(--ns-border-strong); box-shadow: 3px 4px 0 color-mix(in srgb, var(--ns-border-strong) 50%, transparent); }
 .ns-book-cover::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--ns-accent) 35%, transparent); }
-.ns-book-cover-glyph { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 32px; line-height: 1; color: var(--ns-accent); opacity: 0.92; padding-left: 8px; }
+.ns-book-cover-glyph { font-family: inherit; font-size: 32px; line-height: 1; color: var(--ns-accent); opacity: 0.92; padding-left: 8px; }
 .ns-book-cover-rule { position: absolute; right: 11px; top: 14px; bottom: 14px; width: 1px; background: var(--ns-border-strong); opacity: 0.55; }
 .ns-book-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.ns-book-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-book-title { margin: 0; font-family: inherit; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 .ns-book-author { color: var(--ns-muted); font-size: 12px; }
 .ns-book-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .ns-book-logline { color: var(--ns-muted); font-size: 12px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
@@ -828,24 +835,24 @@ window.__ModuleLoader__.load({
 .ns-hero-inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 30px; }
 .ns-hero-copy { min-width: 0; max-width: 720px; }
 .ns-eyebrow { margin: 0 0 8px; color: var(--ns-accent); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
-.ns-hero-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; font-weight: 600; letter-spacing: 0.01em; overflow-wrap: anywhere; }
-.ns-hero-logline { margin: 12px 0 0; max-width: 640px; color: var(--ns-text); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 15px; line-height: 1.85; opacity: 0.86; }
+.ns-hero-title { margin: 0; font-family: inherit; font-size: clamp(29px, 4vw, 42px); line-height: 1.25; font-weight: 600; letter-spacing: 0.01em; overflow-wrap: anywhere; }
+.ns-hero-logline { margin: 12px 0 0; max-width: 640px; color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.85; opacity: 0.86; }
 .ns-hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; color: var(--ns-muted); font-size: 12px; }
 .ns-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .ns-hero-seal { flex: none; width: 76px; height: 76px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--ns-accent); border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-surface) 65%, transparent); transform: rotate(3deg); }
 .ns-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 11px; margin-top: 16px; }
 .ns-stat { padding: 15px 16px 14px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); }
-.ns-stat-value { display: block; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 25px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ns-stat-value { display: block; font-family: inherit; font-size: 25px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ns-stat-label { display: block; margin-top: 3px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-dash-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
 .ns-panel { border: 1px solid var(--ns-border); border-radius: 17px; background: var(--ns-surface); padding: 20px; min-width: 0; }
 .ns-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.ns-section-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 17px; line-height: 1.4; font-weight: 600; }
+.ns-section-title { margin: 0; font-family: inherit; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ns-section-desc { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-pipeline { display: flex; flex-direction: column; gap: 7px; }
 .ns-step { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 10px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ns-text); text-align: left; cursor: pointer; }
 .ns-step:hover { background: var(--ns-surface-2); border-color: var(--ns-border); }
-.ns-step-index { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 13px; font-weight: 600; background: var(--ns-surface-2); color: var(--ns-muted); border: 1px solid var(--ns-border); }
+.ns-step-index { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; font-family: inherit; font-size: 13px; font-weight: 600; background: var(--ns-surface-2); color: var(--ns-muted); border: 1px solid var(--ns-border); }
 .ns-step-ready .ns-step-index { background: var(--ns-accent-soft); color: var(--ns-accent); border-color: var(--ns-accent-line); }
 .ns-step-body { flex: 1; min-width: 0; }
 .ns-step-title { display: block; font-size: 13px; font-weight: 500; }
@@ -860,7 +867,7 @@ window.__ModuleLoader__.load({
 .ns-recent-list { display: flex; flex-direction: column; gap: 4px; }
 .ns-recent-row { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 8px; border: 1px solid transparent; border-radius: 11px; background: transparent; color: var(--ns-text); text-align: left; cursor: pointer; }
 .ns-recent-row:hover { background: var(--ns-surface-2); border-color: var(--ns-border); }
-.ns-recent-index { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--ns-surface-2); border: 1px solid var(--ns-border); color: var(--ns-muted); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 13px; }
+.ns-recent-index { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--ns-surface-2); border: 1px solid var(--ns-border); color: var(--ns-muted); font-family: inherit; font-size: 13px; }
 .ns-recent-body { min-width: 0; flex: 1; }
 .ns-recent-title { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-recent-meta { display: block; margin-top: 2px; color: var(--ns-muted); font-size: 11px; }
@@ -878,9 +885,9 @@ window.__ModuleLoader__.load({
 .ns-person-card { display: flex; flex-direction: column; padding: 16px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); min-width: 0; transition: border-color 130ms ease, transform 130ms ease; }
 .ns-person-card:hover, .ns-rel-card:hover, .ns-line-card:hover, .ns-world-card:hover { border-color: var(--ns-border-strong); }
 .ns-person-top { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
-.ns-initial { flex: none; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 17px; font-weight: 600; }
+.ns-initial { flex: none; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); font-family: inherit; font-size: 17px; font-weight: 600; }
 .ns-person-heading { min-width: 0; flex: 1; }
-.ns-person-name { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-person-name { margin: 0; font-family: inherit; font-size: 17px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 .ns-person-role { margin-top: 2px; color: var(--ns-muted); font-size: 12px; }
 .ns-person-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 .ns-person-text { margin: 10px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -889,7 +896,7 @@ window.__ModuleLoader__.load({
 .ns-small-meta { color: var(--ns-muted); font-size: 11px; }
 .ns-archived-note { width: 100%; margin: 0 0 14px; padding: 9px 12px; border-radius: 10px; background: var(--ns-surface-2); color: var(--ns-muted); font-size: 12px; line-height: 1.65; }
 .ns-rel-card { display: flex; flex-direction: column; gap: 9px; padding: 16px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); min-width: 0; }
-.ns-rel-route { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.ns-rel-route { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-rel-person { color: var(--ns-text); overflow-wrap: anywhere; }
 .ns-rel-arrow { color: var(--ns-accent); font-family: inherit; font-size: 15px; }
 .ns-rel-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -901,7 +908,7 @@ window.__ModuleLoader__.load({
 .ns-line-card { display: flex; flex-direction: column; gap: 11px; padding: 18px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); min-width: 0; margin-bottom: 10px; }
 .ns-line-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .ns-line-title-wrap { min-width: 0; flex: 1; }
-.ns-line-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 18px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.ns-line-title { margin: 0; font-family: inherit; font-size: 18px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ns-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ns-line-summary { margin: 0; color: var(--ns-text); font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; opacity: 0.9; }
 .ns-subhead { margin: 0 0 3px; color: var(--ns-accent); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
@@ -921,8 +928,7 @@ window.__ModuleLoader__.load({
 .ns-world-card { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); min-width: 0; }
 .ns-world-head { display: flex; align-items: flex-start; gap: 10px; }
 .ns-world-cat { flex: none; }
-.ns-world-title { margin: 0; flex: 1; min-width: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 18px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
-.ns-world-summary { margin: 0; color: var(--ns-text); font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; opacity: 0.88; }
+.ns-world-title { margin: 0; flex: 1; min-width: 0; font-family: inherit; font-size: 18px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ns-constraint-box { padding: 10px 12px; border-left: 2px solid var(--ns-accent); background: color-mix(in srgb, var(--ns-accent) 7%, transparent); border-radius: 0 10px 10px 0; }
 .ns-constraint-box .ns-subhead { color: var(--ns-accent); }
 .ns-constraint-box .ns-rel-text { color: var(--ns-text); opacity: 0.9; }
@@ -936,7 +942,7 @@ window.__ModuleLoader__.load({
 .ns-chapter-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ns-chapter-side { position: sticky; top: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; max-height: calc(100vh - 170px); display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.ns-chapter-side-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 16px; font-weight: 600; }
+.ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
 .ns-chapter-list { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; min-height: 0; margin: 0 -4px; padding: 0 4px 2px; }
 .ns-chapter-item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ns-text); cursor: pointer; }
 .ns-chapter-item:hover:not(:disabled) { background: var(--ns-surface-2); border-color: var(--ns-border); }
@@ -944,20 +950,20 @@ window.__ModuleLoader__.load({
 .ns-chapter-item-selected { background: var(--ns-accent-soft); border-color: var(--ns-accent-line); }
 .ns-chapter-item-selected:hover:not(:disabled) { background: var(--ns-accent-soft); }
 .ns-chapter-item-top { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-.ns-chapter-no { flex: none; color: var(--ns-accent); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 12px; font-weight: 600; }
+.ns-chapter-no { flex: none; color: var(--ns-accent); font-family: inherit; font-size: 12px; font-weight: 600; }
 .ns-chapter-name { min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ns-chapter-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: var(--ns-muted); font-size: 11px; padding-left: 25px; }
 .ns-chapter-list-foot { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ns-border); }
 .ns-chapter-work { min-width: 0; display: flex; flex-direction: column; gap: 13px; }
 .ns-work-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; }
 .ns-work-heading { min-width: 0; flex: 1; }
-.ns-work-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 22px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-work-title { margin: 0; font-family: inherit; font-size: 22px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 .ns-work-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; color: var(--ns-muted); font-size: 12px; }
 .ns-work-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .ns-archived-banner { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--ns-border-strong); border-radius: 11px; background: var(--ns-surface-2); color: var(--ns-muted); font-size: 12px; line-height: 1.65; }
 .ns-gen-panel { padding: 16px; border: 1px solid var(--ns-border); border-radius: 16px; background: color-mix(in srgb, var(--ns-surface-2) 43%, var(--ns-surface)); }
 .ns-gen-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; margin-bottom: 11px; }
-.ns-gen-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.ns-gen-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-gen-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-gen-context { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 11px; }
 .ns-gen-grid { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: start; }
@@ -986,7 +992,7 @@ window.__ModuleLoader__.load({
 .ns-editor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .ns-editor-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .ns-editor-note { color: var(--ns-muted); font-size: 11px; line-height: 1.65; }
-.ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
+.ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor-prose { min-height: 480px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
@@ -994,19 +1000,19 @@ window.__ModuleLoader__.load({
 .ns-draft-note { display: flex; align-items: flex-start; gap: 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-version-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 11px 13px; border: 1px solid var(--ns-border); border-radius: 11px; background: color-mix(in srgb, var(--ns-surface-2) 45%, transparent); color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-version-section { margin-top: 18px; }
-.ns-version-section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 15px; font-weight: 600; }
+.ns-version-section-title { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-family: inherit; font-size: 15px; font-weight: 600; }
 .ns-version-list { display: flex; flex-direction: column; gap: 9px; }
 .ns-version-card { border: 1px solid var(--ns-border); border-radius: 13px; background: var(--ns-surface); padding: 12px 13px; }
 .ns-version-card-current { border-color: var(--ns-accent-line); box-shadow: inset 3px 0 0 var(--ns-accent); background: color-mix(in srgb, var(--ns-accent-soft) 38%, var(--ns-surface)); }
 .ns-version-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
 .ns-version-heading { min-width: 0; flex: 1; }
 .ns-version-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ns-version-no { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 15px; font-weight: 600; color: var(--ns-text); }
+.ns-version-no { font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ns-text); }
 .ns-version-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 4px; color: var(--ns-muted); font-size: 11px; line-height: 1.6; }
-.ns-version-excerpt { margin: 9px 0 0; color: var(--ns-text); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 13px; line-height: 1.8; opacity: 0.82; overflow-wrap: anywhere; }
+.ns-version-excerpt { margin: 9px 0 0; color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.8; opacity: 0.82; overflow-wrap: anywhere; }
 .ns-version-details { margin-top: 7px; }
 .ns-version-details summary { color: var(--ns-muted); font-size: 11px; cursor: pointer; width: fit-content; }
-.ns-version-preview { margin: 9px 0 0; padding: 12px; max-height: 320px; overflow: auto; border-radius: 10px; background: var(--ns-surface-2); color: var(--ns-text); font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ns-version-preview { margin: 9px 0 0; padding: 12px; max-height: 320px; overflow: auto; border-radius: 10px; background: var(--ns-surface-2); color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-version-empty { color: var(--ns-muted); font-size: 12px; padding: 12px 0; }
 .ns-modal-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ns-scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: ns-fade-in 190ms ease-out both; }
 .ns-modal { width: min(760px, 100%); max-height: min(90vh, 940px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); animation: ns-modal-in 250ms cubic-bezier(0.22, 0.9, 0.28, 1) both; }
@@ -1015,7 +1021,7 @@ window.__ModuleLoader__.load({
 .ns-modal-head::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: -1px; height: 1px; background: linear-gradient(90deg, var(--ns-accent-line), transparent 72%); pointer-events: none; }
 .ns-modal-heading { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; }
 .ns-modal-icon { flex: none; width: 39px; height: 39px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); }
-.ns-modal-title { margin: 0; min-width: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 20px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.ns-modal-title { margin: 0; min-width: 0; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ns-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 19px 22px 0; background: var(--ns-overlay); overscroll-behavior: contain; }
 .ns-modal-body-copy { margin: 0; color: var(--ns-muted); font-size: 13px; line-height: 1.8; }
 .ns-modal-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--ns-border); background: color-mix(in srgb, var(--ns-overlay) 92%, var(--ns-surface)); }
@@ -1052,7 +1058,7 @@ window.__ModuleLoader__.load({
 .ns-format-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid var(--ns-border); border-radius: 13px; background: color-mix(in srgb, var(--ns-surface-2) 35%, var(--ns-surface)); }
 .ns-format-icon { flex: none; width: 37px; height: 37px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--ns-accent-soft); color: var(--ns-accent); border: 1px solid var(--ns-accent-line); }
 .ns-format-copy { min-width: 0; flex: 1; }
-.ns-format-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.ns-format-title { margin: 0; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.5; }
 .ns-format-desc { margin: 2px 0 9px; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-export-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ns-border); color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-toast { position: fixed; right: 26px; bottom: 26px; z-index: 1400; display: flex; align-items: flex-start; gap: 9px; max-width: min(440px, calc(100vw - 36px)); padding: 12px 15px; border-radius: 13px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); font-size: 13px; line-height: 1.65; animation: ns-toast-in 180ms ease-out; }
@@ -1172,6 +1178,13 @@ window.__ModuleLoader__.load({
         h("h3", { className: "ns-empty-title" }, title),
         desc ? h("p", { className: "ns-empty-desc" }, desc) : null,
         action || null);
+    }
+
+    function AddAction({ label, onClick, disabled = false, title }) {
+      return h("div", { className: "ns-add-row" },
+        h("button", { type: "button", className: "ns-add-button", onClick, disabled, title },
+          h("span", { className: "ns-add-button-icon", "aria-hidden": "true" }, h(Icon, { name: "plus", size: 17 })),
+          h("span", null, label)));
     }
 
     function CheckRow({ checked, onChange, label, disabled = false, ...rest }) {
@@ -1469,7 +1482,6 @@ window.__ModuleLoader__.load({
         return [
           { key: "category", labelKey: "field.category", type: "select", required: true, defaultValue: "geography", options: selectOptions(WORLD_CATEGORIES, value => worldCategoryLabel(t, value)) },
           { key: "title", labelKey: "field.title", type: "text", required: true, placeholderKey: "field.chapterTitlePlaceholder" },
-          { key: "summary", labelKey: "field.summary", type: "textarea", rows: 2, full: true, placeholderKey: "field.summaryPlaceholder" },
           { key: "details", labelKey: "field.details", type: "textarea", rows: 5, full: true, placeholderKey: "field.detailsPlaceholder" },
           { key: "constraints", labelKey: "field.constraints", type: "textarea", rows: 4, full: true, placeholderKey: "field.constraintsPlaceholder" },
           { key: "keywords", labelKey: "field.keywords", type: "tags", full: true, placeholderKey: "field.keywordsPlaceholder" },
@@ -1594,7 +1606,7 @@ window.__ModuleLoader__.load({
           h(Button, { icon: "download", onClick: onBackup }, t("books.backup"))));
     }
 
-    function Dashboard({ t, data, book, locale, onTab, onEditBook, onOpenChapter, onNewChapter }) {
+    function Dashboard({ t, data, book, locale, onTab, onEditBook, onOpenChapter }) {
       const metrics = bookMetrics(data, book.id);
       const metricsRows = [
         { label: t("dash.words"), value: metrics.selectedWords.toLocaleString(locale === "zh" ? "zh-CN" : "en-US") },
@@ -1660,8 +1672,7 @@ window.__ModuleLoader__.load({
               metrics.worldEntries === 0 ? h(Button, { size: "sm", icon: "plus", onClick: () => onTab("world") }, t("dash.manage")) : null)),
           h("section", { className: "ns-panel" },
             h("div", { className: "ns-section-head" },
-              h("div", null, h("h3", { className: "ns-section-title" }, t("dash.recent"))),
-              h(Button, { size: "sm", icon: "plus", onClick: onNewChapter }, t("dash.addChapter"))),
+              h("div", null, h("h3", { className: "ns-section-title" }, t("dash.recent")))),
             recent.length === 0
               ? h("p", { className: "ns-section-desc" }, t("dash.recentEmpty"))
               : h("div", { className: "ns-recent-list" },
@@ -1691,10 +1702,7 @@ window.__ModuleLoader__.load({
         .filter(item => !needle || [item.name, item.role, item.identity, item.motivation, ...(item.aliases || [])].join(" ").toLowerCase().includes(needle))
         .slice().sort((a, b) => Number(a.archived) - Number(b.archived) || a.createdAt.localeCompare(b.createdAt));
       return h("div", null,
-        h(PageHead, {
-          title: t("characters.title"), subtitle: t("characters.subtitle"),
-          actions: h(Button, { tone: "primary", icon: "plus", onClick: onAdd }, t("characters.add")),
-        }),
+        h(PageHead, { title: t("characters.title"), subtitle: t("characters.subtitle") }),
         h("div", { className: "ns-toolbar" },
           h("div", { className: "ns-toolbar-group" },
             h("input", {
@@ -1732,7 +1740,8 @@ window.__ModuleLoader__.load({
                     h("div", { className: "ns-card-actions" },
                       h("span", { className: "ns-small-meta" }, person.age || person.gender || ""),
                       h(Button, { size: "sm", icon: "edit", onClick: () => onEdit(person) }, t("common.edit"))));
-                })));
+                })),
+        all.length > 0 ? h(AddAction, { label: t("characters.add"), onClick: onAdd }) : null);
     }
 
     function Relationships({ t, data, book, onAdd, onEdit }) {
@@ -1744,9 +1753,8 @@ window.__ModuleLoader__.load({
       const canCreate = characters.length >= 2;
       const visible = all.filter(item => showArchived || !item.archived)
         .slice().sort((a, b) => Number(a.archived) - Number(b.archived) || a.createdAt.localeCompare(b.createdAt));
-      const addButton = h(Button, { tone: "primary", icon: "plus", onClick: onAdd, disabled: !canCreate, title: canCreate ? undefined : t("rels.needTwo") }, t("rels.add"));
       return h("div", null,
-        h(PageHead, { title: t("rels.title"), subtitle: t("rels.subtitle"), actions: addButton }),
+        h(PageHead, { title: t("rels.title"), subtitle: t("rels.subtitle") }),
         archivedCount > 0 ? h("div", { className: "ns-toolbar" },
           h("div", { className: "ns-toolbar-group" }),
           h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
@@ -1786,7 +1794,8 @@ window.__ModuleLoader__.load({
                   h("div", { className: "ns-card-actions" },
                     h("span", { className: "ns-small-meta" }),
                     h(Button, { size: "sm", icon: "edit", onClick: () => onEdit(relation) }, t("common.edit"))));
-              })));
+              })),
+        all.length > 0 ? h(AddAction, { label: t("rels.add"), onClick: onAdd, disabled: !canCreate, title: canCreate ? undefined : t("rels.needTwo") }) : null);
     }
 
     function Storylines({ t, data, book, onAdd, onEdit }) {
@@ -1798,10 +1807,7 @@ window.__ModuleLoader__.load({
       const visible = all.filter(item => showArchived || !item.archived)
         .slice().sort((a, b) => Number(a.archived) - Number(b.archived) || a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       return h("div", null,
-        h(PageHead, {
-          title: t("lines.title"), subtitle: t("lines.subtitle"),
-          actions: h(Button, { tone: "primary", icon: "plus", onClick: onAdd }, t("lines.add")),
-        }),
+        h(PageHead, { title: t("lines.title"), subtitle: t("lines.subtitle") }),
         archivedCount > 0 ? h("div", { className: "ns-toolbar" },
           h("div", { className: "ns-toolbar-group" }),
           h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
@@ -1841,7 +1847,8 @@ window.__ModuleLoader__.load({
                   linkedWorld.length > 0 ? h("span", { className: "ns-line-link-group" },
                     h("span", { className: "ns-line-link-label" }, t("lines.linkedWorld")),
                     linkedWorld.map(entry => h(Badge, { key: "w-" + entry.id, tone: "accent" }, entry.name))) : null) : null);
-            }));
+            }),
+        all.length > 0 ? h(AddAction, { label: t("lines.add"), onClick: onAdd }) : null);
     }
 
     function WorldBible({ t, data, book, onAdd, onEdit }) {
@@ -1857,10 +1864,7 @@ window.__ModuleLoader__.load({
         .slice().sort((a, b) => Number(a.archived) - Number(b.archived) || a.category.localeCompare(b.category) || a.createdAt.localeCompare(b.createdAt));
       const categoryCount = category => base.filter(item => item.category === category).length;
       return h("div", null,
-        h(PageHead, {
-          title: t("world.title"), subtitle: t("world.subtitle"),
-          actions: h(Button, { tone: "primary", icon: "plus", onClick: onAdd }, t("world.add")),
-        }),
+        h(PageHead, { title: t("world.title"), subtitle: t("world.subtitle") }),
         h("div", { className: "ns-lock-banner" },
           h("span", { className: "ns-lock-iconbox" }, h(Icon, { name: "lock", size: 17 })),
           h("div", { className: "ns-lock-banner-body" },
@@ -1895,7 +1899,6 @@ window.__ModuleLoader__.load({
                     h(Badge, { tone: "accent" }, worldCategoryLabel(t, entry.category)),
                     h("h3", { className: "ns-world-title" }, entry.title),
                     entry.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
-                  entry.summary ? h("p", { className: "ns-world-summary" }, entry.summary) : null,
                   entry.constraints ? h("div", { className: "ns-constraint-box" },
                     h("p", { className: "ns-subhead" }, t("field.constraints")),
                     h("p", { className: "ns-rel-text" }, entry.constraints)) : null,
@@ -1906,7 +1909,8 @@ window.__ModuleLoader__.load({
                     (entry.keywords || []).map(keyword => h(Badge, { key: keyword }, keyword))) : null,
                   h("div", { className: "ns-card-actions" },
                     h("span", { className: "ns-small-meta" }),
-                    h(Button, { size: "sm", icon: "edit", onClick: () => onEdit(entry) }, t("common.edit")))))));
+                    h(Button, { size: "sm", icon: "edit", onClick: () => onEdit(entry) }, t("common.edit")))))),
+        all.length > 0 ? h(AddAction, { label: t("world.add"), onClick: onAdd }) : null);
     }
 
     function Chapters({ t, data, book, locale, models, modelsLoading, chosenModel, onAddChapter, onEditChapter, refresh, notify, downloadExport, jump, onJumpConsumed, generationJobs, onGenerate, onDismissGenerationError }) {
@@ -2182,10 +2186,7 @@ window.__ModuleLoader__.load({
       ];
 
       return h("div", null,
-        h(PageHead, {
-          title: t("chapters.title"), subtitle: t("chapters.subtitle"),
-          actions: h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter, disabled: actionBusy }, t("chapters.add")),
-        }),
+        h(PageHead, { title: t("chapters.title"), subtitle: t("chapters.subtitle") }),
         chaptersAll.length === 0
           ? h(EmptyState, {
               icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc"), large: true,
@@ -2194,8 +2195,7 @@ window.__ModuleLoader__.load({
           : h("div", { className: "ns-chapter-layout" },
               h("aside", { className: "ns-chapter-side" },
                 h("div", { className: "ns-chapter-side-head" },
-                  h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
-                  h(IconButton, { label: t("chapters.add"), icon: "plus", size: "sm", onClick: onAddChapter, disabled: actionBusy })),
+                  h("h3", { className: "ns-chapter-side-title" }, t("chapters.list"))),
                 h("div", { className: "ns-chapter-list", "aria-label": t("chapters.list") },
                   visibleChapters.map(chapter => {
                     const outline = chapter.selectedOutlineVersionId ? data.outlineVersions.find(item => item.id === chapter.selectedOutlineVersionId) : null;
@@ -2220,6 +2220,7 @@ window.__ModuleLoader__.load({
                         " · ",
                         prose ? t("dash.contentV", { v: prose.versionNo }) : t("dash.noContent")));
                   })),
+                h(AddAction, { label: t("chapters.add"), onClick: onAddChapter, disabled: actionBusy }),
                 archivedCount > 0 ? h("div", { className: "ns-chapter-list-foot" },
                   h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
                     showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null),
@@ -2809,7 +2810,7 @@ window.__ModuleLoader__.load({
         content = h(Dashboard, {
           t, data, book: currentBook, locale,
           onTab: handleTab, onEditBook: () => openModal("book", currentBook),
-          onOpenChapter: openChapter, onNewChapter: () => openModal("chapter"),
+          onOpenChapter: openChapter,
         });
       } else if (activeTab === "characters") {
         content = h(Characters, {

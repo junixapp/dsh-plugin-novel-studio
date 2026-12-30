@@ -77,6 +77,13 @@ test('every outline and prose prompt contains all active world entries, relation
     assert.doesNotMatch(prompt.user, /一句话故事：/)
     assert.doesNotMatch(prompt.user, /一名制图师寻找会移动的岛。/)
     assert.doesNotMatch(prompt.user, /旧档/)
+    // World-entry summaries stay as legacy stored fields but are no longer
+    // displayed or sent to the model; details remain the setting text.
+    assert.doesNotMatch(prompt.user, /岛屿会回应血誓。/)
+    assert.doesNotMatch(prompt.user, /岛屿每七日移位。/)
+    assert.doesNotMatch(prompt.user, /摘要：/)
+    assert.match(prompt.user, /详细设定：/)
+    assert.match(prompt.user, /概要：林雾追查姐姐留下的海图。/)
     assert.equal(prompt.sourceIds.sourceWorldIds.length, 2)
     assert.equal(prompt.sourceIds.sourceRelationshipIds.length, 1)
     assert.equal(prompt.sourceIds.sourceStorylineIds.length, 1)

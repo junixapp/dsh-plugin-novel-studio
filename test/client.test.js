@@ -85,3 +85,17 @@ test('client dictionaries have matching zh/en pairs and cover every literal t() 
   for (const kind of ['book', 'character', 'relationship', 'storyline', 'world', 'chapter']) dynamic.push('modal.' + kind + '.new', 'modal.' + kind + '.edit')
   for (const key of dynamic) assert.ok(key in strings, `missing dynamic dictionary key: ${key}`)
 })
+
+test('client uses the system font stack and world entry form omits the legacy summary', () => {
+  assert.match(source, /--ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC"/)
+  assert.doesNotMatch(source, /font-family: (?:Georgia|"Songti SC")/)
+  // Page headers must not carry a primary "new" action; creation lives inside
+  // the content area so it is never duplicated in the top-right corner.
+  assert.doesNotMatch(source, /actions: h\(Button, \{ tone: "primary", icon: "plus"/)
+  const worldStart = source.indexOf('if (kind === "world") {')
+  const chapterStart = source.indexOf('        { key: "title", labelKey: "field.chapterTitle"', worldStart)
+  assert.ok(worldStart > 0 && chapterStart > worldStart)
+  const worldForm = source.slice(worldStart, chapterStart)
+  assert.doesNotMatch(worldForm, /\{ key: "summary", labelKey: "field\.summary"/)
+  assert.match(worldForm, /\{ key: "details", labelKey: "field\.details"/)
+})
