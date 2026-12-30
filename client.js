@@ -202,9 +202,6 @@ window.__ModuleLoader__.load({
       "modal.chapter.new": ["新建章节", "New chapter"],
       "modal.chapter.edit": ["编辑章节", "Edit chapter"],
       "modal.required": ["请填写“{label}”。", "Please fill in “{label}”."],
-      "modal.discardTitle": ["放弃本地草稿？", "Discard local draft?"],
-      "modal.discardDesc": ["这会清空尚未保存为版本的编辑内容；服务器上已保存的版本不会受影响。", "This clears edits not yet saved as a version. Versions already saved on the host are untouched."],
-      "modal.discardConfirm": ["放弃草稿", "Discard draft"],
       "modal.unsavedTitle": ["放弃未保存的修改？", "Discard unsaved changes?"],
       "modal.unsavedDesc": ["关闭后，本次表单里尚未保存的内容会丢失。", "Closing will discard what you entered in this form."],
       "modal.unsavedConfirm": ["放弃修改", "Discard changes"],
@@ -232,16 +229,17 @@ window.__ModuleLoader__.load({
       "toast.exported": ["已导出 {count} 章为 {format} 文件。", "Exported {count} chapters as {format}."],
       "toast.exportPartial": ["已导出 {count} 章；{skipped} 章没有正文，已跳过。", "Exported {count} chapters; skipped {skipped} chapters with no prose."],
       "toast.backupStarted": ["备份下载已开始。", "Backup download started."],
-      "toast.draftDiscarded": ["草稿已放弃，已保存的版本保持不变。", "Draft discarded; saved versions are unchanged."],
-      "toast.versionSelected": ["已切换当前版本。", "Current version changed."],
-      "toast.generatedOutline": ["已生成新大纲版本并设为当前。", "New outline version generated and selected."],
-      "toast.generatedContent": ["已生成新正文版本并设为当前。", "New prose version generated and selected."],
+      "toast.generatedProse": ["已生成新正文并保存到当前正文。", "New prose generated and saved to the current chapter."],
+      "toast.versionUsed": ["已使用该版本替换当前正文。", "Current prose replaced with the selected version."],
+      "toast.versionRenamed": ["版本名称已更新。", "Version renamed."],
+      "toast.versionDeleted": ["版本已删除。", "Version deleted."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
+      "toast.firstVersionSaved": ["已自动保存，并创建版本 {v}。", "Auto-saved and created version {v}."],
 
       "books.title": ["书架", "Bookshelf"],
       "books.subtitle": ["每本书都是独立的宇宙。书籍永久保留，不提供删除。", "Every book is its own universe. Books are kept permanently and cannot be deleted."],
       "books.safetyTitle": ["数据安全", "Data safety"],
-      "books.safetyDesc": ["书籍不可删除；人物、设定与章节可归档而不丢失；版本只增不删。每次更改都会逐条写入 DSH 本地存储。", "Books cannot be deleted; characters, settings, and chapters can be archived without loss; versions are append-only. Every change is written to DSH local storage."],
+      "books.safetyDesc": ["书籍不可删除；人物、设定与章节可归档而不丢失。没有版本时，首次非空正文会自动保存为版本 1；其余版本由你手动保存，可重命名或删除。当前正文和所有更改都会写入 DSH 本地存储。", "Books cannot be deleted; characters, settings, and chapters can be archived without loss. With no versions yet, the first non-empty prose auto-saves as version 1; later versions are saved manually and can be renamed or deleted. Current prose and every change are written to DSH local storage."],
       "books.backup": ["下载全部数据备份", "Download full backup"],
       "books.backupDesc": ["将当前所有书籍与版本导出为一个 JSON 备份文件。", "Exports every book and version into one JSON backup file."],
       "books.new": ["新建书籍", "New book"],
@@ -261,9 +259,9 @@ window.__ModuleLoader__.load({
       "dash.eyebrow": ["当前作品", "Current book"],
       "dash.continue": ["继续写作", "Keep writing"],
       "dash.editBook": ["编辑书籍", "Edit book"],
-      "dash.words": ["已选正文字数", "Selected prose"],
+      "dash.words": ["当前正文字数", "Current prose words"],
       "dash.chapters": ["章节", "Chapters"],
-      "dash.outlines": ["大纲版本", "Outline versions"],
+      "dash.writtenChapters": ["已写章节", "Chapters with prose"],
       "dash.proseVersions": ["正文版本", "Prose versions"],
       "dash.worldEntries": ["世界观条目", "World entries"],
       "dash.characters": ["人物", "Characters"],
@@ -280,16 +278,14 @@ window.__ModuleLoader__.load({
       "dash.todo": ["待补充", "To add"],
       "dash.stepCount": ["{count} 项", "{count} entries"],
       "dash.worldLockTitle": ["世界观锁已开启", "World bible lock is on"],
-      "dash.worldLockActive": ["全书 {chapters} 章、{world} 条设定：每次生成大纲或正文都会完整带入，不由单章选择覆盖。", "Across all {chapters} chapters, all {world} world entries are included in every outline and prose generation."],
+      "dash.worldLockActive": ["全书 {chapters} 章、{world} 条设定：每次生成正文都会完整带入，不由单章选择覆盖。", "Across all {chapters} chapters, all {world} world entries are included in every prose generation."],
       "dash.worldLockEmpty": ["尚未填写世界观。添加后，它会自动贯穿全书每一次生成。", "No world entries yet. Once added, they automatically apply to every generation in the book."],
       "dash.manage": ["管理世界观", "Manage world"],
       "dash.recent": ["最近章节", "Recent chapters"],
-      "dash.recentEmpty": ["还没有章节。先在“章节”中创建第一章，再生成大纲与正文。", "No chapters yet. Create the first one in Chapters, then generate an outline and prose."],
+      "dash.recentEmpty": ["还没有章节。先在“章节”中创建第一章，再开始写作。", "No chapters yet. Create the first one in Chapters, then start writing."],
       "dash.openChapter": ["打开章节", "Open chapter"],
       "dash.addChapter": ["新建章节", "New chapter"],
-      "dash.noOutline": ["待大纲", "No outline"],
       "dash.noContent": ["待正文", "No prose"],
-      "dash.outlineV": ["大纲 v{v}", "Outline v{v}"],
       "dash.contentV": ["正文 v{v}", "Prose v{v}"],
 
       "characters.title": ["人物", "Characters"],
@@ -324,7 +320,7 @@ window.__ModuleLoader__.load({
       "lines.order": ["顺序 {n}", "Order {n}"],
 
       "world.title": ["世界观", "World bible"],
-      "world.subtitle": ["这里的每一条有效设定都会进入全书每一次大纲与正文生成；硬性约束不可被单章覆盖。", "Every active entry here enters every outline and prose generation in the book. Hard constraints cannot be overridden by a single chapter."],
+      "world.subtitle": ["这里的每一条有效设定都会进入全书每一次正文生成；硬性约束不可被单章覆盖。", "Every active entry here enters every prose generation in the book. Hard constraints cannot be overridden by a single chapter."],
       "world.lockTitle": ["世界观锁", "World lock"],
       "world.lockActive": ["已开启：全书的生成都会完整带入 {count} 条世界观设定及硬约束。", "On: all {count} active world entries and hard constraints are included in every generation."],
       "world.lockEmpty": ["尚无设定。添加第一条后，它会自动贯穿全书。", "No entries yet. Once you add the first, it automatically applies across the whole book."],
@@ -338,70 +334,74 @@ window.__ModuleLoader__.load({
 
       "chapters.numberTitle": ["第 {n} 章 · {title}", "Chapter {n} · {title}"],
       "chapters.title": ["章节", "Chapters"],
-      "chapters.subtitle": ["先大纲，再正文。每次生成都会保存为新的不可变版本；你可以随时切换当前版本。", "Outline first, then prose. Every generation becomes a new immutable version; switch the current one whenever you like."],
+      "chapters.subtitle": ["正文修改会自动保存到当前正文。没有版本时，首次非空写入会自动创建版本 1；之后的版本只有点击“保存为新版本”才会创建。", "Prose edits are auto-saved to the current text. With no versions yet, the first non-empty save creates version 1; later versions are created only with “Save as new version”."],
       "chapters.add": ["新建章节", "New chapter"],
       "chapters.list": ["章节目录", "Chapter list"],
       "chapters.empty": ["还没有章节", "No chapters yet"],
-      "chapters.emptyDesc": ["添加第一章，然后生成大纲与正文。", "Add your first chapter, then generate an outline and prose."],
+      "chapters.emptyDesc": ["添加第一章，然后开始写作。", "Add your first chapter, then start writing."],
       "chapters.select": ["选择一个章节开始写作", "Select a chapter to begin"],
-      "chapters.selectDesc": ["章节会保留全部大纲与正文版本，不会因为重新生成而覆盖旧稿。", "Every chapter keeps all outline and prose versions; regenerating never overwrites earlier drafts."],
+      "chapters.selectDesc": ["每章有一份自动保存的当前正文和若干版本。没有版本时首次非空写入自动创建版本 1；版本可重命名、删除或重新使用。", "Each chapter has auto-saved current prose and saved versions. With no versions yet, the first non-empty save creates version 1; versions can be renamed, deleted, or used again."],
       "chapters.exportWord": ["导出 Word", "Export Word"],
       "chapters.exportPdf": ["导出 PDF", "Export PDF"],
       "chapters.exporting": ["导出中…", "Exporting…"],
       "chapters.edit": ["编辑章节", "Edit chapter"],
-      "chapters.outline": ["大纲", "Outline"],
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
-      "chapters.outlineVersions": ["大纲版本", "Outline versions"],
-      "chapters.proseVersions": ["正文版本", "Prose versions"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
-      "chapters.generationTitle": ["生成新版本", "Generate a new version"],
-      "chapters.generationSubtitle": ["世界观、人物、关系、故事线与前文章节都会作为上下文。", "World bible, characters, relationships, storylines, and earlier chapters are all included."],
+      "chapters.generationTitle": ["AI 生成正文", "AI prose generation"],
+      "chapters.generationSubtitle": ["生成结果会替换当前正文并自动保存。已有版本时不会自动新增；没有任何版本时会创建版本 1。", "The generated text replaces the current prose and is auto-saved. It adds no version when versions exist; with none, it creates version 1."],
       "chapters.context": ["{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线", "{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines"],
-      "chapters.focus": ["补充创作要求", "Optional direction"],
-      "chapters.focusPlaceholder": ["例如：这一章让雾墙首次显出代价，结尾停在沈砚没有说出口的话上。", "e.g. Let the mist wall show its cost for the first time; end on what Shen Yan leaves unsaid."],
+      "chapters.focus": ["AI 提示词", "AI prompt"],
+      "chapters.focusPlaceholder": ["告诉 AI 如何改写、重写或续写这一章……", "Tell the AI how to rewrite, revise, or continue this chapter…"],
       "chapters.targetWords": ["目标正文字数", "Target prose length"],
       "chapters.wordsOption": ["{count} 字", "{count} chars"],
-      "chapters.generateOutline": ["生成新大纲", "Generate new outline"],
       "chapters.generateContent": ["生成新正文", "Generate new prose"],
-      "chapters.regenHint": ["生成不会覆盖旧版本；新内容会追加为最新版本并自动选中。", "Nothing is overwritten. New content is appended as the latest version and selected automatically."],
-      "chapters.needOutline": ["先生成或选择一个章节大纲，才能生成正文。", "Generate or select an outline before generating prose."],
       "chapters.noModel": ["当前没有可用的模型。请先在 DSH 中配置模型。", "No model is available. Configure one in DSH first."],
-      "chapters.dirtyBlock": ["有未保存的草稿。请先保存为新版本，或放弃草稿后再生成或切换版本。", "You have an unsaved draft. Save it as a new version or discard it before generating or switching versions."],
-      "chapters.generatingOutline": ["正在生成大纲…", "Generating outline…"],
       "chapters.generatingContent": ["正在生成正文…", "Generating prose…"],
       "chapters.elapsed": ["已用时 {seconds} 秒", "{seconds}s elapsed"],
-      "chapters.generationSlow": ["模型仍在写作。完成后会自动保存为新版本。", "The model is still writing. The result is saved as a new version when complete."],
-      "chapters.outlinePlaceholder": ["可以在这里手写大纲，或点击“生成新大纲”。", "Write an outline here, or generate a new one."],
-      "chapters.prosePlaceholder": ["可以在这里手写正文，或点击“生成新正文”。", "Write prose here, or generate new prose."],
-      "chapters.saveOutline": ["保存为新大纲版本", "Save as new outline version"],
-      "chapters.saveContent": ["保存为新正文版本", "Save as new prose version"],
-      "chapters.draftSavedLocally": ["草稿会自动暂存在本机浏览器；只有“保存为新版本”才会写入书籍数据。", "Drafts are autosaved in this browser; only “Save as new version” writes to your book data."],
-      "chapters.draftUnavailable": ["浏览器未能暂存草稿，请及时保存为新版本。", "This browser could not cache the draft. Save it as a new version soon."],
-      "chapters.unsavedDraft": ["未保存草稿", "Unsaved draft"],
-      "chapters.discard": ["放弃草稿", "Discard draft"],
-      "chapters.basedOn": ["基于 v{v}", "Based on v{v}"],
-      "chapters.noVersionYet": ["尚无已选版本", "No selected version yet"],
-      "chapters.current": ["当前", "Current"],
-      "chapters.setCurrent": ["设为当前", "Select"],
+      "chapters.generationSlow": ["模型仍在写作。完成后会替换当前正文并自动保存。", "The model is still writing. The result replaces the current prose and is auto-saved when complete."],
+      "chapters.prosePlaceholder": ["在这里写下这一章的正文。所有修改都会自动保存。", "Write this chapter's prose here. Every edit is auto-saved."],
+      "chapters.autoSaveNote": ["正文修改会在停止输入约 1.5 秒后自动保存到当前正文。没有版本时，首次非空写入会自动创建版本 1；其余版本由你手动保存。", "Prose edits are auto-saved to the current text about 1.5 seconds after you stop typing. With no versions yet, the first non-empty save creates version 1; later versions are saved manually."],
+      "chapters.autoSaveWaiting": ["等待自动保存…", "Auto-save pending…"],
+      "chapters.autoSaveSaving": ["正在自动保存…", "Auto-saving…"],
+      "chapters.autoSaveSaved": ["已自动保存", "Auto-saved"],
+      "chapters.autoSaveFailed": ["自动保存失败", "Auto-save failed"],
+      "chapters.autoSaveError": ["自动保存失败：{message}", "Auto-save failed: {message}"],
+      "chapters.autoSaveRetry": ["重试保存", "Retry save"],
+      "chapters.autoSaveBlock": ["正文正在自动保存，完成后即可继续生成、导出或保存版本。", "Prose is being auto-saved. You can generate, export, or save a version once it finishes."],
+      "chapters.saveVersion": ["保存为新版本", "Save as new version"],
+      "chapters.saveVersionEmpty": ["正文为空，无法保存新版本。", "Empty prose cannot be saved as a version."],
+      "chapters.saveVersionSame": ["当前正文与最新版本一致，无需重复保存。", "Current prose already matches the latest version."],
+      "chapters.defaultVersionName": ["版本 {n}", "Version {n}"],
+      "chapters.versionNameLabel": ["版本名称", "Version name"],
+      "chapters.versionNamePlaceholder": ["例如：终稿、修改前", "e.g. Final draft, Before revision"],
+      "chapters.renameVersion": ["重命名版本", "Rename version"],
+      "chapters.renameVersionHint": ["给这个版本起一个便于回看的名字。", "Give this version a name you can recognize later."],
+      "chapters.useVersion": ["使用该版本", "Use this version"],
+      "chapters.useVersionConfirm": ["使用“{name}”会用它替换当前正文。当前正文如未保存为版本，将无法恢复。", "Using “{name}” replaces the current prose. If the current prose was not saved as a version, it cannot be recovered."],
+      "chapters.useVersionConfirmAction": ["替换当前正文", "Replace current prose"],
+      "chapters.generateConfirmTitle": ["用 AI 替换当前正文？", "Replace current prose with AI?"],
+      "chapters.generateConfirm": ["当前正文还没有保存为版本。生成结果会替换它并自动保存，替换后无法恢复。如需保留，请取消并先点击“保存为新版本”。", "The current prose has not been saved as a version. The generated result replaces it and is auto-saved, so it cannot be recovered afterward. To keep it, cancel and choose “Save as new version” first."],
+      "chapters.generateConfirmAction": ["仍要生成", "Generate anyway"],
+      "chapters.deleteVersion": ["删除版本", "Delete version"],
+      "chapters.deleteVersionConfirm": ["确定删除“{name}”吗？删除后无法恢复；当前正文不会受到影响。", "Delete “{name}”? This cannot be undone. The current prose is not affected."],
+      "chapters.deleteVersionConfirmAction": ["确认删除", "Delete version"],
       "chapters.versionAi": ["AI 生成", "AI generated"],
+      "chapters.versionAutosave": ["自动保存", "Auto-saved"],
       "chapters.versionManual": ["手工保存", "Manual save"],
       "chapters.versionModel": ["模型：{name}", "Model: {name}"],
       "chapters.versionInstruction": ["要求：{text}", "Direction: {text}"],
-      "chapters.versionOutline": ["基于大纲 v{v}", "Based on outline v{v}"],
-      "chapters.versionsHint": ["版本永久保留，不可删除或覆盖。切换只会改变当前用于继续写作与导出的版本。", "Versions are kept forever: they can be neither deleted nor overwritten. Selecting one changes only the version used for further work and export."],
+      "chapters.versionsHint": ["版本是你手动保存的正文快照；没有任何版本时，首次非空写入会自动创建版本 1。版本可重命名或删除，“使用该版本”会把内容载入当前正文。", "Versions are snapshots you save manually; with no versions yet, the first non-empty save creates version 1. Rename or delete versions as needed; Use this version loads it into the current prose."],
+      "chapters.noVersionsTitle": ["还没有保存的版本", "No saved versions yet"],
       "chapters.archivedBanner": ["本章已归档。可查看和导出；恢复后才能编辑或生成。", "This chapter is archived. You can read and export it; restore it before editing or generating."],
       "chapters.archivedBadge": ["已归档", "Archived"],
-      "chapters.draftBadge": ["有草稿", "Draft"],
       "chapters.runningBadge": ["生成中", "Generating"],
-      "chapters.emptyVersions": ["还没有版本。生成或手工保存后会出现这里。", "No versions yet. Generate or save something and it will appear here."],
-      "chapters.noOutline": ["尚无大纲", "No outline yet"],
+      "chapters.emptyVersions": ["还没有版本。第一次编辑正文时会自动保存为版本 1；之后只有点击“保存为新版本”才会新增版本。", "No versions yet. Your first prose edit auto-saves as version 1; after that a version is added only when you choose Save as new version."],
       "chapters.noProse": ["尚无正文", "No prose yet"],
-      "chapters.noProseExport": ["还没有可导出的已选正文。", "There is no selected prose to export yet."],
-      "chapters.noModelTitle": ["模型不可用", "Model unavailable"],
+      "chapters.noProseExport": ["本章还没有正文，暂时无法导出。", "This chapter has no prose to export yet."],
 
       "export.title": ["导出章节", "Export chapters"],
-      "export.subtitle": ["将已选正文版本合并为一份文档，导出为 Word 或 PDF。每个章节都使用它当前选中的版本。", "Combine selected prose versions into one document for Word or PDF. Each chapter uses its currently selected version."],
+      "export.subtitle": ["将所选章节的当前正文合并为一份文档，导出为 Word 或 PDF。", "Combine the current prose of the selected chapters into one document for Word or PDF."],
       "export.selectTitle": ["选择章节", "Choose chapters"],
       "export.selectAll": ["全选可导出章节", "Select all with prose"],
       "export.clear": ["清空选择", "Clear"],
@@ -416,12 +416,10 @@ window.__ModuleLoader__.load({
       "export.pdfAction": ["导出为 PDF", "Export as PDF"],
       "export.pdfHint": ["若当前环境没有 Office 转换组件，可先导出 Word。", "If the host lacks the Office converter, export Word first."],
       "export.noContentTitle": ["还没有可以导出的正文", "Nothing to export yet"],
-      "export.noContentDesc": ["先到“章节”中生成或保存至少一章正文，再回来导出。", "Generate or save prose for at least one chapter in Chapters, then return here."],
+      "export.noContentDesc": ["先到“章节”中写下至少一章正文，再回来导出。", "Write prose for at least one chapter in Chapters, then return here."],
       "export.goChapters": ["去写章节", "Go to Chapters"],
       "export.nothingSelected": ["请至少选择一章。", "Select at least one chapter."],
-      "export.note": ["导出只读取当前选中的版本，不会修改或删除任何版本。", "Export only reads the currently selected versions; it changes nothing and deletes nothing."],
-      "export.hasDraft": ["有未保存草稿，请先保存", "Unsaved draft — save first"],
-      "export.draftWarn": ["有 {count} 章存在未保存草稿，已暂时禁止导出；请先到“章节”保存为新版本。", "{count} chapters have unsaved drafts and cannot be exported yet. Save them as new versions in Chapters first."],
+      "export.note": ["导出只读取各章的当前正文，不会修改或删除任何版本。", "Export only reads each chapter's current prose; it changes nothing and deletes nothing."],
     };
     // END NOVEL STUDIO STRINGS
 
@@ -441,6 +439,7 @@ window.__ModuleLoader__.load({
       storylines: "storylines", world: "world", chapters: "chapters", export: "export",
     };
     const LIQUID_WORDS = [1500, 2500, 4000, 6000];
+    const PROSE_AUTOSAVE_DELAY = 1500;
     // Browser-storage failures must not drop a draft while the client lives.
     const FALLBACK_DRAFTS = new Map();
     // Generation outlives top-level tab switches and chapter remounts. Jobs are
@@ -687,6 +686,7 @@ window.__ModuleLoader__.load({
       plus: ["M12 5v14", "M5 12h14"],
       close: ["M6 6l12 12", "M18 6L6 18"],
       edit: ["M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17z", "M14 5l4 4"],
+      trash: ["M4 7h16", "M9 7V4h6v3", "M7 7l1 13h8l1-13", "M10 11v6", "M14 11v6"],
       check: ["M5 12l4 4L19 6"],
       archive: ["M3 7h18v3H3z", "M5 10v9h14v-9", "M9 14h6"],
       history: ["M12 7v5l3 2", "M4 12a8 8 0 1 0 2-5.3", "M4 4v4h4"],
@@ -766,8 +766,14 @@ window.__ModuleLoader__.load({
 .ns-btn:disabled { opacity: 0.46; cursor: not-allowed; }
 .ns-btn-primary { background: var(--ns-accent-soft); color: var(--ns-accent); border-color: var(--ns-accent-line); font-weight: 600; }
 .ns-btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-accent) 19%, var(--ns-surface)); border-color: var(--ns-accent); box-shadow: 0 5px 16px color-mix(in srgb, var(--ns-accent) 20%, transparent); }
+.ns-btn-danger { background: color-mix(in srgb, var(--ns-danger) 12%, var(--ns-surface)); color: var(--ns-danger); border-color: color-mix(in srgb, var(--ns-danger) 46%, var(--ns-border)); font-weight: 600; }
+.ns-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-danger) 20%, var(--ns-surface)); border-color: var(--ns-danger); }
+.ns-btn-danger-text { color: var(--ns-danger); }
+.ns-btn-danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-danger) 10%, transparent); color: var(--ns-danger); }
 .ns-btn-ghost { background: transparent; border-color: transparent; color: var(--ns-muted); }
 .ns-btn-ghost:hover:not(:disabled) { background: var(--ns-surface-2); color: var(--ns-text); border-color: transparent; }
+.ns-btn-ghost.ns-btn-danger-text { color: var(--ns-danger); }
+.ns-btn-ghost.ns-btn-danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-danger) 10%, transparent); color: var(--ns-danger); }
 .ns-btn-sm { min-height: 29px; padding: 0 9px; border-radius: 8px; font-size: 12px; gap: 5px; }
 .ns-btn-icon { width: 31px; height: 31px; min-height: 31px; padding: 0; }
 .ns-btn-icon.ns-btn-sm { width: 27px; height: 27px; min-height: 27px; }
@@ -985,6 +991,26 @@ window.__ModuleLoader__.load({
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor-prose { min-height: 480px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
+.ns-prose-shell { position: relative; border: 1px solid var(--ns-border); border-radius: 20px; padding: clamp(8px, 1.2vw, 12px); background: radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ns-accent) 9%, transparent), transparent 42%), linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 96%, var(--ns-accent) 4%), var(--ns-surface)); box-shadow: 0 20px 46px color-mix(in srgb, var(--ns-text) 8%, transparent); transition: border-color 200ms ease, box-shadow 220ms ease, background-color 260ms ease; }
+.ns-prose-shell:focus-within { border-color: var(--ns-accent-line); box-shadow: 0 22px 54px color-mix(in srgb, var(--ns-accent) 12%, transparent); }
+.ns-prose-paper { position: relative; overflow: hidden; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); }
+.ns-prose-paper::before { content: ""; position: absolute; left: clamp(13px, 2.6vw, 28px); top: 0; bottom: 0; width: 2px; border-radius: 999px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--ns-accent) 55%, transparent) 10%, color-mix(in srgb, var(--ns-accent) 22%, transparent) 80%, transparent); pointer-events: none; }
+.ns-editor.ns-editor-prose { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; min-height: 560px; padding: clamp(24px, 4vw, 46px) clamp(22px, 5vw, 58px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 2.05; letter-spacing: 0.015em; }
+.ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
+.ns-editor.ns-editor-prose:focus-visible { outline: 2px solid var(--ns-accent-line); outline-offset: -4px; }
+.ns-prose-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.ns-prose-actions-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--ns-muted); font-size: 12px; }
+.ns-prose-meta-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--ns-border); border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 70%, transparent); font-size: 11px; color: var(--ns-muted); }
+.ns-ai-panel { position: relative; overflow: hidden; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
+.ns-ai-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px; }
+.ns-ai-title { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 15px; line-height: 1.4; font-weight: 600; }
+.ns-ai-title .ns-icon { color: var(--ns-accent); }
+.ns-ai-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
+.ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
+.ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
+.ns-ai-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ns-muted); font-size: 12px; }
+.ns-ai-target .ns-select-wrap { width: 142px; }
+.ns-ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .ns-editor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ns-draft-note { display: flex; align-items: flex-start; gap: 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-version-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 11px 13px; border: 1px solid var(--ns-border); border-radius: 11px; background: color-mix(in srgb, var(--ns-surface-2) 45%, transparent); color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
@@ -995,10 +1021,12 @@ window.__ModuleLoader__.load({
 .ns-version-card-current { border-color: var(--ns-accent-line); box-shadow: inset 3px 0 0 var(--ns-accent); background: color-mix(in srgb, var(--ns-accent-soft) 38%, var(--ns-surface)); }
 .ns-version-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px; }
 .ns-version-heading { min-width: 0; flex: 1; }
-.ns-version-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ns-version-no { font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ns-text); }
+.ns-version-title { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .ns-version-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; margin-top: 4px; color: var(--ns-muted); font-size: 11px; line-height: 1.6; }
 .ns-version-excerpt { margin: 9px 0 0; color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.8; opacity: 0.82; overflow-wrap: anywhere; }
+.ns-version-name { margin: 0; min-width: 0; font-size: 16px; line-height: 1.4; font-weight: 600; color: var(--ns-text); overflow-wrap: anywhere; }
+.ns-version-tag { flex: none; padding: 2px 7px; border: 1px solid var(--ns-border); border-radius: 999px; background: color-mix(in srgb, var(--ns-surface-2) 48%, transparent); color: var(--ns-muted); font-size: 10px; line-height: 1.5; font-weight: 600; letter-spacing: 0.04em; }
+.ns-version-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ns-version-details { margin-top: 7px; }
 .ns-version-details summary { color: var(--ns-muted); font-size: 11px; cursor: pointer; width: fit-content; }
 .ns-version-preview { margin: 9px 0 0; padding: 12px; max-height: 320px; overflow: auto; border-radius: 10px; background: var(--ns-surface-2); color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -1133,6 +1161,7 @@ window.__ModuleLoader__.load({
       const classes = [
         "ns-btn",
         tone === "primary" ? "ns-btn-primary" : "",
+        tone === "danger" ? "ns-btn-danger" : "",
         tone === "ghost" ? "ns-btn-ghost" : "",
         size === "sm" ? "ns-btn-sm" : "",
         className,
@@ -1510,12 +1539,9 @@ window.__ModuleLoader__.load({
       const chapters = data.chapters.filter(item => item.bookId === bookId);
       const activeChapters = chapters.filter(item => !item.archived);
       const chapterVersions = data.chapterVersions.filter(item => item.bookId === bookId);
-      const outlineVersions = data.outlineVersions.filter(item => item.bookId === bookId);
-      const versionById = new Map(chapterVersions.map(item => [item.id, item]));
       let selectedWords = 0;
       for (const chapter of activeChapters) {
-        const version = chapter.selectedContentVersionId ? versionById.get(chapter.selectedContentVersionId) : null;
-        if (version) selectedWords += version.wordCount || countChars(version.content);
+        selectedWords += countChars(chapter.proseContent || "");
       }
       return {
         characters: data.characters.filter(item => item.bookId === bookId && !item.archived).length,
@@ -1528,8 +1554,7 @@ window.__ModuleLoader__.load({
         archivedWorldEntries: data.worldEntries.filter(item => item.bookId === bookId && item.archived).length,
         chapters: activeChapters.length,
         archivedChapters: chapters.filter(item => item.archived).length,
-        chaptersWithContent: activeChapters.filter(item => item.selectedContentVersionId).length,
-        outlineVersions: outlineVersions.length,
+        chaptersWithContent: activeChapters.filter(item => String(item.proseContent || "").trim()).length,
         contentVersions: chapterVersions.length,
         selectedWords,
       };
@@ -1572,7 +1597,7 @@ window.__ModuleLoader__.load({
                   h("div", { className: "ns-book-stats" },
                     h("span", null, t("books.statsChapters", { count: metrics.chapters })),
                     h("span", null, t("books.statsWorld", { count: metrics.worldEntries })),
-                    h("span", null, t("books.statsVersions", { count: metrics.outlineVersions + metrics.contentVersions }))),
+                    h("span", null, t("books.statsVersions", { count: metrics.contentVersions }))),
                   h("div", { className: "ns-book-actions" },
                     h(Button, { size: "sm", tone: "ghost", icon: "edit", onClick: () => onEdit(book) }, t("books.edit")),
                     h(Button, { size: "sm", tone: book.id === bookId ? "default" : "primary", icon: "arrowRight", onClick: () => onSelect(book.id) }, t("books.enter"))));
@@ -1589,7 +1614,7 @@ window.__ModuleLoader__.load({
       const metricsRows = [
         { label: t("dash.words"), value: metrics.selectedWords.toLocaleString(locale === "zh" ? "zh-CN" : "en-US") },
         { label: t("dash.chapters"), value: metrics.chapters },
-        { label: t("dash.outlines"), value: metrics.outlineVersions },
+        { label: t("dash.writtenChapters"), value: metrics.chaptersWithContent },
         { label: t("dash.proseVersions"), value: metrics.contentVersions },
         { label: t("dash.worldEntries"), value: metrics.worldEntries },
         { label: t("dash.characters"), value: metrics.characters },
@@ -1603,8 +1628,8 @@ window.__ModuleLoader__.load({
         { key: "relationships", label: t("dash.stepRelationships"), count: metrics.relationships, ready: metrics.relationships > 0, tab: "relationships" },
         { key: "chapters", label: t("dash.stepChapters"), count: metrics.chapters, ready: metrics.chapters > 0, tab: "chapters" },
       ];
-      const outlineById = new Map(data.outlineVersions.map(item => [item.id, item]));
-      const contentById = new Map(data.chapterVersions.map(item => [item.id, item]));
+      const versionCounts = new Map();
+      for (const version of data.chapterVersions) versionCounts.set(version.chapterId, (versionCounts.get(version.chapterId) || 0) + 1);
       const recent = data.chapters.filter(item => item.bookId === book.id)
         .slice().sort((a, b) => b.order - a.order || b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
       return h("div", null,
@@ -1655,16 +1680,15 @@ window.__ModuleLoader__.load({
               ? h("p", { className: "ns-section-desc" }, t("dash.recentEmpty"))
               : h("div", { className: "ns-recent-list" },
                   recent.map(chapter => {
-                    const outline = chapter.selectedOutlineVersionId ? outlineById.get(chapter.selectedOutlineVersionId) : null;
-                    const prose = chapter.selectedContentVersionId ? contentById.get(chapter.selectedContentVersionId) : null;
+                    const prose = String(chapter.proseContent || "");
+                    const versionCount = versionCounts.get(chapter.id) || 0;
                     return h("button", { key: chapter.id, type: "button", className: "ns-recent-row", onClick: () => onOpenChapter(chapter.id) },
                       h("span", { className: "ns-recent-index" }, chapter.order),
                       h("span", { className: "ns-recent-body" },
                         h("span", { className: "ns-recent-title" }, chapter.title),
                         h("span", { className: "ns-recent-meta" },
-                          outline ? t("dash.outlineV", { v: outline.versionNo }) : t("dash.noOutline"),
-                          " · ",
-                          prose ? t("dash.contentV", { v: prose.versionNo }) : t("dash.noContent"),
+                          prose.trim() ? t("common.words", { count: countChars(prose) }) : t("dash.noContent"),
+                          " · ", t("chapters.versionCount", { count: versionCount }),
                           chapter.archived ? " · " + t("common.archived") : "")),
                       h(Icon, { name: "arrowRight", size: 15 }));
                   })))));
@@ -1905,58 +1929,70 @@ window.__ModuleLoader__.load({
       const archivedCount = chaptersAll.filter(item => item.archived).length;
       const jumpNonce = jump ? jump.nonce : null;
       const chapterIdsKey = chaptersAll.map(item => item.id).join("|");
+      const versionCounts = new Map();
+      for (const version of data.chapterVersions) versionCounts.set(version.chapterId, (versionCounts.get(version.chapterId) || 0) + 1);
+
       const [selectedId, setSelectedId] = useState(() => {
         const jumped = jump && chaptersAll.find(item => item.id === jump.chapterId);
         const initial = jumped || chaptersAll.find(item => !item.archived) || chaptersAll[0];
         return initial ? initial.id : null;
       });
       const [showArchived, setShowArchived] = useState(false);
-      const [view, setView] = useState("outline");
+      const [view, setView] = useState("content");
       const [focus, setFocus] = useState("");
       const [targetWords, setTargetWords] = useState(2500);
-      const [drafts, setDrafts] = useState({ outline: null, content: null });
-      const [savingKind, setSavingKind] = useState(null);
-      const [selectingId, setSelectingId] = useState(null);
+      const [pending, setPending] = useState(null);
+      const [autoSaveStatus, setAutoSaveStatus] = useState({ chapterId: null, status: "idle", savedText: "", failedText: "", error: "" });
+      const [savingVersion, setSavingVersion] = useState(false);
+      const [versionBusy, setVersionBusy] = useState(false);
+      const [versionDialog, setVersionDialog] = useState(null);
+      const [generationConfirm, setGenerationConfirm] = useState(false);
+      const [renameValue, setRenameValue] = useState("");
       const [exporting, setExporting] = useState(null);
-      const [discardKind, setDiscardKind] = useState(null);
-      const [discardClosing, setDiscardClosing] = useState(false);
-      const [storageOk, setStorageOk] = useState(true);
       const [clock, setClock] = useState(Date.now());
-      const discardTimerRef = useRef(null);
+
+      const autoSaveTimerRef = useRef(null);
+      const autoSavePromiseRef = useRef(null);
+      const mountedRef = useRef(true);
+      const selectedIdRef = useRef(null);
+      const latestProseRef = useRef({ chapterId: null, archived: false });
 
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
       const selected = selectedChapter || null;
+      const selectedKey = selected ? selected.id : null;
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
       const jobError = job && !job.running && job.error ? job.error : "";
       const runningJobStart = runningJob ? runningJob.startedAt : null;
+
       useEffect(() => {
         if (!jump || !jump.chapterId) return;
         const jumped = chaptersAll.find(item => item.id === jump.chapterId);
-        if (jumped) setSelectedId(jumped.id);
+        if (jumped) void selectChapter(jumped.id);
         if (typeof onJumpConsumed === "function") onJumpConsumed();
       }, [jumpNonce]);
+
       useEffect(() => {
         if (selectedId && chaptersAll.some(item => item.id === selectedId)) return;
         const next = chaptersAll.find(item => !item.archived) || chaptersAll[0];
         setSelectedId(next ? next.id : null);
       }, [chapterIdsKey]);
 
-      const selectedKey = selected ? selected.id : null;
       useEffect(() => {
         if (!selectedKey) return;
-        const savedOutlineDraft = readDraft(selectedKey, "outline");
-        const savedContentDraft = readDraft(selectedKey, "content");
-        setDrafts({ outline: savedOutlineDraft, content: savedContentDraft });
-        // Open a prose-only draft directly instead of hiding it behind Outline.
-        setView(!savedOutlineDraft && savedContentDraft ? "content" : "outline");
+        const saved = readDraft(selectedKey, "content");
+        const serverText = selected ? String(selected.proseContent || "") : "";
+        const restored = saved && saved.text !== serverText ? saved : null;
+        setPending(restored);
+        if (saved && !restored) writeDraft(selectedKey, "content", null);
+        setView("content");
         setFocus("");
         setTargetWords(2500);
-        setDiscardKind(null);
-        setDiscardClosing(false);
-        setSavingKind(null);
-        setSelectingId(null);
-        setStorageOk(!((savedOutlineDraft && savedOutlineDraft.memoryOnly) || (savedContentDraft && savedContentDraft.memoryOnly)));
+        setAutoSaveStatus({ chapterId: selectedKey, status: "idle", savedText: "", failedText: "", error: "" });
+        setSavingVersion(false);
+        setVersionBusy(false);
+        setVersionDialog(null);
+        setGenerationConfirm(false);
       }, [selectedKey]);
 
       useEffect(() => {
@@ -1966,137 +2002,340 @@ window.__ModuleLoader__.load({
         return () => window.clearInterval(timer);
       }, [runningJobStart]);
 
-      useEffect(() => () => {
-        if (discardTimerRef.current) window.clearTimeout(discardTimerRef.current);
+      useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+          mountedRef.current = false;
+          if (autoSaveTimerRef.current) {
+            window.clearTimeout(autoSaveTimerRef.current);
+            autoSaveTimerRef.current = null;
+          }
+          const pendingJob = autoSavePromiseRef.current;
+          const chapterId = selectedIdRef.current;
+          const latest = latestProseRef.current;
+          void (async () => {
+            if (pendingJob) {
+              const result = await pendingJob.promise;
+              if (result === null) return;
+            }
+            if (!chapterId || latest.chapterId !== chapterId || latest.archived) return;
+            const draft = readDraft(chapterId, "content");
+            if (!draft) return;
+            try {
+              await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/prose", {
+                method: "POST", body: { content: draft.text },
+              });
+              const current = readDraft(chapterId, "content");
+              if (!current || current.text === draft.text) writeDraft(chapterId, "content", null);
+              notifyDataChanged();
+            } catch (_error) {
+              // Keep the local recovery copy; the next mount will retry.
+            }
+          })();
+        };
       }, []);
 
-      const outlineVersions = selected ? data.outlineVersions.filter(item => item.chapterId === selected.id).slice().sort((a, b) => b.versionNo - a.versionNo) : [];
-      const contentVersions = selected ? data.chapterVersions.filter(item => item.chapterId === selected.id).slice().sort((a, b) => b.versionNo - a.versionNo) : [];
-      const outlineById = new Map(outlineVersions.map(item => [item.id, item]));
-      const contentById = new Map(contentVersions.map(item => [item.id, item]));
-      const selectedOutline = selected && selected.selectedOutlineVersionId ? outlineById.get(selected.selectedOutlineVersionId) || null : null;
-      const selectedContent = selected && selected.selectedContentVersionId ? contentById.get(selected.selectedContentVersionId) || null : null;
-      const outlineText = selectedOutline ? selectedOutline.content : "";
-      const contentText = selectedContent ? selectedContent.content : "";
-      const outlineDraft = drafts.outline;
-      const contentDraft = drafts.content;
-      const outlineValue = outlineDraft ? outlineDraft.text : outlineText;
-      const contentValue = contentDraft ? contentDraft.text : contentText;
-      const dirtyOutline = !!outlineDraft && outlineDraft.text !== outlineText;
-      const dirtyContent = !!contentDraft && contentDraft.text !== contentText;
-      const hasDirty = dirtyOutline || dirtyContent;
+      const legacyVersion = selected && selected.selectedContentVersionId
+        ? data.chapterVersions.find(item => item.id === selected.selectedContentVersionId) || null
+        : null;
+      const proseText = selected ? (typeof selected.proseContent === "string" ? selected.proseContent : (legacyVersion ? legacyVersion.content : "")) : "";
+      const versions = selected
+        ? data.chapterVersions.filter(item => item.chapterId === selected.id).slice().sort((a, b) => b.versionNo - a.versionNo)
+        : [];
+      const latestVersion = versions[0] || null;
+      const pendingProse = pending;
+      const proseValue = pendingProse ? pendingProse.text : proseText;
+      const dirtyProse = !!pendingProse && pendingProse.text !== proseText;
       const archived = !!(selected && selected.archived);
-      const actionBusy = savingKind !== null || selectingId !== null || exporting !== null;
-      const listLocked = actionBusy;
-      const workBusy = actionBusy || !!runningJob;
-      const metrics = bookMetrics(data, book.id);
-      const canStart = !!(models && models.available && !archived && !runningJob && !hasDirty && !workBusy);
-      const canOutline = canStart;
-      const canContent = canStart && !!selectedOutline;
+      const autoForSelected = selectedKey && autoSaveStatus.chapterId === selectedKey ? autoSaveStatus : null;
+      const autoSaving = !!autoForSelected && autoForSelected.status === "saving";
+      const autoFailedForPending = !!(pendingProse && autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingProse.text);
+      const autoSavedForPending = !!(pendingProse && autoForSelected && autoForSelected.status === "saved" && autoForSelected.savedText === pendingProse.text);
+      const autoBlockText = autoFailedForPending ? t("chapters.autoSaveFailed") : t("chapters.autoSaveBlock");
+      const editorBusy = savingVersion || versionBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm;
+      const actionsBusy = editorBusy || autoSaving;
+      const listLocked = autoSaving || savingVersion || versionBusy || exporting !== null || !!versionDialog || generationConfirm;
+      const versionActionsDisabled = archived || autoSaving || dirtyProse || savingVersion || versionBusy || exporting !== null || !!runningJob || !!versionDialog || generationConfirm;
+      const versionActionsTitle = archived
+        ? t("chapters.archivedBanner")
+        : (autoSaving || dirtyProse) ? autoBlockText
+          : runningJob ? t("chapters.generatingContent") : undefined;
+      const versionBlockNote = archived
+        ? ""
+        : (autoSaving || dirtyProse) ? autoBlockText
+          : runningJob ? t("chapters.generatingContent") : "";
+      const canSaveVersion = !archived && !autoSaving && !savingVersion && !versionBusy && exporting === null && !runningJob && !versionDialog && !generationConfirm
+        && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
+      const canGenerate = !!(models && models.available && chosenModel && !archived && !editorBusy && !autoSaving && !dirtyProse);
+      const generationTitle = archived
+        ? t("chapters.archivedBanner")
+        : (dirtyProse || autoSaving) ? autoBlockText
+          : runningJob ? t("chapters.generatingContent")
+            : !models || !models.available || !chosenModel ? t("chapters.noModel") : undefined;
+      const canExport = !!proseValue.trim() && !dirtyProse && !autoSaving && !editorBusy;
+      const exportTitle = !proseValue.trim() ? t("chapters.noProseExport") : (dirtyProse || autoSaving || editorBusy) ? autoBlockText : undefined;
+      const saveVersionTitle = archived
+        ? t("chapters.archivedBanner")
+        : !proseValue.trim() ? t("chapters.saveVersionEmpty")
+          : latestVersion && latestVersion.content === proseValue ? t("chapters.saveVersionSame")
+            : autoSaving ? autoBlockText : undefined;
+      const autoBadge = autoSaving
+        ? h(Badge, { tone: "warn" }, t("chapters.autoSaveSaving"))
+        : autoFailedForPending
+          ? h(Badge, { tone: "danger" }, t("chapters.autoSaveFailed"))
+          : autoSavedForPending
+            ? h(Badge, { tone: "success" }, t("chapters.autoSaveSaved"))
+            : dirtyProse
+              ? h(Badge, { tone: "warn" }, t("chapters.autoSaveWaiting"))
+              : proseValue.trim()
+                ? h(Badge, { tone: "success" }, t("chapters.autoSaveSaved"))
+                : h(Badge, { tone: "idle" }, t("chapters.noProse"));
       const visibleChapters = chaptersAll.filter(item => showArchived || !item.archived || item.id === selectedId);
       const elapsedSeconds = runningJob ? Math.max(0, Math.floor((clock - runningJob.startedAt) / 1000)) : 0;
-      const canExport = !!selectedContent && !workBusy && !hasDirty;
-      const exportTitle = !selectedContent ? t("chapters.noProseExport") : hasDirty ? t("chapters.dirtyBlock") : undefined;
+      const metrics = bookMetrics(data, book.id);
+      const versionDialogVersion = versionDialog ? versionDialog.version : null;
+      const versionDialogName = versionDialogVersion
+        ? (versionDialogVersion.name || t("chapters.defaultVersionName", { n: versionDialogVersion.versionNo }))
+        : "";
+
+      useEffect(() => {
+        selectedIdRef.current = selectedKey;
+        latestProseRef.current = { chapterId: selectedKey, archived };
+      }, [selectedKey, archived, proseText]);
 
       useEffect(() => {
         if (!selected) return;
-        const clearOutline = !!outlineDraft && outlineDraft.text === outlineText;
-        const clearContent = !!contentDraft && contentDraft.text === contentText;
-        if (!clearOutline && !clearContent) return;
-        // A draft that now exactly equals the selected version is redundant.
-        // This also clears a stale component draft after an older save (made
-        // before a remount) finished and selected that same content.
-        if (clearOutline) writeDraft(selected.id, "outline", null);
-        if (clearContent) writeDraft(selected.id, "content", null);
-        setDrafts(previous => ({
-          outline: clearOutline && previous.outline && previous.outline.text === outlineText ? null : previous.outline,
-          content: clearContent && previous.content && previous.content.text === contentText ? null : previous.content,
-        }));
-      }, [outlineDraft, contentDraft, outlineText, contentText, selectedKey]);
+        // A request may still be writing older text. Never discard the local
+        // buffer just because it matches the server value that is about to be
+        // replaced; the auto-save completion will reconcile it with fresh data.
+        if (autoSavePromiseRef.current) return;
+        if (pendingProse && pendingProse.text === proseText) {
+          writeDraft(selected.id, "content", null);
+          setPending(null);
+        }
+      }, [pendingProse, proseText, selectedKey, autoSaveStatus]);
 
       useEffect(() => {
-        if (!hasDirty) return undefined;
+        if (!selected || archived || editorBusy) return undefined;
+        if (!pendingProse || !dirtyProse) return undefined;
+        if (autoSaving) return undefined;
+        if (autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingProse.text) return undefined;
+        if (autoForSelected && autoForSelected.status === "saved" && autoForSelected.savedText === pendingProse.text) return undefined;
+        const text = pendingProse.text;
+        const timer = window.setTimeout(() => {
+          autoSaveTimerRef.current = null;
+          void autoSaveProse(selected.id, text);
+        }, PROSE_AUTOSAVE_DELAY);
+        autoSaveTimerRef.current = timer;
+        return () => {
+          window.clearTimeout(timer);
+          if (autoSaveTimerRef.current === timer) autoSaveTimerRef.current = null;
+        };
+      }, [
+        selectedKey, pendingProse, proseText, editorBusy, archived,
+        autoForSelected && autoForSelected.status, autoForSelected && autoForSelected.failedText,
+        autoForSelected && autoForSelected.savedText,
+      ]);
+
+      useEffect(() => {
+        if (!dirtyProse) return undefined;
         const onBeforeUnload = event => {
           event.preventDefault();
           event.returnValue = "";
         };
         window.addEventListener("beforeunload", onBeforeUnload);
         return () => window.removeEventListener("beforeunload", onBeforeUnload);
-      }, [hasDirty]);
+      }, [dirtyProse]);
 
-      function editText(kind, text) {
-        if (!selected || archived || workBusy) return;
-        const serverText = kind === "outline" ? outlineText : contentText;
-        const baseVersion = kind === "outline" ? selectedOutline : selectedContent;
-        const nextDraft = text === serverText ? null : { text, baseVersionId: baseVersion ? baseVersion.id : null, savedAt: Date.now() };
-        const next = { ...drafts, [kind]: nextDraft };
-        setDrafts(next);
-        const cached = writeDraft(selected.id, kind, nextDraft);
-        if (!cached) setStorageOk(false);
+      function editProse(text) {
+        if (!selected || archived || editorBusy) return;
+        const saveInFlight = !!autoSavePromiseRef.current;
+        // While an older request is still saving, text that equals the stale
+        // server value is still a deliberate local edit and must survive the
+        // response; it will be compared with fresh prose after the save lands.
+        const next = text === proseText && !saveInFlight ? null : { text, savedAt: Date.now() };
+        setPending(next);
+        writeDraft(selected.id, "content", next);
+        if (autoForSelected && autoForSelected.status === "error") {
+          setAutoSaveStatus({ chapterId: selected.id, status: "idle", savedText: "", failedText: "", error: "" });
+        }
       }
 
-      function closeDiscardModal(after) {
-        if (discardClosing) return;
-        setDiscardClosing(true);
-        discardTimerRef.current = window.setTimeout(() => {
-          discardTimerRef.current = null;
-          setDiscardKind(null);
-          setDiscardClosing(false);
-          if (typeof after === "function") after();
-        }, 180);
+      async function autoSaveProse(chapterId, text) {
+        if (autoSavePromiseRef.current) return autoSavePromiseRef.current.promise;
+        if (!chapterId || selectedIdRef.current !== chapterId) return null;
+        if (autoSaveTimerRef.current) {
+          window.clearTimeout(autoSaveTimerRef.current);
+          autoSaveTimerRef.current = null;
+        }
+        if (mountedRef.current && selectedIdRef.current === chapterId) {
+          setAutoSaveStatus({ chapterId, status: "saving", savedText: "", failedText: "", error: "" });
+        }
+        let job;
+        job = (async () => {
+          try {
+            const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/prose", {
+              method: "POST", body: { content: text },
+            });
+            const currentDraft = readDraft(chapterId, "content");
+            if (!currentDraft || currentDraft.text === text) writeDraft(chapterId, "content", null);
+            notifyDataChanged();
+            await refresh(true);
+            if (mountedRef.current && selectedIdRef.current === chapterId) {
+              setAutoSaveStatus({ chapterId, status: "saved", savedText: text, failedText: "", error: "" });
+              if (result && result.version) {
+                notify(t("toast.firstVersionSaved", { v: result.version.versionNo }), "success");
+              }
+            }
+            return result;
+          } catch (error) {
+            const message = errorText(t, error);
+            if (mountedRef.current && selectedIdRef.current === chapterId) {
+              setAutoSaveStatus({ chapterId, status: "error", savedText: "", failedText: text, error: message });
+              notify(message, "error");
+            }
+            return null;
+          } finally {
+            if (autoSavePromiseRef.current && autoSavePromiseRef.current.promise === job) autoSavePromiseRef.current = null;
+          }
+        })();
+        autoSavePromiseRef.current = { promise: job, chapterId, text };
+        return job;
       }
 
-      function discardDraft(kind) {
-        if (!selected) return;
-        writeDraft(selected.id, kind, null);
-        const next = { ...drafts, [kind]: null };
-        setDrafts(next);
-        setStorageOk(true);
-        notify(t("toast.draftDiscarded"), "success");
+      async function selectChapter(nextId) {
+        if (!nextId || nextId === selectedIdRef.current) return;
+        if (!mountedRef.current || savingVersion || versionBusy || exporting !== null || versionDialog) return;
+        const leaving = selectedIdRef.current;
+        if (leaving) {
+          if (autoSavePromiseRef.current) await autoSavePromiseRef.current.promise;
+          const draft = readDraft(leaving, "content");
+          if (draft) {
+            await autoSaveProse(leaving, draft.text);
+          }
+        }
+        if (mountedRef.current) setSelectedId(nextId);
       }
 
-      async function saveDraft(kind) {
-        if (!selected || workBusy) return;
-        const draft = kind === "outline" ? outlineDraft : contentDraft;
-        if (!draft) return;
-        setSavingKind(kind);
+      async function saveProseVersion() {
+        if (!selected || !canSaveVersion) return;
+        const chapterId = selected.id;
+        const content = proseValue;
+        setSavingVersion(true);
+        if (autoSaveTimerRef.current) {
+          window.clearTimeout(autoSaveTimerRef.current);
+          autoSaveTimerRef.current = null;
+        }
         try {
-          const result = await apiRequest("/chapters/" + encodeURIComponent(selected.id) + "/" + (kind === "outline" ? "outline" : "content"), {
-            method: "POST", body: { content: draft.text },
+          if (autoSavePromiseRef.current) await autoSavePromiseRef.current.promise;
+          const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/content", {
+            method: "POST", body: { content },
           });
-          // Clearing is safe only if the stored draft is still the text that
-          // was saved. A newer draft created after leaving this component must
-          // survive an older request that resolves late.
-          const currentDraft = readDraft(selected.id, kind);
-          if (!currentDraft || currentDraft.text === draft.text) {
-            writeDraft(selected.id, kind, null);
-            setDrafts({ ...drafts, [kind]: null });
+          const currentDraft = readDraft(chapterId, "content");
+          if (!currentDraft || currentDraft.text === content) writeDraft(chapterId, "content", null);
+          if (mountedRef.current && selectedIdRef.current === chapterId) {
+            setAutoSaveStatus({ chapterId, status: "saved", savedText: content, failedText: "", error: "" });
           }
           notifyDataChanged();
-          await refresh();
-          notifyNotice(t("toast.versionSaved", { v: result.version.versionNo }), "success");
+          await refresh(true);
+          notify(t("toast.versionSaved", { v: result.version.versionNo }), "success");
         } catch (error) {
           notify(errorText(t, error), "error");
         } finally {
-          setSavingKind(null);
+          if (mountedRef.current) setSavingVersion(false);
         }
       }
 
-      function requestGeneration(kind) {
-        if (!selected || workBusy) return;
-        if (hasDirty) {
-          notify(t("chapters.dirtyBlock"), "error");
+      async function applyUseVersion(version) {
+        if (!selected || versionBusy) return;
+        const chapterId = version.chapterId;
+        setVersionBusy(true);
+        try {
+          if (autoSaveTimerRef.current) {
+            window.clearTimeout(autoSaveTimerRef.current);
+            autoSaveTimerRef.current = null;
+          }
+          if (autoSavePromiseRef.current) await autoSavePromiseRef.current.promise;
+          await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/select-content", {
+            method: "POST", body: { versionId: version.id },
+          });
+          writeDraft(chapterId, "content", null);
+          if (mountedRef.current && selectedIdRef.current === chapterId) {
+            setPending({ text: version.content, savedAt: Date.now() });
+            setAutoSaveStatus({ chapterId, status: "saved", savedText: version.content, failedText: "", error: "" });
+            setView("content");
+          }
+          setVersionDialog(null);
+          notifyDataChanged();
+          await refresh(true);
+          notify(t("toast.versionUsed"), "success");
+        } catch (error) {
+          notify(errorText(t, error), "error");
+        } finally {
+          if (mountedRef.current) setVersionBusy(false);
+        }
+      }
+
+      function requestUseVersion(version) {
+        if (versionActionsDisabled) return;
+        const matchesCurrent = version.content === proseValue;
+        const currentSaved = versions.some(item => item.content === proseValue);
+        if (!matchesCurrent && proseValue.trim() && !currentSaved) {
+          setVersionDialog({ kind: "use", version });
           return;
         }
-        if (!models || !models.available || !chosenModel) {
-          notify(t("chapters.noModel"), "error");
-          return;
+        void applyUseVersion(version);
+      }
+
+      function openVersionDialog(kind, version) {
+        if (versionActionsDisabled) return;
+        if (kind === "rename") setRenameValue(version.name || t("chapters.defaultVersionName", { n: version.versionNo }));
+        setVersionDialog({ kind, version });
+      }
+
+      async function renameVersion() {
+        if (!versionDialog || versionDialog.kind !== "rename" || versionBusy) return;
+        const name = renameValue.trim();
+        if (!name) return;
+        const version = versionDialog.version;
+        setVersionBusy(true);
+        try {
+          await apiRequest("/chapters/" + encodeURIComponent(version.chapterId) + "/versions/" + encodeURIComponent(version.id) + "/rename", {
+            method: "POST", body: { name },
+          });
+          notifyDataChanged();
+          await refresh(true);
+          setVersionDialog(null);
+          notify(t("toast.versionRenamed"), "success");
+        } catch (error) {
+          notify(errorText(t, error), "error");
+        } finally {
+          if (mountedRef.current) setVersionBusy(false);
         }
-        if (kind === "content" && !selectedOutline) {
-          notify(t("chapters.needOutline"), "error");
-          return;
+      }
+
+      async function deleteVersion() {
+        if (!versionDialog || versionDialog.kind !== "delete" || versionBusy) return;
+        const version = versionDialog.version;
+        setVersionBusy(true);
+        try {
+          await apiRequest("/chapters/" + encodeURIComponent(version.chapterId) + "/versions/" + encodeURIComponent(version.id) + "/delete", {
+            method: "POST", body: {},
+          });
+          notifyDataChanged();
+          await refresh(true);
+          setVersionDialog(null);
+          notify(t("toast.versionDeleted"), "success");
+        } catch (error) {
+          notify(errorText(t, error), "error");
+        } finally {
+          if (mountedRef.current) setVersionBusy(false);
         }
-        onGenerate(selected.id, kind, {
+      }
+
+      function launchGeneration() {
+        if (!selected || archived || !chosenModel) return;
+        onGenerate(selected.id, {
           focus,
           targetWords,
           provider: chosenModel.provider,
@@ -2104,25 +2343,22 @@ window.__ModuleLoader__.load({
         });
       }
 
-      async function selectVersion(kind, versionId) {
-        if (!selected || hasDirty || archived || workBusy) return;
-        setSelectingId(versionId);
-        try {
-          await apiRequest("/chapters/" + encodeURIComponent(selected.id) + "/" + (kind === "outline" ? "select-outline" : "select-content"), {
-            method: "POST", body: { versionId },
-          });
-          notifyDataChanged();
-          await refresh();
-          notifyNotice(t("toast.versionSelected"), "success");
-        } catch (error) {
-          notify(errorText(t, error), "error");
-        } finally {
-          setSelectingId(null);
+      function requestGeneration() {
+        if (!selected || !canGenerate) {
+          if (selected && (dirtyProse || autoSaving)) notify(autoBlockText, "error");
+          else if (selected && !archived && (!models || !models.available || !chosenModel)) notify(t("chapters.noModel"), "error");
+          return;
         }
+        const currentIsVersioned = versions.some(item => item.content === proseValue);
+        if (proseValue.trim() && !currentIsVersioned) {
+          setGenerationConfirm(true);
+          return;
+        }
+        launchGeneration();
       }
 
       async function exportChapter(format) {
-        if (!selected || !selectedContent || workBusy || hasDirty) return;
+        if (!selected || !canExport) return;
         setExporting(format);
         try {
           const result = await downloadExport([selected.id], format);
@@ -2135,235 +2371,239 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function versionCard(kind, version) {
-        const isSelected = kind === "outline" ? !!(selected && selected.selectedOutlineVersionId === version.id) : !!(selected && selected.selectedContentVersionId === version.id);
-        const current = isSelected;
-        const versionLabel = t(kind === "outline" ? "dash.outlineV" : "dash.contentV", { v: version.versionNo });
-        const baseOutline = kind === "content" && version.outlineVersionId ? outlineById.get(version.outlineVersionId) : null;
+      function versionCard(version) {
+        const displayName = version.name || t("chapters.defaultVersionName", { n: version.versionNo });
         const model = version.provider || version.model ? (version.provider ? version.provider + " / " : "") + (version.model || "") : "";
-        return h("article", { key: version.id, className: "ns-version-card" + (current ? " ns-version-card-current" : "") },
+        return h("article", { key: version.id, className: "ns-version-card" },
           h("div", { className: "ns-version-head" },
             h("div", { className: "ns-version-heading" },
               h("div", { className: "ns-version-title" },
-                h("span", { className: "ns-version-no" }, versionLabel),
-                current ? h(Badge, { tone: "success" }, t("chapters.current")) : null),
+                h("h3", { className: "ns-version-name" }, displayName)),
               h("div", { className: "ns-version-meta" },
-                h("span", null, version.origin === "ai" ? t("chapters.versionAi") : t("chapters.versionManual")),
+                h("span", null, "v" + version.versionNo),
+                h("span", null, version.origin === "ai" ? t("chapters.versionAi") : version.origin === "autosave" ? t("chapters.versionAutosave") : t("chapters.versionManual")),
                 h("span", null, formatDate(version.createdAt, locale)),
                 h("span", null, t("common.words", { count: version.wordCount || countChars(version.content) })),
-                baseOutline ? h("span", null, t("chapters.versionOutline", { v: baseOutline.versionNo })) : null,
                 model ? h("span", null, t("chapters.versionModel", { name: model })) : null),
               version.instruction ? h("div", { className: "ns-version-meta" },
                 h("span", null, t("chapters.versionInstruction", { text: excerpt(version.instruction, 90) }))) : null),
-            current ? null : h(Button, {
-              size: "sm", icon: "check", onClick: () => selectVersion(kind, version.id),
-              disabled: archived || hasDirty || workBusy,
-              title: archived ? t("chapters.archivedBanner") : hasDirty ? t("chapters.dirtyBlock") : undefined,
-            }, selectingId === version.id ? t("common.saving") : t("chapters.setCurrent"))),
+            h("div", { className: "ns-version-actions" },
+              h(Button, {
+                size: "sm", tone: "primary", icon: "check", disabled: versionActionsDisabled, title: versionActionsTitle,
+                onClick: () => requestUseVersion(version),
+              }, t("chapters.useVersion")),
+              h(Button, {
+                size: "sm", tone: "ghost", icon: "edit", disabled: versionActionsDisabled, title: versionActionsTitle,
+                onClick: () => openVersionDialog("rename", version),
+              }, t("chapters.renameVersion")),
+              h(Button, {
+                size: "sm", tone: "ghost", icon: "trash", className: "ns-btn-danger-text",
+                disabled: versionActionsDisabled, title: versionActionsTitle,
+                onClick: () => openVersionDialog("delete", version),
+              }, t("chapters.deleteVersion")))),
           h("p", { className: "ns-version-excerpt" }, excerpt(version.content, 220)),
           h("details", { className: "ns-version-details" },
             h("summary", null, t("common.details")),
             h("pre", { className: "ns-version-preview" }, version.content)));
       }
 
-      const versionSections = [
-        { kind: "outline", title: t("chapters.outlineVersions"), versions: outlineVersions, icon: "sparkles" },
-        { kind: "content", title: t("chapters.proseVersions"), versions: contentVersions, icon: "save" },
-      ];
-
-      return h("div", null,
-        h(PageHead, {
-          title: t("chapters.title"), subtitle: t("chapters.subtitle"),
-          actions: chaptersAll.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter, disabled: actionBusy }, t("chapters.add")) : null,
-        }),
-        chaptersAll.length === 0
-          ? h(EmptyState, {
-              icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc"), large: true,
-              action: h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter }, t("chapters.add")),
-            })
-          : h("div", { className: "ns-chapter-layout" },
-              h("aside", { className: "ns-chapter-side" },
-                h("div", { className: "ns-chapter-side-head" },
-                  h("h3", { className: "ns-chapter-side-title" }, t("chapters.list"))),
-                h("div", { className: "ns-chapter-list", "aria-label": t("chapters.list") },
-                  visibleChapters.map(chapter => {
-                    const outline = chapter.selectedOutlineVersionId ? data.outlineVersions.find(item => item.id === chapter.selectedOutlineVersionId) : null;
-                    const prose = chapter.selectedContentVersionId ? data.chapterVersions.find(item => item.id === chapter.selectedContentVersionId) : null;
-                    const isSelected = chapter.id === selectedId;
-                    const hasDraft = !!(readDraft(chapter.id, "outline") || readDraft(chapter.id, "content")) || (isSelected && hasDirty);
-                    const isRunning = !!(generationJobs && generationJobs[chapter.id] && generationJobs[chapter.id].running);
-                    return h("button", {
-                      key: chapter.id, type: "button", disabled: listLocked && !isSelected,
-                      className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
-                      "aria-current": isSelected ? "true" : undefined,
-                      onClick: () => setSelectedId(chapter.id),
-                    },
-                      h("span", { className: "ns-chapter-item-top" },
-                        h("span", { className: "ns-chapter-no" }, chapter.order),
-                        h("span", { className: "ns-chapter-name" }, chapter.title),
-                        isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
-                        hasDraft ? h(Badge, { tone: "warn" }, t("chapters.draftBadge")) : null,
-                        chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
-                      h("span", { className: "ns-chapter-meta" },
-                        outline ? t("dash.outlineV", { v: outline.versionNo }) : t("dash.noOutline"),
-                        " · ",
-                        prose ? t("dash.contentV", { v: prose.versionNo }) : t("dash.noContent")));
-                  })),
-                archivedCount > 0 ? h("div", { className: "ns-chapter-list-foot" },
-                  h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
-                    showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null),
-              selected ? h("section", { className: "ns-chapter-work" },
-                h("div", { className: "ns-work-head" },
-                  h("div", { className: "ns-work-heading" },
-                    h("h3", { className: "ns-work-title" }, t("chapters.numberTitle", { n: selected.order, title: selected.title })),
-                    h("div", { className: "ns-work-meta" },
-                      selectedOutline ? h(Badge, { tone: "accent" }, t("dash.outlineV", { v: selectedOutline.versionNo })) : h(Badge, { tone: "idle" }, t("chapters.noOutline")),
-                      selectedContent ? h(Badge, { tone: "success" }, t("dash.contentV", { v: selectedContent.versionNo })) : h(Badge, { tone: "idle" }, t("chapters.noProse")),
-                      selectedContent ? h("span", null, t("common.words", { count: selectedContent.wordCount || countChars(selectedContent.content) })) : null,
-                      archived ? h(Badge, { tone: "idle" }, t("chapters.archivedBadge")) : null)),
-                  h("div", { className: "ns-work-actions" },
-                    h(Button, { size: "sm", icon: "edit", onClick: () => onEditChapter(selected), disabled: workBusy }, t("chapters.edit")),
-                    h(Button, {
-                      size: "sm", icon: "download", onClick: () => exportChapter("docx"),
-                      disabled: !canExport, title: exportTitle,
-                    }, exporting === "docx" ? t("chapters.exporting") : t("chapters.exportWord")),
-                    h(Button, {
-                      size: "sm", icon: "download", onClick: () => exportChapter("pdf"),
-                      disabled: !canExport, title: exportTitle,
-                    }, exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")))),
-                archived ? h("div", { className: "ns-archived-banner" },
-                  h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
-                h("div", { className: "ns-gen-panel" },
-                  h("div", { className: "ns-gen-top" },
-                    h("div", null,
-                      h("h4", { className: "ns-gen-title" }, t("chapters.generationTitle")),
-                      h("p", { className: "ns-gen-sub" }, t("chapters.generationSubtitle")))),
-                  h("p", { className: "ns-gen-sub", style: { marginTop: "-5px", marginBottom: "10px" } },
-                    t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
-                  h("div", { className: "ns-gen-grid" },
-                    h("div", { className: "ns-gen-field" },
-                      h("label", { className: "ns-gen-label", htmlFor: "ns-focus" }, t("chapters.focus")),
+      return h(React.Fragment, null,
+        h("div", null,
+          h(PageHead, {
+            title: t("chapters.title"), subtitle: t("chapters.subtitle"),
+            actions: chaptersAll.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter, disabled: actionsBusy }, t("chapters.add")) : null,
+          }),
+          chaptersAll.length === 0
+            ? h(EmptyState, {
+                icon: "chapters", title: t("chapters.empty"), desc: t("chapters.emptyDesc"), large: true,
+                action: h(Button, { tone: "primary", icon: "plus", onClick: onAddChapter }, t("chapters.add")),
+              })
+            : h("div", { className: "ns-chapter-layout" },
+                h("aside", { className: "ns-chapter-side" },
+                  h("div", { className: "ns-chapter-side-head" },
+                    h("h3", { className: "ns-chapter-side-title" }, t("chapters.list"))),
+                  h("div", { className: "ns-chapter-list", "aria-label": t("chapters.list") },
+                    visibleChapters.map(chapter => {
+                      const prose = String(chapter.proseContent || "");
+                      const versionCount = versionCounts.get(chapter.id) || 0;
+                      const isSelected = chapter.id === selectedId;
+                      const isRunning = !!(generationJobs && generationJobs[chapter.id] && generationJobs[chapter.id].running);
+                      return h("button", {
+                        key: chapter.id, type: "button", disabled: listLocked && !isSelected,
+                        className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
+                        "aria-current": isSelected ? "true" : undefined,
+                        onClick: () => void selectChapter(chapter.id),
+                      },
+                        h("span", { className: "ns-chapter-item-top" },
+                          h("span", { className: "ns-chapter-no" }, chapter.order),
+                          h("span", { className: "ns-chapter-name" }, chapter.title),
+                          isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
+                          chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
+                        h("span", { className: "ns-chapter-meta" },
+                          h("span", null, prose.trim() ? t("common.words", { count: countChars(prose) }) : t("chapters.noProse")),
+                          " · ", t("chapters.versionCount", { count: versionCount })));
+                    })),
+                  archivedCount > 0 ? h("div", { className: "ns-chapter-list-foot" },
+                    h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
+                      showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null),
+                selected ? h("section", { className: "ns-chapter-work" },
+                  h("div", { className: "ns-work-head" },
+                    h("div", { className: "ns-work-heading" },
+                      h("h3", { className: "ns-work-title" }, t("chapters.numberTitle", { n: selected.order, title: selected.title })),
+                      h("div", { className: "ns-work-meta" },
+                        h("span", null, t("chapters.versionCount", { count: versions.length })),
+                        archived ? h(Badge, { tone: "idle" }, t("chapters.archivedBadge")) : null)),
+                    h("div", { className: "ns-work-actions" },
+                      h(Button, { size: "sm", icon: "edit", onClick: () => onEditChapter(selected), disabled: actionsBusy }, t("chapters.edit")),
+                      h(Button, {
+                        size: "sm", icon: "download", onClick: () => exportChapter("docx"),
+                        disabled: !canExport, title: exportTitle,
+                      }, exporting === "docx" ? t("chapters.exporting") : t("chapters.exportWord")),
+                      h(Button, {
+                        size: "sm", icon: "download", onClick: () => exportChapter("pdf"),
+                        disabled: !canExport, title: exportTitle,
+                      }, exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")))),
+                  archived ? h("div", { className: "ns-archived-banner" },
+                    h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
+                  h("div", { className: "ns-subtabs", role: "tablist", "aria-label": t("chapters.title") },
+                    h("button", { id: "ns-chapter-tab-content", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "content", className: "ns-subtab", onClick: () => setView("content") },
+                      h(Icon, { name: "edit", size: 14 }), t("chapters.prose")),
+                    h("button", { id: "ns-chapter-tab-versions", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "versions", className: "ns-subtab", onClick: () => setView("versions") },
+                      h(Icon, { name: "history", size: 14 }), t("chapters.versions"), h("span", { className: "ns-subtab-count" }, versions.length))),
+                  view === "content" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-content" },
+                    h("div", { className: "ns-editor-head" },
+                      h("div", { className: "ns-editor-badges", role: "status", "aria-live": "polite" }, autoBadge),
+                      h("span", { className: "ns-editor-note" }, t("chapters.autoSaveNote"))),
+                    h("div", { className: "ns-prose-shell" },
+                      h("div", { className: "ns-prose-paper" },
+                        h("textarea", {
+                          className: "ns-editor ns-editor-prose", "aria-label": t("chapters.prose"), value: proseValue,
+                          placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
+                          onChange: event => editProse(event.target.value),
+                        }))),
+                    autoFailedForPending ? h("div", { className: "ns-error-row", role: "alert" },
+                      h("span", { className: "ns-error-text" },
+                        autoForSelected.error
+                          ? t("chapters.autoSaveError", { message: autoForSelected.error })
+                          : t("chapters.autoSaveFailed")),
+                      h(Button, {
+                        size: "sm", icon: "save",
+                        onClick: () => { if (selected && pendingProse) void autoSaveProse(selected.id, pendingProse.text); },
+                        disabled: actionsBusy,
+                      }, t("chapters.autoSaveRetry"))) : null,
+                    h("div", { className: "ns-prose-actions" },
+                      h("div", { className: "ns-prose-actions-info" },
+                        h("span", { className: "ns-prose-meta-chip" }, h(Icon, { name: "edit", size: 13 }), t("chapters.prose")),
+                        h("span", null, t("common.words", { count: countChars(proseValue) })),
+                        h("span", null, t("chapters.versionCount", { count: versions.length }))),
+                      h(Button, {
+                        tone: "primary", icon: "save", onClick: () => void saveProseVersion(),
+                        disabled: !canSaveVersion, title: saveVersionTitle,
+                      }, savingVersion ? t("common.saving") : t("chapters.saveVersion"))),
+                    h("section", { className: "ns-ai-panel", "aria-labelledby": "ns-ai-title" },
+                      h("div", { className: "ns-ai-head" },
+                        h("div", null,
+                          h("h4", { id: "ns-ai-title", className: "ns-ai-title" }, h(Icon, { name: "sparkles", size: 16 }), t("chapters.generationTitle")),
+                          h("p", { className: "ns-ai-sub" }, t("chapters.generationSubtitle")),
+                          h("p", { className: "ns-ai-sub" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })))),
+                      h("label", { className: "ns-gen-label", htmlFor: "ns-focus", style: { display: "block", marginBottom: "5px" } }, t("chapters.focus")),
                       h("textarea", {
-                        id: "ns-focus", className: "ns-textarea", rows: 2, value: focus,
+                        id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
                         placeholder: t("chapters.focusPlaceholder"), disabled: archived || !!runningJob,
                         onChange: event => setFocus(event.target.value),
-                      })),
-                    h("div", { className: "ns-gen-field" },
-                      h("label", { className: "ns-gen-label", htmlFor: "ns-target" }, t("chapters.targetWords")),
-                      h(NsSelect, {
-                        id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
-                        onChange: event => setTargetWords(Number(event.target.value)),
-                      }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words })))))),
-                  h("div", { className: "ns-gen-actions" },
-                    h(Button, {
-                      icon: "sparkles", onClick: () => requestGeneration("outline"), disabled: !canOutline,
-                      title: hasDirty ? t("chapters.dirtyBlock") : !models || !models.available ? t("chapters.noModel") : archived ? t("chapters.archivedBanner") : undefined,
-                    }, runningJob && runningJob.kind === "outline" ? t("chapters.generatingOutline") : t("chapters.generateOutline")),
-                    h(Button, {
-                      tone: "primary", icon: "sparkles", onClick: () => requestGeneration("content"), disabled: !canContent,
-                      title: hasDirty ? t("chapters.dirtyBlock") : !selectedOutline ? t("chapters.needOutline") : !models || !models.available ? t("chapters.noModel") : archived ? t("chapters.archivedBanner") : undefined,
-                    }, runningJob && runningJob.kind === "content" ? t("chapters.generatingContent") : t("chapters.generateContent"))),
-                  modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : !models || !models.available ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
-                  !selectedOutline && models && models.available ? h("p", { className: "ns-gen-hint" }, t("chapters.needOutline")) : null,
-                  hasDirty ? h("p", { className: "ns-inline-warn" }, t("chapters.dirtyBlock")) : null,
-                  h("p", { className: "ns-gen-hint" }, t("chapters.regenHint")),
-                  runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
-                    h("div", { className: "ns-progress-head" },
-                      h("span", null, runningJob.kind === "outline" ? t("chapters.generatingOutline") : t("chapters.generatingContent")),
-                      h("span", { className: "ns-progress-time" }, t("chapters.elapsed", { seconds: elapsedSeconds }))),
-                    h("div", { className: "ns-progress-track", role: "progressbar", "aria-label": runningJob.kind === "outline" ? t("chapters.generatingOutline") : t("chapters.generatingContent") },
-                      h("div", { className: "ns-progress-bar" })),
-                    h("p", { className: "ns-progress-note" }, t("chapters.generationSlow"))) : null,
-                  jobError ? h("div", { className: "ns-error-row", role: "alert" },
-                    h("span", { className: "ns-error-text" }, jobError),
-                    h(IconButton, {
-                      label: t("common.close"), icon: "close", size: "sm",
-                      onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
-                    })) : null),
-                h("div", { className: "ns-subtabs", role: "tablist", "aria-label": t("chapters.title") },
-                  h("button", { id: "ns-chapter-tab-outline", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "outline", className: "ns-subtab", onClick: () => setView("outline") },
-                    h(Icon, { name: "sparkles", size: 14 }), t("chapters.outline"), h("span", { className: "ns-subtab-count" }, outlineVersions.length)),
-                  h("button", { id: "ns-chapter-tab-content", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "content", className: "ns-subtab", onClick: () => setView("content") },
-                    h(Icon, { name: "chapters", size: 14 }), t("chapters.prose"), h("span", { className: "ns-subtab-count" }, contentVersions.length)),
-                  h("button", { id: "ns-chapter-tab-versions", type: "button", role: "tab", "aria-controls": "ns-chapter-panel", "aria-selected": view === "versions", className: "ns-subtab", onClick: () => setView("versions") },
-                    h(Icon, { name: "history", size: 14 }), t("chapters.versions"), h("span", { className: "ns-subtab-count" }, outlineVersions.length + contentVersions.length))),
-                view === "outline" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-outline" },
-                  h("div", { className: "ns-editor-head" },
-                    h("div", { className: "ns-editor-badges" },
-                      selectedOutline ? h(Badge, { tone: "accent" }, t("dash.outlineV", { v: selectedOutline.versionNo })) : h(Badge, { tone: "idle" }, t("chapters.noVersionYet")),
-                      dirtyOutline ? h(Badge, { tone: "warn" }, t("chapters.unsavedDraft")) : null,
-                      outlineDraft && outlineDraft.baseVersionId && (!selectedOutline || outlineDraft.baseVersionId !== selectedOutline.id)
-                        ? h(Badge, null, t("chapters.basedOn", { v: (outlineById.get(outlineDraft.baseVersionId) || {}).versionNo || "?" })) : null),
-                    h("span", { className: "ns-editor-note" }, t("chapters.draftSavedLocally"))),
-                  h("textarea", {
-                    className: "ns-editor", "aria-label": t("chapters.outline"), value: outlineValue,
-                    placeholder: t("chapters.outlinePlaceholder"), disabled: archived || workBusy,
-                    onChange: event => editText("outline", event.target.value),
-                  }),
-                  h("div", { className: "ns-editor-actions" },
-                    h(Button, {
-                      tone: "primary", icon: "save", onClick: () => saveDraft("outline"),
-                      disabled: !dirtyOutline || archived || workBusy,
-                    }, savingKind === "outline" ? t("common.saving") : t("chapters.saveOutline")),
-                    dirtyOutline ? h(Button, { tone: "ghost", icon: "close", onClick: () => setDiscardKind("outline"), disabled: workBusy }, t("chapters.discard")) : null),
-                  !storageOk && dirtyOutline ? h("p", { className: "ns-inline-warn" }, t("chapters.draftUnavailable")) : null)
-                  : null,
-                view === "content" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-content" },
-                  h("div", { className: "ns-editor-head" },
-                    h("div", { className: "ns-editor-badges" },
-                      selectedContent ? h(Badge, { tone: "success" }, t("dash.contentV", { v: selectedContent.versionNo })) : h(Badge, { tone: "idle" }, t("chapters.noVersionYet")),
-                      dirtyContent ? h(Badge, { tone: "warn" }, t("chapters.unsavedDraft")) : null,
-                      contentDraft && contentDraft.baseVersionId && (!selectedContent || contentDraft.baseVersionId !== selectedContent.id)
-                        ? h(Badge, null, t("chapters.basedOn", { v: (contentById.get(contentDraft.baseVersionId) || {}).versionNo || "?" })) : null),
-                    h("span", { className: "ns-editor-note" }, t("chapters.draftSavedLocally"))),
-                  h("textarea", {
-                    className: "ns-editor ns-editor-prose", "aria-label": t("chapters.prose"), value: contentValue,
-                    placeholder: t("chapters.prosePlaceholder"), disabled: archived || workBusy,
-                    onChange: event => editText("content", event.target.value),
-                  }),
-                  h("div", { className: "ns-editor-actions" },
-                    h(Button, {
-                      tone: "primary", icon: "save", onClick: () => saveDraft("content"),
-                      disabled: !dirtyContent || archived || workBusy,
-                    }, savingKind === "content" ? t("common.saving") : t("chapters.saveContent")),
-                    dirtyContent ? h(Button, { tone: "ghost", icon: "close", onClick: () => setDiscardKind("content"), disabled: workBusy }, t("chapters.discard")) : null),
-                  !storageOk && dirtyContent ? h("p", { className: "ns-inline-warn" }, t("chapters.draftUnavailable")) : null)
-                  : null,
-                view === "versions" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-versions" },
-                  h("div", { className: "ns-version-intro" }, t("chapters.versionsHint")),
-                  versionSections.map(section => h("section", { key: section.kind, className: "ns-version-section" },
-                    h("h4", { className: "ns-version-section-title" }, h(Icon, { name: section.icon, size: 15 }), section.title),
-                    section.versions.length === 0
-                      ? h("p", { className: "ns-version-empty" }, t("chapters.emptyVersions"))
-                      : h("div", { className: "ns-version-list" }, section.versions.map(version => versionCard(section.kind, version))))))
-                  : null) : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") })),
-        discardKind ? h(Modal, {
-          title: t("modal.discardTitle"), icon: "history", t, narrow: true, closing: discardClosing, busy: discardClosing,
-          onClose: () => closeDiscardModal(),
-          footer: [
-            h(Button, { key: "cancel", tone: "ghost", onClick: () => closeDiscardModal(), disabled: discardClosing, "data-autofocus": "true" }, t("common.cancel")),
-            h(Button, { key: "confirm", tone: "primary", icon: "close", onClick: () => closeDiscardModal(() => discardDraft(discardKind)), disabled: discardClosing }, t("modal.discardConfirm")),
+                      }),
+                      h("div", { className: "ns-ai-actions" },
+                        h("div", { className: "ns-ai-target" },
+                          h("label", { className: "ns-gen-label", htmlFor: "ns-target" }, t("chapters.targetWords")),
+                          h(NsSelect, {
+                            id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
+                            onChange: event => setTargetWords(Number(event.target.value)),
+                          }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
+                        h("div", { className: "ns-ai-controls" },
+                          h(Button, {
+                            tone: "primary", icon: "sparkles", onClick: requestGeneration, disabled: !canGenerate, title: generationTitle,
+                          }, runningJob ? t("chapters.generatingContent") : t("chapters.generateContent")))),
+                      dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
+                      modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : (!models || !models.available || !chosenModel) ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
+                      runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
+                        h("div", { className: "ns-progress-head" },
+                          h("span", null, t("chapters.generatingContent")),
+                          h("span", { className: "ns-progress-time" }, t("chapters.elapsed", { seconds: elapsedSeconds }))),
+                        h("div", { className: "ns-progress-track", role: "progressbar", "aria-label": t("chapters.generatingContent") },
+                          h("div", { className: "ns-progress-bar" })),
+                        h("p", { className: "ns-progress-note" }, t("chapters.generationSlow"))) : null,
+                      jobError ? h("div", { className: "ns-error-row", role: "alert" },
+                        h("span", { className: "ns-error-text" }, jobError),
+                        h(IconButton, {
+                          label: t("common.close"), icon: "close", size: "sm",
+                          onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
+                        })) : null)) : null,
+                  view === "versions" ? h("div", { id: "ns-chapter-panel", className: "ns-editor-wrap", role: "tabpanel", "aria-labelledby": "ns-chapter-tab-versions" },
+                    h("div", { className: "ns-version-intro" }, t("chapters.versionsHint")),
+                    versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
+                    versions.length === 0
+                      ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
+                      : h("div", { className: "ns-version-list" }, versions.map(versionCard))) : null)
+                  : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") })),
+          null),
+        versionDialog ? h(Modal, {
+          title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),
+          icon: versionDialog.kind === "rename" ? "edit" : versionDialog.kind === "delete" ? "trash" : "check",
+          t, narrow: true, busy: versionBusy,
+          onClose: () => { if (!versionBusy) setVersionDialog(null); },
+          footer: versionDialog.kind === "rename" ? [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
+            h(Button, { key: "save", tone: "primary", icon: "save", onClick: () => void renameVersion(), disabled: versionBusy || !renameValue.trim() },
+              versionBusy ? t("common.saving") : t("common.save")),
+          ] : versionDialog.kind === "delete" ? [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
+            h(Button, { key: "delete", tone: "danger", icon: "trash", onClick: () => void deleteVersion(), disabled: versionBusy },
+              versionBusy ? t("common.saving") : t("chapters.deleteVersionConfirmAction")),
+          ] : [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy, "data-autofocus": "true" }, t("common.cancel")),
+            h(Button, { key: "use", tone: "primary", icon: "check", onClick: () => void applyUseVersion(versionDialog.version), disabled: versionBusy },
+              versionBusy ? t("common.saving") : t("chapters.useVersionConfirmAction")),
           ],
-        }, h("p", { className: "ns-modal-body-copy" }, t("modal.discardDesc"))) : null);
+        },
+          versionDialog.kind === "rename"
+            ? h(React.Fragment, null,
+                h("p", { className: "ns-modal-body-copy" }, t("chapters.renameVersionHint")),
+                h("div", { className: "ns-field", style: { marginTop: "12px" } },
+                  h("label", { className: "ns-field-label", htmlFor: "ns-version-rename" }, t("chapters.versionNameLabel")),
+                  h("input", {
+                    id: "ns-version-rename", className: "ns-input", type: "text", maxLength: 120, value: renameValue,
+                    placeholder: t("chapters.versionNamePlaceholder"), disabled: versionBusy, "data-autofocus": "true",
+                    onChange: event => setRenameValue(event.target.value),
+                    onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); void renameVersion(); } },
+                  })))
+            : h("p", { className: "ns-modal-body-copy" },
+                t(versionDialog.kind === "delete" ? "chapters.deleteVersionConfirm" : "chapters.useVersionConfirm", { name: versionDialogName }))) : null,
+        generationConfirm ? h(Modal, {
+          title: t("chapters.generateConfirmTitle"), icon: "sparkles", t, narrow: true,
+          onClose: () => setGenerationConfirm(false),
+          footer: [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => setGenerationConfirm(false), "data-autofocus": "true" }, t("common.cancel")),
+            h(Button, {
+              key: "generate", tone: "primary", icon: "sparkles",
+              onClick: () => { setGenerationConfirm(false); launchGeneration(); },
+            }, t("chapters.generateConfirmAction")),
+          ],
+        }, h("p", { className: "ns-modal-body-copy" }, t("chapters.generateConfirm"))) : null);
     }
 
     function ExportPage({ t, data, book, notify, downloadExport, onGoChapters }) {
       const chapters = data.chapters.filter(item => item.bookId === book.id && !item.archived)
         .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
-      const versions = new Map(data.chapterVersions.map(item => [item.id, item]));
-      // Export reads only the persisted selected version. A chapter with a
-      // local prose draft is deliberately not selectable until it is saved.
-      const draftIds = new Set(chapters.filter(chapter => !!readDraft(chapter.id, "content")).map(chapter => chapter.id));
       const ready = chapters.map(chapter => {
-        const version = chapter.selectedContentVersionId ? versions.get(chapter.selectedContentVersionId) : null;
-        return version && !draftIds.has(chapter.id) ? { chapter, version } : null;
+        const content = String(chapter.proseContent || "");
+        return content.trim() ? { chapter, content } : null;
       }).filter(Boolean);
       const readyIds = ready.map(item => item.chapter.id);
       const [selected, setSelected] = useState(() => new Set(readyIds));
       const [pending, setPending] = useState(null);
       const [error, setError] = useState("");
       const selectedReady = ready.filter(item => selected.has(item.chapter.id));
-      const totalWords = selectedReady.reduce((sum, item) => sum + (item.version.wordCount || countChars(item.version.content)), 0);
+      const totalWords = selectedReady.reduce((sum, item) => sum + countChars(item.content), 0);
 
       function toggle(id) {
         setSelected(previous => {
@@ -2399,10 +2639,9 @@ window.__ModuleLoader__.load({
           title: t("export.title"), subtitle: t("export.subtitle"),
           actions: h(Button, { tone: "ghost", icon: "arrowRight", onClick: onGoChapters }, t("export.goChapters")),
         }),
-        draftIds.size > 0 ? h("p", { className: "ns-inline-warn", role: "status" }, t("export.draftWarn", { count: draftIds.size })) : null,
         ready.length === 0
           ? h(EmptyState, {
-              icon: "export", title: t("export.noContentTitle"), desc: draftIds.size > 0 ? t("export.draftWarn", { count: draftIds.size }) : t("export.noContentDesc"), large: true,
+              icon: "export", title: t("export.noContentTitle"), desc: t("export.noContentDesc"), large: true,
               action: h(Button, { tone: "primary", icon: "arrowRight", onClick: onGoChapters }, t("export.goChapters")),
             })
           : h("div", { className: "ns-export-grid" },
@@ -2416,9 +2655,8 @@ window.__ModuleLoader__.load({
                   h("span", { className: "ns-export-total" }, t("export.ready", { count: selectedReady.length, words: totalWords.toLocaleString() }))),
                 h("div", { className: "ns-chapter-check-list" },
                   chapters.map(chapter => {
-                    const version = chapter.selectedContentVersionId ? versions.get(chapter.selectedContentVersionId) : null;
-                    const hasDraft = draftIds.has(chapter.id);
-                    const disabled = !version || hasDraft;
+                    const content = String(chapter.proseContent || "");
+                    const disabled = !content.trim();
                     const checked = !disabled && selected.has(chapter.id);
                     return h("label", { key: chapter.id, className: "ns-chapter-check" + (disabled ? " ns-chapter-check-disabled" : "") },
                       h("input", {
@@ -2428,8 +2666,7 @@ window.__ModuleLoader__.load({
                       h("span", { className: "ns-chapter-check-body" },
                         h("span", { className: "ns-chapter-check-title" }, t("chapters.numberTitle", { n: chapter.order, title: chapter.title })),
                         h("span", { className: "ns-chapter-check-meta" },
-                          version ? t("dash.contentV", { v: version.versionNo }) + " · " + t("common.words", { count: version.wordCount || countChars(version.content) }) : t("export.noProse"),
-                          hasDraft ? " · " + t("export.hasDraft") : "")));
+                          content.trim() ? t("common.words", { count: countChars(content) }) : t("export.noProse"))));
                   }))),
               h("section", { className: "ns-card ns-export-section" },
                 h("h3", { className: "ns-section-title" }, t("export.formatTitle")),
@@ -2686,22 +2923,18 @@ window.__ModuleLoader__.load({
         await refresh();
       }
 
-      async function startGeneration(chapterId, kind, params) {
+      async function startGeneration(chapterId, params) {
         const existing = GENERATION_JOBS.get(chapterId);
         if (existing && existing.running) return;
-        const job = { chapterId, kind, startedAt: Date.now(), running: true, error: "" };
+        const job = { chapterId, startedAt: Date.now(), running: true, error: "" };
         GENERATION_JOBS.set(chapterId, job);
         notifyGenerationListeners();
         try {
-          const body = { provider: params.provider, model: params.model, focus: params.focus };
-          if (kind === "content") body.targetWords = params.targetWords;
-          const result = await apiRequest(
-            "/chapters/" + encodeURIComponent(chapterId) + "/" + (kind === "outline" ? "generate-outline" : "generate-content"),
-            { method: "POST", body },
-          );
+          const body = { provider: params.provider, model: params.model, focus: params.focus, targetWords: params.targetWords };
+          await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/generate-content", { method: "POST", body });
           await refresh();
           notifyDataChanged();
-          notifyNotice(t(kind === "outline" ? "toast.generatedOutline" : "toast.generatedContent", { v: result.version.versionNo }), "success");
+          notifyNotice(t("toast.generatedProse"), "success");
           if (GENERATION_JOBS.get(chapterId) === job) {
             GENERATION_JOBS.delete(chapterId);
             notifyGenerationListeners();
