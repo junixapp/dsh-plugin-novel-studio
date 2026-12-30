@@ -43,11 +43,7 @@ window.__ModuleLoader__.load({
       "theme.paper": ["青竹", "Bamboo"],
       "theme.night": ["夜航", "Night Voyage"],
 
-      "model.label": ["生成模型", "Model"],
-      "model.none": ["暂无可用模型", "No model available"],
       "model.loading": ["读取模型中…", "Loading models…"],
-      "model.noneHint": ["请先在 DSH 中配置可用的语言模型。", "Configure a language model in DSH first."],
-      "model.aria": ["选择生成使用的模型", "Choose the generation model"],
 
       "common.edit": ["编辑", "Edit"],
       "common.add": ["新建", "Add"],
@@ -63,7 +59,6 @@ window.__ModuleLoader__.load({
       "common.showArchived": ["显示已归档（{count}）", "Show archived ({count})"],
       "common.hideArchived": ["隐藏已归档", "Hide archived"],
       "common.archiveHint": ["归档只会隐藏条目，不会删除任何数据；之后可在这里恢复。", "Archiving only hides an item. Nothing is deleted; restore it here at any time."],
-      "common.data": ["数据", "Data"],
       "common.refresh": ["刷新", "Refresh"],
       "common.refreshHint": ["重新读取全部创作数据", "Reload all creative data"],
       "common.onlyArchived": ["当前条目都已归档", "All items are archived"],
@@ -712,8 +707,6 @@ window.__ModuleLoader__.load({
 .ns-brand-tagline { margin-top: 2px; font-size: 11px; color: var(--ns-muted); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
 .ns-top-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 10px 14px; }
 .ns-top-controls-compact { align-items: center; gap: 8px; }
-.ns-control-group { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ns-control-label { font-size: 10px; line-height: 1.4; color: var(--ns-muted); letter-spacing: 0.08em; text-transform: uppercase; }
 .ns-select { width: 100%; min-height: 34px; padding: 6px 28px 6px 10px; color: var(--ns-text); background: var(--ns-surface); border: 1px solid var(--ns-border-control); border-radius: 10px; font-size: 13px; line-height: 1.5; cursor: pointer; transition: background-color 240ms ease, border-color 170ms ease, color 240ms ease, box-shadow 180ms ease; }
 .ns-select:hover:not(:disabled) { border-color: var(--ns-border-strong); }
 .ns-select:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -724,11 +717,10 @@ window.__ModuleLoader__.load({
 .ns-select-wrap-compact > .ns-select { width: auto; }
 .ns-select-caret { position: absolute; right: 10px; top: 50%; display: inline-flex; transform: translateY(-50%); color: var(--ns-muted); pointer-events: none; }
 .ns-select-wrap > .ns-select:disabled + .ns-select-caret { opacity: 0.5; }
-.ns-select-compact { width: auto; max-width: 220px; min-height: 32px; padding-top: 5px; padding-bottom: 5px; }
-.ns-theme-switch { display: inline-flex; align-items: center; gap: 1px; padding: 1px; border: 1px solid var(--ns-border-control); border-radius: 8px; background: var(--ns-surface); }
-.ns-theme-option { border: 0; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1.4; padding: 3px 7px; min-height: 24px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+.ns-theme-switch { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; border-radius: 7px; background: transparent; }
+.ns-theme-option { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ns-border-control); background: var(--ns-surface); color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 7px; min-height: 24px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
 .ns-theme-option:hover { color: var(--ns-text); background: var(--ns-surface-2); }
-.ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); font-weight: 600; }
+.ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); border-color: var(--ns-accent-line); font-weight: 600; }
 .ns-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ns-bg); scrollbar-gutter: stable; }
 .ns-root[data-theme="paper"] .ns-scroll { background-image: radial-gradient(color-mix(in srgb, var(--ns-accent) 5%, transparent) 0.7px, transparent 0.8px); background-size: 7px 7px; }
 .ns-content { width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -1085,9 +1077,6 @@ window.__ModuleLoader__.load({
   .ns-brand-tagline { display: none; }
   .ns-topline { align-items: flex-start; }
   .ns-top-controls { width: 100%; justify-content: flex-start; }
-  .ns-select-compact { max-width: 100%; }
-  .ns-control-group { flex: 1 1 170px; }
-  .ns-control-group:last-child { flex: 0 0 auto; }
 }
 @media (max-width: 620px) {
   .ns-chrome { padding-inline: var(--ns-page-gutter); }
@@ -1107,7 +1096,6 @@ window.__ModuleLoader__.load({
   .ns-modal-actions { padding: 12px 17px 15px; }
   .ns-work-head { gap: 8px; }
   .ns-work-actions { width: 100%; }
-  .ns-control-group:last-child { flex: 0 0 auto; }
   .ns-theme-switch { width: fit-content; }
   .ns-toast { right: 16px; left: 16px; bottom: 16px; max-width: none; }
   .ns-panel, .ns-export-section { padding: 16px; }
@@ -3034,24 +3022,6 @@ window.__ModuleLoader__.load({
             })));
       }
 
-      const modelOptions = modelList.map(model => {
-        const value = modelToken(model);
-        return h("option", { key: value, value }, (model.providerName || model.provider) + " · " + (model.name || model.model));
-      });
-      const modelSelect = !modelsLoading && (!models.available || modelList.length === 0)
-        ? h(NsSelect, { compact: true, id: "ns-model-select", className: "ns-select-compact", disabled: true, "aria-label": t("model.aria") },
-            h("option", { value: "" }, t("model.none")))
-        : modelsLoading
-          ? h(NsSelect, { compact: true, id: "ns-model-select", className: "ns-select-compact", disabled: true, "aria-label": t("model.aria") },
-              h("option", { value: "" }, t("model.loading")))
-          : h(NsSelect, {
-              compact: true, id: "ns-model-select", className: "ns-select-compact", "aria-label": t("model.aria"),
-              value: selectedModel ? modelToken(selectedModel) : "",
-              onChange: event => { const value = event.target.value; setChoiceToken(value); storageSet(MODEL_KEY, value); },
-            },
-            selectedModel ? null : h("option", { value: "" }, t("field.select")),
-            modelOptions);
-
       const generationJobs = {};
       for (const [chapterId, job] of GENERATION_JOBS) generationJobs[chapterId] = { ...job };
       const shelfChrome = activePage === "books" || !currentBook;
@@ -3113,23 +3083,16 @@ window.__ModuleLoader__.load({
                     h("div", { className: "ns-brand-text" },
                       h("h1", { className: "ns-brand-title" }, t("app.title")),
                       h("span", { className: "ns-brand-tagline" }, t("app.tagline")))),
-                h("div", { className: "ns-top-controls" + (shelfChrome ? " ns-top-controls-compact" : "") },
-                  !shelfChrome ? h("div", { className: "ns-control-group" },
-                    h("label", { className: "ns-control-label", htmlFor: "ns-model-select" }, t("model.label")),
-                    modelSelect) : null,
-                  h("div", { className: "ns-control-group" },
-                    !shelfChrome ? h("span", { className: "ns-control-label" }, t("theme.aria")) : null,
-                    h("div", { className: "ns-theme-switch", role: "group", "aria-label": t("theme.aria") },
-                      themeButtons.map(option => h("button", {
-                        key: option.value, type: "button", className: "ns-theme-option", "aria-pressed": theme === option.value,
-                        onClick: () => changeTheme(option.value),
-                      }, t(option.key))))),
-                  h("div", { className: "ns-control-group" },
-                    !shelfChrome ? h("span", { className: "ns-control-label" }, t("common.data")) : null,
-                    h(Button, {
-                      size: "sm", icon: "history", className: shelfChrome ? "ns-refresh-compact" : "",
-                      onClick: () => refresh(), title: t("common.refreshHint"),
-                    }, t("common.refresh"))))))),
+                h("div", { className: "ns-top-controls ns-top-controls-compact" },
+                  h("div", { className: "ns-theme-switch", role: "group", "aria-label": t("theme.aria") },
+                    themeButtons.map(option => h("button", {
+                      key: option.value, type: "button", className: "ns-theme-option", "aria-pressed": theme === option.value,
+                      onClick: () => changeTheme(option.value),
+                    }, t(option.key)))),
+                  h(Button, {
+                    size: "sm", icon: "history", className: "ns-refresh-compact",
+                    onClick: () => refresh(), title: t("common.refreshHint"),
+                  }, t("common.refresh")))))),
           h("div", { className: "ns-scroll", ref: scrollRef },
             h("main", { className: "ns-content" },
               h("div", { key: (currentBook ? currentBook.id : "shelf") + ":" + activePage, className: "ns-page-transition" },
