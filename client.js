@@ -353,10 +353,14 @@ window.__ModuleLoader__.load({
       "chapters.volumeChapterCount": ["{count} 章", "{count} chapters"],
       "chapters.volumeEmpty": ["本卷还没有章节", "No chapters in this volume yet"],
       "chapters.createVolumeAction": ["创建卷", "Create volume"],
-      "chapters.context": ["{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线", "{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines"],
+      "chapters.context": ["{items}会贯穿全文，告诉我你想怎么写......", "{items} run through the whole book. Tell me how you want to write it......"],
+      "chapters.contextSeparator": ["，", ", "],
+      "chapters.contextWorld": ["{count}条世界观", "{count} world entries"],
+      "chapters.contextCharacters": ["{count}位人物", "{count} characters"],
+      "chapters.contextStorylines": ["{count}条故事线", "{count} storylines"],
       "chapters.focus": ["AI 提示词", "AI prompt"],
       "chapters.versionsAndPrompt": ["版本与 AI 提示词", "Versions and AI prompt"],
-      "chapters.focusPlaceholder": ["告诉 AI 如何改写、重写或续写这一章……", "Tell the AI how to rewrite, revise, or continue this chapter…"],
+      "chapters.focusPlaceholder": ["告诉我你想怎么写......", "Tell me how you want to write it......"],
       "chapters.targetWords": ["目标正文字数", "Target prose length"],
       "chapters.wordsOption": ["{count} 字", "{count} chars"],
       "chapters.generateContent": ["生成", "Generate"],
@@ -364,7 +368,7 @@ window.__ModuleLoader__.load({
       "chapters.generatingContent": ["正在生成正文…", "Generating prose…"],
       "chapters.elapsed": ["已用时 {seconds} 秒", "{seconds}s elapsed"],
       "chapters.generationSlow": ["模型仍在写作。完成后会新增一个版本，不会修改当前正文。", "The model is still writing. A new version will be added when complete; current prose is not changed."],
-      "chapters.prosePlaceholder": ["在这里写下这一章的正文。所有修改都会自动保存。", "Write this chapter's prose here. Every edit is auto-saved."],
+      "chapters.prosePlaceholder": ["写下你的想象，所有文字会自动保存", "Write down your imagination. All text is saved automatically."],
       "chapters.autoSaveWaiting": ["等待自动保存…", "Auto-save pending…"],
       "chapters.autoSaveSaving": ["正在自动保存…", "Auto-saving…"],
       "chapters.saveStatusSaved": ["已保存", "Saved"],
@@ -710,6 +714,15 @@ window.__ModuleLoader__.load({
         before += others.length;
       }
       return null;
+    }
+
+    function chapterPromptHint(t, metrics) {
+      const items = [];
+      if (metrics.worldEntries > 0) items.push(t("chapters.contextWorld", { count: metrics.worldEntries }));
+      if (metrics.characters > 0) items.push(t("chapters.contextCharacters", { count: metrics.characters }));
+      if (metrics.storylines > 0) items.push(t("chapters.contextStorylines", { count: metrics.storylines }));
+      if (items.length === 0) return t("chapters.focusPlaceholder");
+      return t("chapters.context", { items: items.join(t("chapters.contextSeparator")) });
     }
 
     function withInsertedChapter(data, bookId, record, insertAfterId) {
@@ -2987,12 +3000,12 @@ window.__ModuleLoader__.load({
       }
 
       function aiPanel() {
-        const contextText = t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines });
+        const promptHint = chapterPromptHint(t, metrics);
         return h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
           h("textarea", {
             id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
             "aria-label": t("chapters.focus"),
-            placeholder: t("chapters.focusPlaceholder") + "\n" + contextText, disabled: archived || !!runningJob,
+            placeholder: promptHint, disabled: archived || !!runningJob,
             onChange: event => setFocus(event.target.value),
           }),
           dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,

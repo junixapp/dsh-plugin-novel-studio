@@ -534,8 +534,8 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.match(chapters, /tone: "primary", icon: "sparkles", className: "ns-ai-generate",/)
   assert.ok(chapters.indexOf('className: "ns-ai-target"') < chapters.indexOf('className: "ns-ai-controls"'), 'word-count selector should sit left of the generate button')
   assert.match(source, /"chapters\.generateContent": \["生成", "Generate"\]/)
-  assert.match(chapters, /const contextText = t\("chapters\.context", \{ world: metrics\.worldEntries, characters: metrics\.characters, relations: metrics\.relationships, storylines: metrics\.storylines \}\);/)
-  assert.match(chapters, /placeholder: t\("chapters\.focusPlaceholder"\) \+ "\\n" \+ contextText/)
+  assert.match(chapters, /const promptHint = chapterPromptHint\(t, metrics\);/)
+  assert.match(chapters, /placeholder: promptHint, disabled: archived \|\| !!runningJob/)
   assert.doesNotMatch(chapters, /ns-ai-context|ns-ai-sub/)
   assert.doesNotMatch(chapters, /h\("label", \{ className: "ns-gen-label", htmlFor: "ns-target" \}, t\("chapters\.targetWords"\)\)/)
   assert.match(chapters, /"aria-label": t\("chapters\.targetWords"\)/)
@@ -812,8 +812,14 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   assert.doesNotMatch(source, /ns-safety|ns-lock-banner|books\.safety|world\.lock|dash\.portals/)
   assert.equal('chapters.generationTitle' in strings, false)
   assert.equal('chapters.generationSubtitle' in strings, false)
-  assert.equal(strings['chapters.context'][0], '{world} 条世界观 · {characters} 位人物 · {relations} 条关系 · {storylines} 条故事线')
-  assert.equal(strings['chapters.context'][1], '{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines')
+  assert.equal(strings['chapters.context'][0], '{items}会贯穿全文，告诉我你想怎么写......')
+  assert.equal(strings['chapters.context'][1], '{items} run through the whole book. Tell me how you want to write it......')
+  assert.equal(strings['chapters.contextSeparator'][0], '，')
+  assert.equal(strings['chapters.contextWorld'][0], '{count}条世界观')
+  assert.equal(strings['chapters.contextCharacters'][0], '{count}位人物')
+  assert.equal(strings['chapters.contextStorylines'][0], '{count}条故事线')
+  assert.equal(strings['chapters.focusPlaceholder'][0], '告诉我你想怎么写......')
+  assert.equal(strings['chapters.prosePlaceholder'][0], '写下你的想象，所有文字会自动保存')
   assert.equal(strings['chapters.versionMatchesProse'][0], '和正文一致')
   assert.equal(strings['chapters.versionMatchesProseToast'][0], '该版本和正文一致，无需替换')
   assert.equal(strings['chapters.noVersionsTitle'][0], '暂无版本')
@@ -836,7 +842,23 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
   assert.doesNotMatch(chapters, /h\(PageHead, \{[\s\S]*?t\("chapters\.title"\)/)
   assert.doesNotMatch(chapters, /ns-ai-head|ns-ai-title|chapters\.generationTitle|chapters\.generationSubtitle/)
-  assert.match(chapters, /placeholder: t\("chapters\.focusPlaceholder"\) \+ "\\n" \+ contextText/)
+  assert.match(chapters, /placeholder: promptHint, disabled: archived \|\| !!runningJob/)
+
+  const hintStart = source.indexOf('function chapterPromptHint(')
+  const hintEnd = source.indexOf('function withInsertedChapter(', hintStart)
+  assert.ok(hintStart > 0 && hintEnd > hintStart)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext(source.slice(hintStart, hintEnd) + '\nglobalThis.__chapterPromptHint = chapterPromptHint;', sandbox)
+  const translate = (key, params = {}) => {
+    let value = strings[key][0]
+    for (const [name, replacement] of Object.entries(params)) value = value.replace('{' + name + '}', String(replacement))
+    return value
+  }
+  const hint = sandbox.__chapterPromptHint
+  assert.equal(hint(translate, { worldEntries: 0, characters: 0, storylines: 0, relationships: 9 }), '告诉我你想怎么写......', 'all-zero counts should leave only the writing prompt')
+  assert.equal(hint(translate, { worldEntries: 2, characters: 0, storylines: 1, relationships: 9 }), '2条世界观，1条故事线会贯穿全文，告诉我你想怎么写......', 'zero items and relationships should be omitted')
+  assert.equal(hint(translate, { worldEntries: 2, characters: 3, storylines: 1 }), '2条世界观，3位人物，1条故事线会贯穿全文，告诉我你想怎么写......', 'all positive counts should appear in the requested order')
 })
 
 test('editor Markdown cleanup strips common syntax and preserves plain prose', () => {
