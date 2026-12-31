@@ -379,13 +379,11 @@ window.__ModuleLoader__.load({
       "chapters.saveVersion": ["保存为新版本", "Save as new version"],
       "chapters.saveVersionEmpty": ["正文为空，无法保存新版本。", "Empty prose cannot be saved as a version."],
       "chapters.saveVersionSame": ["当前正文与最新版本一致，无需重复保存。", "Current prose already matches the latest version."],
-      "chapters.saveVersionPreview": ["正在预览版本，请先选中正文再保存新版本。", "You are previewing a version. Select Prose before saving a new version."],
+      "chapters.saveVersionSelectProse": ["当前选中了一个版本，请先选中正文再保存新版本。", "A saved version is selected. Select Prose before saving a new version."],
       "chapters.saveVersionConfirm": ["是否将当前正文内容备份为一个版本？", "Back up the current prose as a new version?"],
       "chapters.editorActions": ["操作", "Actions"],
       "chapters.clearMarkdown": ["清除Markdown格式", "Clear Markdown formatting"],
-      "chapters.editorActionsPreview": ["正在预览版本，请先选中正文再操作。", "You are previewing a version. Select Prose before using editor actions."],
-      "chapters.viewVersion": ["查看版本", "View version"],
-      "chapters.versionPreview": ["版本预览", "Version preview"],
+      "chapters.editVersionContent": ["编辑版本内容", "Edit version content"],
       "chapters.versionMatchesProse": ["和正文一致", "Matches prose"],
       "chapters.versionMatchesProseToast": ["该版本和正文一致，无需替换", "This version already matches the prose; no replacement is needed."],
       "chapters.defaultVersionName": ["版本 {n}", "Version {n}"],
@@ -751,6 +749,10 @@ window.__ModuleLoader__.load({
       return DRAFT_PREFIX + chapterId + "." + kind;
     }
 
+    function editorDraftKind(versionId) {
+      return versionId ? "version:" + versionId : "content";
+    }
+
     function readDraft(chapterId, kind) {
       const key = draftKey(chapterId, kind);
       const inMemory = FALLBACK_DRAFTS.get(key);
@@ -1111,7 +1113,6 @@ window.__ModuleLoader__.load({
 .ns-save-state-idle { color: var(--ns-idle); opacity: 0.7; }
 .ns-save-state-saving { color: var(--ns-warn); animation: ns-breathe 1.4s ease-in-out infinite; }
 .ns-save-state-error { color: var(--ns-danger); }
-.ns-preview-state { position: absolute; top: 10px; left: 12px; z-index: 3; display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; pointer-events: none; }
 .ns-editor-actions { position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; }
 .ns-editor-actions .ns-btn { backdrop-filter: blur(3px); }
 .ns-editor-actions .ns-btn.ns-editor-actions-btn { width: 24px; height: 24px; min-height: 24px; padding: 0; background: color-mix(in srgb, var(--ns-surface) 48%, var(--ns-border) 52%); }
@@ -1130,10 +1131,18 @@ window.__ModuleLoader__.load({
 .ns-version-card-current:hover { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 58%, var(--ns-surface)); }
 .ns-version-card-select { display: flex; flex-direction: column; width: 100%; padding: 8px 9px; border: 0; border-radius: inherit; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 .ns-version-card-select:disabled { cursor: not-allowed; opacity: 0.62; }
-.ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 96px; }
+.ns-version-card-select-overlay { position: absolute; inset: 0; z-index: 1; width: auto; padding: 0; }
+.ns-version-card-select-overlay:focus-visible { outline: 2px solid var(--ns-accent); outline-offset: -2px; }
+.ns-version-card-select-overlay:disabled { opacity: 1; }
+.ns-version-card-select-overlay:disabled + .ns-version-card-content { opacity: 0.62; }
+.ns-version-card-content { position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; padding: 8px 9px; pointer-events: none; }
+.ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 72px; }
 .ns-version-card-prose .ns-version-card-top { padding-right: 36px; }
 .ns-version-name { margin: 0; min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 600; color: var(--ns-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 7px; }
+.ns-version-title-group { display: flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
+.ns-version-title-group .ns-version-name { flex: 0 1 auto; }
+.ns-version-title-edit { flex: none; pointer-events: auto; width: 24px; height: 24px; min-height: 24px; }
+.ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 3; display: flex; flex: none; align-items: center; gap: 7px; }
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-version-excerpt-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 7px; }
 .ns-version-excerpt { min-width: 0; flex: 1; margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2266,11 +2275,12 @@ window.__ModuleLoader__.load({
       const saveIndicatorTimerRef = useRef(null);
       const mountedRef = useRef(true);
       const selectedIdRef = useRef(null);
+      const selectedVersionIdRef = useRef(null);
       const chapterMenuRef = useRef(null);
       const chapterMenuTriggerRef = useRef(null);
       const chapterSideRef = useRef(null);
       const editorActionsRef = useRef(null);
-      const latestProseRef = useRef({ chapterId: null, archived: false });
+      const latestEditorRef = useRef({ chapterId: null, archived: false, kind: "content", versionId: null });
 
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
       const selected = selectedChapter || null;
@@ -2340,11 +2350,11 @@ window.__ModuleLoader__.load({
         const saved = readDraft(selectedKey, "content");
         const serverText = selected ? String(selected.proseContent || "") : "";
         const restored = saved && saved.text !== serverText ? saved : null;
-        setPending(restored);
+        setPending(restored ? { ...restored, targetKey: "content" } : null);
         if (saved && !restored) writeDraft(selectedKey, "content", null);
         setFocus("");
         setTargetWords(2500);
-        setAutoSaveStatus({ chapterId: selectedKey, status: "idle", savedText: "", failedText: "", error: "" });
+        setAutoSaveStatus({ chapterId: selectedKey, targetKey: "content", status: "idle", savedText: "", failedText: "", error: "" });
         setSavingVersion(false);
         setVersionBusy(false);
         setVersionDialog(null);
@@ -2388,21 +2398,25 @@ window.__ModuleLoader__.load({
           }
           const pendingJob = autoSavePromiseRef.current;
           const chapterId = selectedIdRef.current;
-          const latest = latestProseRef.current;
+          const latest = latestEditorRef.current;
           void (async () => {
             if (pendingJob) {
               const result = await pendingJob.promise;
               if (result === null) return;
             }
             if (!chapterId || latest.chapterId !== chapterId || latest.archived) return;
-            const draft = readDraft(chapterId, "content");
+            const kind = latest.kind || editorDraftKind(latest.versionId);
+            const draft = readDraft(chapterId, kind);
             if (!draft) return;
             try {
-              await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/prose", {
+              const target = latest.versionId
+                ? "/versions/" + encodeURIComponent(latest.versionId) + "/autosave"
+                : "/prose";
+              await apiRequest("/chapters/" + encodeURIComponent(chapterId) + target, {
                 method: "POST", body: { content: draft.text },
               });
-              const current = readDraft(chapterId, "content");
-              if (!current || current.text === draft.text) writeDraft(chapterId, "content", null);
+              const current = readDraft(chapterId, kind);
+              if (!current || current.text === draft.text) writeDraft(chapterId, kind, null);
               notifyDataChanged();
             } catch (_error) {
               // Keep the local recovery copy; the next mount will retry.
@@ -2419,49 +2433,49 @@ window.__ModuleLoader__.load({
         ? data.chapterVersions.filter(item => item.chapterId === selected.id).slice().sort((a, b) => b.versionNo - a.versionNo)
         : [];
       const selectedVersion = selectedVersionId ? versions.find(item => item.id === selectedVersionId) || null : null;
-      const previewingVersion = !!selectedVersion;
       const latestVersion = versions[0] || null;
-      const pendingProse = pending;
-      const proseValue = pendingProse ? pendingProse.text : proseText;
-      const displayText = selectedVersion ? selectedVersion.content : proseValue;
-      const dirtyProse = !!pendingProse && pendingProse.text !== proseText;
+      const draftKind = editorDraftKind(selectedVersion ? selectedVersion.id : null);
+      const pendingDraft = pending && pending.targetKey === draftKind ? pending : null;
+      const editorServerText = selectedVersion ? String(selectedVersion.content || "") : proseText;
+      const proseValue = !selectedVersion && pendingDraft ? pendingDraft.text : proseText;
+      const displayText = pendingDraft ? pendingDraft.text : editorServerText;
+      const dirtyEditor = !!pendingDraft && pendingDraft.text !== editorServerText;
       const archived = !!(selected && selected.archived);
-      const autoForSelected = selectedKey && autoSaveStatus.chapterId === selectedKey ? autoSaveStatus : null;
+      const autoForSelected = selectedKey && autoSaveStatus.chapterId === selectedKey && autoSaveStatus.targetKey === draftKind ? autoSaveStatus : null;
       const autoSaving = !!autoForSelected && autoForSelected.status === "saving";
-      const autoFailedForPending = !!(pendingProse && autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingProse.text);
+      const autoFailedForPending = !!(pendingDraft && autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingDraft.text);
       const autoBlockText = autoFailedForPending ? t("chapters.autoSaveFailed") : t("chapters.autoSaveBlock");
       const editorBusy = savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
       const actionsBusy = editorBusy || autoSaving;
       const listLocked = autoSaving || savingVersion || versionBusy || volumeBusy || exporting !== null || !!versionDialog || !!volumeDialog;
-      const versionActionsDisabled = archived || autoSaving || dirtyProse || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
+      const versionActionsDisabled = archived || autoSaving || dirtyEditor || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
       const versionBlockNote = archived
         ? ""
         : runningJob ? t("chapters.generatingContent") : "";
       const canSaveProseVersion = !archived && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !selectedVersion
         && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
       const canSaveVersion = canSaveProseVersion && !versionDialog && !volumeDialog;
-      const canUseEditorActions = !archived && !editorBusy && !previewingVersion;
+      const canUseEditorActions = !archived && !editorBusy;
       const editorActionsTitle = archived
-        ? t("chapters.archivedBanner")
-        : previewingVersion ? t("chapters.editorActionsPreview") : undefined;
-      const canGenerate = !!(models && models.available && chosenModel && !archived && !editorBusy && !autoSaving && !dirtyProse);
+        ? t("chapters.archivedBanner") : undefined;
+      const canGenerate = !!(models && models.available && chosenModel && !archived && !editorBusy && !autoSaving && !dirtyEditor);
       const generationTitle = archived
         ? t("chapters.archivedBanner")
-        : (dirtyProse || autoSaving) ? autoBlockText
+        : (dirtyEditor || autoSaving) ? autoBlockText
           : runningJob ? t("chapters.generatingContent")
             : !models || !models.available || !chosenModel ? t("chapters.noModel") : undefined;
-      const canExport = !!proseValue.trim() && !dirtyProse && !autoSaving && !editorBusy;
-      const exportTitle = !proseValue.trim() ? t("chapters.noProseExport") : (dirtyProse || autoSaving || editorBusy) ? autoBlockText : undefined;
+      const canExport = !!proseValue.trim() && !dirtyEditor && !autoSaving && !editorBusy;
+      const exportTitle = !proseValue.trim() ? t("chapters.noProseExport") : (dirtyEditor || autoSaving || editorBusy) ? autoBlockText : undefined;
       const saveVersionTitle = archived
         ? t("chapters.archivedBanner")
-        : previewingVersion ? t("chapters.saveVersionPreview")
+        : selectedVersion ? t("chapters.saveVersionSelectProse")
           : !proseValue.trim() ? t("chapters.saveVersionEmpty")
             : latestVersion && latestVersion.content === proseValue ? t("chapters.saveVersionSame")
               : autoSaving ? autoBlockText : undefined;
       const saveState = autoFailedForPending
         ? "error"
-        : (autoSaving || dirtyProse) ? "saving"
-          : proseValue.trim() ? "saved" : "idle";
+        : (autoSaving || dirtyEditor) ? "saving"
+          : displayText.trim() ? "saved" : "idle";
       const saveStateLabel = saveState === "error"
         ? t("chapters.autoSaveFailed")
         : saveState === "saving"
@@ -2486,20 +2500,25 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         selectedIdRef.current = selectedKey;
-        latestProseRef.current = { chapterId: selectedKey, archived };
-      }, [selectedKey, archived, proseText]);
+        selectedVersionIdRef.current = selectedVersionId;
+        latestEditorRef.current = {
+          chapterId: selectedKey, archived, kind: draftKind,
+          versionId: selectedVersion ? selectedVersion.id : null,
+        };
+      }, [selectedKey, archived, draftKind, selectedVersionId]);
 
       useEffect(() => {
+        selectedVersionIdRef.current = null;
         setSelectedVersionId(null);
       }, [selectedKey]);
 
       useEffect(() => {
         if (!editorActionsOpen) return;
-        if (archived || previewingVersion || editorBusy) setEditorActionsOpen(false);
-      }, [editorActionsOpen, archived, previewingVersion, editorBusy]);
+        if (archived || editorBusy) setEditorActionsOpen(false);
+      }, [editorActionsOpen, archived, editorBusy]);
 
       useEffect(() => {
-        if (!saveIndicatorVisible || dirtyProse || autoSaving) return undefined;
+        if (!saveIndicatorVisible || dirtyEditor || autoSaving) return undefined;
         const timer = window.setTimeout(() => {
           saveIndicatorTimerRef.current = null;
           if (mountedRef.current) setSaveIndicatorVisible(false);
@@ -2509,7 +2528,7 @@ window.__ModuleLoader__.load({
           window.clearTimeout(timer);
           if (saveIndicatorTimerRef.current === timer) saveIndicatorTimerRef.current = null;
         };
-      }, [saveIndicatorVisible, dirtyProse, autoSaving]);
+      }, [saveIndicatorVisible, dirtyEditor, autoSaving]);
 
       useEffect(() => {
         if (!selected) return;
@@ -2517,22 +2536,22 @@ window.__ModuleLoader__.load({
         // buffer just because it matches the server value that is about to be
         // replaced; the auto-save completion will reconcile it with fresh data.
         if (autoSavePromiseRef.current) return;
-        if (pendingProse && pendingProse.text === proseText) {
-          writeDraft(selected.id, "content", null);
+        if (pendingDraft && pendingDraft.text === editorServerText) {
+          writeDraft(selected.id, draftKind, null);
           setPending(null);
         }
-      }, [pendingProse, proseText, selectedKey, autoSaveStatus]);
+      }, [pendingDraft, editorServerText, selectedKey, draftKind, autoSaveStatus]);
 
       useEffect(() => {
-        if (!selected || archived || editorBusy || previewingVersion) return undefined;
-        if (!pendingProse || !dirtyProse) return undefined;
+        if (!selected || archived || editorBusy) return undefined;
+        if (!pendingDraft || !dirtyEditor) return undefined;
         if (autoSaving) return undefined;
-        if (autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingProse.text) return undefined;
-        if (autoForSelected && autoForSelected.status === "saved" && autoForSelected.savedText === pendingProse.text) return undefined;
-        const text = pendingProse.text;
+        if (autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingDraft.text) return undefined;
+        if (autoForSelected && autoForSelected.status === "saved" && autoForSelected.savedText === pendingDraft.text) return undefined;
+        const text = pendingDraft.text;
         const timer = window.setTimeout(() => {
           autoSaveTimerRef.current = null;
-          void autoSaveProse(selected.id, text);
+          void autoSaveEditor(selected.id, text, selectedVersion ? selectedVersion.id : null);
         }, PROSE_AUTOSAVE_DELAY);
         autoSaveTimerRef.current = timer;
         return () => {
@@ -2540,65 +2559,68 @@ window.__ModuleLoader__.load({
           if (autoSaveTimerRef.current === timer) autoSaveTimerRef.current = null;
         };
       }, [
-        selectedKey, pendingProse, proseText, editorBusy, archived,
-        previewingVersion,
+        selectedKey, pendingDraft, editorServerText, editorBusy, archived, selectedVersionId,
         autoForSelected && autoForSelected.status, autoForSelected && autoForSelected.failedText,
         autoForSelected && autoForSelected.savedText,
       ]);
 
       useEffect(() => {
-        if (!dirtyProse) return undefined;
+        if (!dirtyEditor) return undefined;
         const onBeforeUnload = event => {
           event.preventDefault();
           event.returnValue = "";
         };
         window.addEventListener("beforeunload", onBeforeUnload);
         return () => window.removeEventListener("beforeunload", onBeforeUnload);
-      }, [dirtyProse]);
+      }, [dirtyEditor]);
 
       function editProse(text) {
-        if (!selected || archived || editorBusy || previewingVersion) return;
+        if (!selected || archived || editorBusy) return;
         const saveInFlight = !!autoSavePromiseRef.current;
         // While an older request is still saving, text that equals the stale
         // server value is still a deliberate local edit and must survive the
         // response; it will be compared with fresh prose after the save lands.
-        const next = text === proseText && !saveInFlight ? null : { text, savedAt: Date.now() };
+        const next = text === editorServerText && !saveInFlight ? null : { text, targetKey: draftKind, savedAt: Date.now() };
         setPending(next);
-        writeDraft(selected.id, "content", next);
+        writeDraft(selected.id, draftKind, next);
         if (autoForSelected && autoForSelected.status === "error") {
-          setAutoSaveStatus({ chapterId: selected.id, status: "idle", savedText: "", failedText: "", error: "" });
+          setAutoSaveStatus({ chapterId: selected.id, targetKey: draftKind, status: "idle", savedText: "", failedText: "", error: "" });
         }
       }
 
-      async function autoSaveProse(chapterId, text) {
+      async function autoSaveEditor(chapterId, text, versionId = null) {
         if (autoSavePromiseRef.current) return autoSavePromiseRef.current.promise;
         if (!chapterId || selectedIdRef.current !== chapterId) return null;
+        const targetKey = editorDraftKind(versionId);
         if (autoSaveTimerRef.current) {
           window.clearTimeout(autoSaveTimerRef.current);
           autoSaveTimerRef.current = null;
         }
         if (mountedRef.current && selectedIdRef.current === chapterId) {
-          setAutoSaveStatus({ chapterId, status: "saving", savedText: "", failedText: "", error: "" });
+          setAutoSaveStatus({ chapterId, targetKey, status: "saving", savedText: "", failedText: "", error: "" });
           setSaveIndicatorVisible(true);
         }
         let job;
         job = (async () => {
           try {
-            const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/prose", {
+            const target = versionId
+              ? "/versions/" + encodeURIComponent(versionId) + "/autosave"
+              : "/prose";
+            const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + target, {
               method: "POST", body: { content: text },
             });
-            const currentDraft = readDraft(chapterId, "content");
-            if (!currentDraft || currentDraft.text === text) writeDraft(chapterId, "content", null);
+            const currentDraft = readDraft(chapterId, targetKey);
+            if (!currentDraft || currentDraft.text === text) writeDraft(chapterId, targetKey, null);
             notifyDataChanged();
             await refresh(true);
-            if (mountedRef.current && selectedIdRef.current === chapterId) {
-              setAutoSaveStatus({ chapterId, status: "saved", savedText: text, failedText: "", error: "" });
+            if (mountedRef.current && selectedIdRef.current === chapterId && selectedVersionIdRef.current === versionId) {
+              setAutoSaveStatus({ chapterId, targetKey, status: "saved", savedText: text, failedText: "", error: "" });
             }
             return result;
           } catch (error) {
             const message = errorText(t, error);
-            if (mountedRef.current && selectedIdRef.current === chapterId) {
-              setAutoSaveStatus({ chapterId, status: "error", savedText: "", failedText: text, error: message });
+            if (mountedRef.current && selectedIdRef.current === chapterId && selectedVersionIdRef.current === versionId) {
+              setAutoSaveStatus({ chapterId, targetKey, status: "error", savedText: "", failedText: text, error: message });
               notify(message, "error");
             }
             return null;
@@ -2606,7 +2628,7 @@ window.__ModuleLoader__.load({
             if (autoSavePromiseRef.current && autoSavePromiseRef.current.promise === job) autoSavePromiseRef.current = null;
           }
         })();
-        autoSavePromiseRef.current = { promise: job, chapterId, text };
+        autoSavePromiseRef.current = { promise: job, chapterId, text, versionId, targetKey };
         return job;
       }
 
@@ -2616,9 +2638,10 @@ window.__ModuleLoader__.load({
         const leaving = selectedIdRef.current;
         if (leaving) {
           if (autoSavePromiseRef.current) await autoSavePromiseRef.current.promise;
-          const draft = readDraft(leaving, "content");
+          const leavingVersionId = selectedVersionIdRef.current;
+          const draft = readDraft(leaving, editorDraftKind(leavingVersionId));
           if (draft) {
-            await autoSaveProse(leaving, draft.text);
+            await autoSaveEditor(leaving, draft.text, leavingVersionId);
           }
         }
         if (mountedRef.current) setSelectedId(nextId);
@@ -2641,7 +2664,7 @@ window.__ModuleLoader__.load({
           const currentDraft = readDraft(chapterId, "content");
           if (!currentDraft || currentDraft.text === content) writeDraft(chapterId, "content", null);
           if (mountedRef.current && selectedIdRef.current === chapterId) {
-            setAutoSaveStatus({ chapterId, status: "saved", savedText: content, failedText: "", error: "" });
+            setAutoSaveStatus({ chapterId, targetKey: "content", status: "saved", savedText: content, failedText: "", error: "" });
           }
           notifyDataChanged();
           await refresh(true);
@@ -2695,8 +2718,9 @@ window.__ModuleLoader__.load({
           writeDraft(chapterId, "content", null);
           if (mountedRef.current && selectedIdRef.current === chapterId) {
             setSelectedVersionId(null);
-            setPending({ text: version.content, savedAt: Date.now() });
-            setAutoSaveStatus({ chapterId, status: "saved", savedText: version.content, failedText: "", error: "" });
+            selectedVersionIdRef.current = null;
+            setPending({ text: version.content, targetKey: "content", savedAt: Date.now() });
+            setAutoSaveStatus({ chapterId, targetKey: "content", status: "saved", savedText: version.content, failedText: "", error: "" });
           }
           setVersionDialog(null);
           notifyDataChanged();
@@ -2718,9 +2742,27 @@ window.__ModuleLoader__.load({
         setVersionDialog({ kind: "use", version });
       }
 
-      function selectVersionPreview(versionId) {
+      function selectVersionForEditing(versionId) {
         if (versionActionsDisabled) return;
-        setSelectedVersionId(versionId);
+        if (versionId === selectedVersionId) return;
+        if (!selected) return;
+        const kind = editorDraftKind(versionId);
+        const nextVersion = versionId ? versions.find(item => item.id === versionId) || null : null;
+        if (versionId && !nextVersion) return;
+        const serverText = nextVersion ? String(nextVersion.content || "") : proseText;
+        const saved = readDraft(selected.id, kind);
+        const restored = saved && saved.text !== serverText ? saved : null;
+        if (saved && !restored) writeDraft(selected.id, kind, null);
+        selectedVersionIdRef.current = versionId || null;
+        setSelectedVersionId(versionId || null);
+        setPending(restored ? { ...restored, targetKey: kind } : null);
+        setAutoSaveStatus({ chapterId: selected.id, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
+        setEditorActionsOpen(false);
+        if (saveIndicatorTimerRef.current) {
+          window.clearTimeout(saveIndicatorTimerRef.current);
+          saveIndicatorTimerRef.current = null;
+        }
+        setSaveIndicatorVisible(false);
       }
 
       function openVersionDialog(kind, version) {
@@ -2758,7 +2800,12 @@ window.__ModuleLoader__.load({
           await apiRequest("/chapters/" + encodeURIComponent(version.chapterId) + "/versions/" + encodeURIComponent(version.id) + "/delete", {
             method: "POST", body: {},
           });
-          if (mountedRef.current && selectedVersionId === version.id) setSelectedVersionId(null);
+          if (mountedRef.current && selectedVersionId === version.id) {
+            selectedVersionIdRef.current = null;
+            setSelectedVersionId(null);
+            setPending(null);
+            setAutoSaveStatus({ chapterId: version.chapterId, targetKey: "content", status: "idle", savedText: "", failedText: "", error: "" });
+          }
           notifyDataChanged();
           await refresh(true);
           setVersionDialog(null);
@@ -2814,13 +2861,18 @@ window.__ModuleLoader__.load({
           model: chosenModel.model,
         });
         if (result && result.version && mountedRef.current && selectedIdRef.current === chapterId) {
+          const kind = editorDraftKind(result.version.id);
+          selectedVersionIdRef.current = result.version.id;
           setSelectedVersionId(result.version.id);
+          setPending(null);
+          setAutoSaveStatus({ chapterId, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
+          setEditorActionsOpen(false);
         }
       }
 
       function requestGeneration() {
         if (!selected || !canGenerate) {
-          if (selected && (dirtyProse || autoSaving)) notify(autoBlockText, "error");
+          if (selected && (dirtyEditor || autoSaving)) notify(autoBlockText, "error");
           else if (selected && !archived && (!models || !models.available || !chosenModel)) notify(t("chapters.noModel"), "error");
           return;
         }
@@ -2851,7 +2903,7 @@ window.__ModuleLoader__.load({
             type: "button", className: "ns-version-card-select",
             disabled: versionActionsDisabled,
             "aria-label": t("chapters.prose"),
-            onClick: () => selectVersionPreview(null),
+            onClick: () => selectVersionForEditing(null),
           },
             h("span", { className: "ns-version-card-top" },
               h("span", { className: "ns-version-name" }, t("chapters.prose"))),
@@ -2869,33 +2921,36 @@ window.__ModuleLoader__.load({
       function versionCard(version) {
         const displayName = version.name || t("chapters.defaultVersionName", { n: version.versionNo });
         const isActive = version.id === selectedVersionId;
-        const matchesProse = version.content === proseValue;
+        const versionContent = isActive && pendingDraft ? pendingDraft.text : version.content;
+        const matchesProse = versionContent === proseValue;
         return h("article", {
           key: version.id, className: "ns-version-card" + (isActive ? " ns-version-card-current" : ""),
           "aria-current": isActive ? "true" : undefined,
         },
           h("button", {
-            type: "button", className: "ns-version-card-select",
+            type: "button", className: "ns-version-card-select ns-version-card-select-overlay",
             disabled: versionActionsDisabled,
-            "aria-label": t("chapters.viewVersion") + " · " + displayName,
-            onClick: () => selectVersionPreview(version.id),
-          },
+            "aria-label": t("chapters.editVersionContent") + " · " + displayName,
+            onClick: () => selectVersionForEditing(version.id),
+          }),
+          h("div", { className: "ns-version-card-content" },
             h("span", { className: "ns-version-card-top" },
-              h("span", { className: "ns-version-name", title: displayName }, displayName)),
+              h("span", { className: "ns-version-title-group" },
+                h("span", { className: "ns-version-name", title: displayName }, displayName),
+                h(IconButton, {
+                  label: t("chapters.renameVersion"), icon: "edit", size: "sm",
+                  className: "ns-version-title-edit", disabled: versionActionsDisabled,
+                  onClick: () => openVersionDialog("rename", version),
+                }))),
             h("span", { className: "ns-version-excerpt-row" },
-              h("span", { className: "ns-version-excerpt", title: excerpt(version.content, 160) }, excerpt(version.content, 160)),
-              h("span", { className: "ns-version-words" }, t("common.words", { count: countChars(version.content) }))),
+              h("span", { className: "ns-version-excerpt", title: excerpt(versionContent, 160) }, excerpt(versionContent, 160)),
+              h("span", { className: "ns-version-words" }, t("common.words", { count: countChars(versionContent) }))),
             matchesProse ? h("span", { className: "ns-version-match" }, t("chapters.versionMatchesProse")) : null),
           h("div", { className: "ns-version-actions" },
             h(IconButton, {
               label: t("chapters.useVersion"), icon: "check", size: "sm", tone: "primary",
               disabled: versionActionsDisabled,
               onClick: () => requestUseVersion(version),
-            }),
-            h(IconButton, {
-              label: t("chapters.renameVersion"), icon: "edit", size: "sm",
-              disabled: versionActionsDisabled,
-              onClick: () => openVersionDialog("rename", version),
             }),
             h(IconButton, {
               label: t("chapters.deleteVersion"), icon: "trash", size: "sm",
@@ -3014,7 +3069,7 @@ window.__ModuleLoader__.load({
             placeholder: promptHint, disabled: archived || !!runningJob,
             onChange: event => setFocus(event.target.value),
           }),
-          dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
+          dirtyEditor || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
           modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : (!models || !models.available || !chosenModel) ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
           runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
             h("div", { className: "ns-progress-head" },
@@ -3083,13 +3138,12 @@ window.__ModuleLoader__.load({
                     h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
                   h("div", { className: "ns-editor-wrap" },
                     h("div", { className: "ns-prose-paper" },
-                      previewingVersion
-                        ? h("span", { className: "ns-preview-state", role: "status" }, t("chapters.versionPreview"))
-                        : saveIndicatorVisible ? saveStateIcon : null,
+                      saveIndicatorVisible ? saveStateIcon : null,
                       h("textarea", {
-                        className: "ns-editor ns-editor-prose", "aria-label": t("chapters.prose"), value: displayText,
+                        className: "ns-editor ns-editor-prose",
+                        "aria-label": selectedVersion ? t("chapters.editVersionContent") : t("chapters.prose"),
+                        value: displayText,
                         placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
-                        readOnly: previewingVersion,
                         onChange: event => editProse(event.target.value),
                       }),
                       h("div", {
@@ -3112,7 +3166,7 @@ window.__ModuleLoader__.load({
                           : t("chapters.autoSaveFailed")),
                       h(Button, {
                         size: "sm", icon: "save",
-                        onClick: () => { if (selected && pendingProse) void autoSaveProse(selected.id, pendingProse.text); },
+                        onClick: () => { if (selected && pendingDraft) void autoSaveEditor(selected.id, pendingDraft.text, selectedVersionId); },
                         disabled: actionsBusy,
                       }, t("chapters.autoSaveRetry"))) : null))
                   : chaptersAll.length === 0

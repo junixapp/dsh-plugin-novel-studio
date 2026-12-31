@@ -232,6 +232,43 @@ test('manual prose versions can be saved, renamed, used, deleted, and keep curre
   assert.equal((await service.listState()).chapterVersions.filter(item => item.chapterId === cid).length, 0)
 })
 
+test('editing a saved version autosaves that version without changing current prose', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const cid = seeded.chapter1.id
+  const first = await service.saveChapterVersion(cid, { content: '第一版。' })
+  const second = await service.saveChapterVersion(cid, { content: '第二版。' })
+
+  const editedText = '修订后的第一版。'
+  const edited = await service.autosaveChapterVersion(cid, first.version.id, { content: editedText })
+  assert.equal(edited.version.content, editedText)
+  assert.equal(edited.version.wordCount, editedText.replace(/\s+/gu, '').length)
+  assert.equal(edited.version.versionNo, 1, 'editing should not create or renumber a version')
+  assert.equal(edited.version.name, first.version.name)
+  assert.equal(edited.version.origin, 'manual')
+  assert.equal(edited.chapter.proseContent, '第二版。', 'editing a version must leave current prose unchanged')
+  assert.equal(edited.chapter.selectedContentVersionId, second.version.id)
+
+  let state = await service.listState()
+  assert.equal(state.chapterVersions.find(item => item.id === first.version.id).content, editedText)
+  assert.equal(state.chapterVersions.find(item => item.id === second.version.id).content, '第二版。')
+  assert.equal(state.chapterVersions.length, 2)
+
+  const cleared = await service.autosaveChapterVersion(cid, second.version.id, { content: '' })
+  assert.equal(cleared.version.content, '')
+  assert.equal(cleared.version.wordCount, 0)
+  assert.equal(cleared.chapter.proseContent, '第二版。')
+
+  const other = await service.createChapter({ bookId: seeded.book.id, title: '别章' })
+  const otherVersion = await service.saveChapterVersion(other.id, { content: '另一章版本。' })
+  await assert.rejects(service.autosaveChapterVersion(cid, otherVersion.version.id, { content: '越界。' }), /不属于当前章节/)
+  await assert.rejects(service.autosaveChapterVersion(cid, 'chv_missing', { content: '缺失。' }), error => error.code === 'not_found')
+  await assert.rejects(service.autosaveChapterVersion(cid, first.version.id, { content: 1 }), /版本内容不能为空/)
+
+  await service.updateChapter(cid, { archived: true })
+  await assert.rejects(service.autosaveChapterVersion(cid, first.version.id, { content: '归档后。' }), /已归档/)
+})
+
 test('older chapter records without proseContent fall back to selected or latest content versions', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
@@ -1028,17 +1065,21 @@ test('HTTP API is owner-only and exposes current prose, book, and version deleti
   assert.equal(secondSave.json.version.versionNo, 2)
 
   const versionUrl = '/api/novel-studio/chapters/' + chapter.id + '/versions/' + saveResponse.json.version.id
+  const editedVersion = await request(handler, { method: 'POST', url: versionUrl + '/autosave', body: { content: '接口修订的手动版本。' } })
+  assert.equal(editedVersion.statusCode, 200)
+  assert.equal(editedVersion.json.version.content, '接口修订的手动版本。')
+  assert.equal(editedVersion.json.chapter.proseContent, '接口保存的第二个版本。')
   const renamed = await request(handler, { method: 'POST', url: versionUrl + '/rename', body: { name: '接口保存的起点' } })
   assert.equal(renamed.statusCode, 200)
   assert.equal(renamed.json.name, '接口保存的起点')
   const use = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/select-content', body: { versionId: saveResponse.json.version.id } })
   assert.equal(use.statusCode, 200)
-  assert.equal(use.json.proseContent, '接口保存的手动版本。')
+  assert.equal(use.json.proseContent, '接口修订的手动版本。')
   const deleted = await request(handler, { method: 'POST', url: versionUrl + '/delete', body: {} })
   assert.equal(deleted.statusCode, 200)
   assert.equal(deleted.json.deletedId, saveResponse.json.version.id)
   assert.equal(deleted.json.chapter.selectedContentVersionId, null)
-  assert.equal(deleted.json.chapter.proseContent, '接口保存的手动版本。')
+  assert.equal(deleted.json.chapter.proseContent, '接口修订的手动版本。')
 
   const exportResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/export', body: { bookId: book.id, chapterIds: [chapter.id], format: 'docx' } })
   assert.equal(exportResponse.statusCode, 200)
