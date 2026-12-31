@@ -340,6 +340,13 @@ test('buttons use solid backgrounds without borders while selected states keep o
   assert.doesNotMatch(source, /0 0 0 0\.5px/)
 })
 
+test('operation notices are anchored to the top-right corner', () => {
+  assert.match(source, /\.ns-toast \{ position: fixed; right: 26px; top: 26px; z-index: 1400;/)
+  assert.doesNotMatch(source, /\.ns-toast \{[^}]*bottom: 26px;/)
+  assert.match(source, /@keyframes ns-toast-in \{ from \{ opacity: 0; transform: translateY\(-6px\); \}/)
+  assert.match(source, /\.ns-toast \{ right: 16px; left: 16px; top: 16px; max-width: none; \}/)
+})
+
 test('overview uses shorter metric labels, borderless cards, and taller stat cards', () => {
   const strings = stringsFrom(source)
   assert.equal(strings['dash.words'][0], '字数')
@@ -864,7 +871,7 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.match(source, /\.ns-ai-panel \{[^}]*border: 0;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*flex: 1 1 0;[^}]*min-height: 0;[^}]*display: flex;[^}]*flex-direction: column;[^}]*overflow-y: auto;[^}]*max-width: none;[^}]*margin: 0;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-prompt \{ flex: 1 1 0; min-height: 226px; \}/)
-  assert.match(source, /\.ns-ai-actions \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\); align-items: center; gap: 9px; margin-top: 12px; \}/)
+  assert.match(source, /\.ns-ai-actions \{ display: grid; grid-template-columns: minmax\(72px, 84px\) minmax\(0, 1fr\) minmax\(0, 1fr\); align-items: center; gap: 9px; margin-top: 12px; \}/)
   assert.match(source, /\.ns-ai-target, \.ns-ai-model \{ width: 100%; min-width: 0; \}/)
   assert.match(source, /\.ns-ai-target \.ns-select-wrap, \.ns-ai-model \.ns-select-wrap \{ width: 100%; min-width: 0; \}/)
   assert.match(source, /\.ns-ai-actions \.ns-ai-generate \{ width: 100%; min-width: 0; \}/)
