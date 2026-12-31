@@ -968,13 +968,14 @@ window.__ModuleLoader__.load({
 .ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
 .ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
-.ns-chapter-versions .ns-ai-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
-.ns-chapter-versions .ns-ai-prompt { min-height: 226px; }
-.ns-chapter-versions .ns-ai-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
-.ns-chapter-versions .ns-ai-target { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
+.ns-chapter-versions .ns-ai-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
+.ns-chapter-versions .ns-ai-prompt { flex: 1 1 0; min-height: 226px; }
+.ns-chapter-versions .ns-ai-actions { flex: none; align-items: center; flex-wrap: nowrap; gap: 12px; margin-top: 12px; }
+.ns-chapter-versions .ns-ai-target { width: auto; min-width: 0; flex: 0 0 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
 .ns-chapter-versions .ns-ai-target .ns-select-wrap { width: auto; min-width: 72px; max-width: 118px; flex: 1 1 88px; }
-.ns-chapter-versions .ns-ai-controls { width: auto; flex: 0 0 auto; margin-left: 0; }
-.ns-chapter-versions .ns-ai-controls .ns-btn { width: auto; padding-left: 33px; padding-right: 33px; }
+.ns-chapter-versions .ns-ai-controls { width: auto; flex: 1 1 0; min-width: 0; margin-left: 0; }
+.ns-chapter-versions .ns-ai-controls .ns-btn.ns-ai-generate { width: 100%; background: var(--ns-accent); color: var(--ns-surface); }
+.ns-chapter-versions .ns-ai-controls .ns-btn.ns-ai-generate:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-accent) 86%, var(--ns-text)); color: var(--ns-surface); }
 .ns-chapter-versions .ns-empty { padding: 24px 12px; border-radius: 14px; }
 .ns-chapter-versions .ns-empty-icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 10px; }
 .ns-chapter-versions .ns-empty-title { font-size: 16px; }
@@ -2540,17 +2541,6 @@ window.__ModuleLoader__.load({
             placeholder: t("chapters.focusPlaceholder") + "\n" + contextText, disabled: archived || !!runningJob,
             onChange: event => setFocus(event.target.value),
           }),
-          h("div", { className: "ns-ai-actions" },
-            h("div", { className: "ns-ai-target" },
-              h(NsSelect, {
-                id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
-                "aria-label": t("chapters.targetWords"),
-                onChange: event => setTargetWords(Number(event.target.value)),
-              }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
-            h("div", { className: "ns-ai-controls" },
-              h(Button, {
-                tone: "primary", icon: "sparkles", onClick: requestGeneration, disabled: !canGenerate, title: generationTitle,
-              }, runningJob ? t("chapters.generatingContent") : t("chapters.generateContent")))),
           dirtyProse || autoSaving ? h("p", { className: "ns-gen-hint" }, autoBlockText) : null,
           modelsLoading ? h("p", { className: "ns-gen-hint" }, t("model.loading")) : (!models || !models.available || !chosenModel) ? h("p", { className: "ns-inline-warn" }, t("chapters.noModel")) : null,
           runningJob ? h("div", { className: "ns-gen-progress", role: "status", "aria-live": "polite" },
@@ -2565,7 +2555,19 @@ window.__ModuleLoader__.load({
             h(IconButton, {
               label: t("common.close"), icon: "close", size: "sm",
               onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
-            })) : null);
+            })) : null,
+          h("div", { className: "ns-ai-actions" },
+            h("div", { className: "ns-ai-target" },
+              h(NsSelect, {
+                id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
+                "aria-label": t("chapters.targetWords"),
+                onChange: event => setTargetWords(Number(event.target.value)),
+              }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
+            h("div", { className: "ns-ai-controls" },
+              h(Button, {
+                tone: "primary", icon: "sparkles", className: "ns-ai-generate",
+                onClick: requestGeneration, disabled: !canGenerate, title: generationTitle,
+              }, runningJob ? t("chapters.generatingContent") : t("chapters.generateContent")))));
       }
 
       return h(React.Fragment, null,
