@@ -237,6 +237,7 @@ window.__ModuleLoader__.load({
       "books.new": ["新建书籍", "New book"],
       "books.newHint": ["把下一段故事放进一个新世界。", "Start another story in a new world."],
       "books.enter": ["进入总览", "Open overview"],
+      "books.openNamed": ["进入《{title}》的总览", "Open the overview of “{title}”"],
       "books.edit": ["编辑书籍", "Edit book"],
       "books.delete": ["删除书籍", "Delete book"],
       "books.deleteTitle": ["删除书籍", "Delete book"],
@@ -765,21 +766,25 @@ window.__ModuleLoader__.load({
 .ns-error-panel { max-width: 560px; margin: 10vh auto 0; text-align: center; padding: 32px; }
 .ns-error-panel .ns-empty-title { color: var(--ns-text); }
 .ns-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-.ns-book-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
-.ns-book-card:hover { border-color: var(--ns-border-strong); transform: translateY(-1px); box-shadow: 0 8px 28px color-mix(in srgb, var(--ns-text) 7%, transparent); }
+.ns-book-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; cursor: pointer; transition: background-color 170ms ease, border-color 170ms ease, color 170ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.ns-book-card:hover, .ns-book-card:focus-within { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-surface) 93%, var(--ns-accent)); transform: translateY(-1px); box-shadow: 0 10px 30px color-mix(in srgb, var(--ns-accent) 12%, transparent); }
+.ns-book-card:hover .ns-book-title, .ns-book-card:focus-within .ns-book-title { color: var(--ns-accent); }
+.ns-book-open { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: transparent; color: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.ns-book-open:focus-visible { outline: 2px solid var(--ns-accent); outline-offset: -2px; }
 .ns-book-top { display: flex; gap: 14px; padding: 18px 18px 12px; }
 .ns-book-cover { flex: none; width: 82px; height: 112px; border-radius: 5px 10px 10px 5px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: linear-gradient(150deg, var(--ns-surface-2), var(--ns-bg)); border: 1px solid var(--ns-border-strong); box-shadow: 3px 4px 0 color-mix(in srgb, var(--ns-border-strong) 50%, transparent); }
 .ns-book-cover::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--ns-accent) 35%, transparent); }
 .ns-book-cover-glyph { font-family: inherit; font-size: 32px; line-height: 1; color: var(--ns-accent); opacity: 0.92; padding-left: 8px; }
 .ns-book-cover-rule { position: absolute; right: 11px; top: 14px; bottom: 14px; width: 1px; background: var(--ns-border-strong); opacity: 0.55; }
 .ns-book-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.ns-book-title { margin: 0; padding-right: 32px; font-family: inherit; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-book-title { margin: 0; padding-right: 32px; font-family: inherit; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; transition: color 170ms ease; }
 .ns-book-delete { position: absolute; top: 10px; right: 10px; z-index: 2; }
 .ns-book-author { color: var(--ns-muted); font-size: 12px; }
 .ns-book-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .ns-book-logline { color: var(--ns-muted); font-size: 12px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
 .ns-book-stats { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 10px 18px 0; color: var(--ns-muted); font-size: 11px; }
 .ns-book-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 18px 16px; margin-top: auto; }
+.ns-book-actions > .ns-btn { position: relative; z-index: 2; }
 .ns-hero { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 34px); border: 0; border-radius: 22px; background: radial-gradient(110% 150% at 100% 0%, color-mix(in srgb, var(--ns-accent) 20%, transparent), transparent 58%), linear-gradient(135deg, var(--ns-surface), color-mix(in srgb, var(--ns-accent) 7%, var(--ns-surface))); }
 .ns-hero::after { content: ""; position: absolute; right: -46px; bottom: -70px; width: 230px; height: 230px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ns-accent) 25%, transparent); pointer-events: none; }
 .ns-hero-inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 30px; }
@@ -876,7 +881,7 @@ window.__ModuleLoader__.load({
 .ns-details[open] summary::before { transform: rotate(90deg); }
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 280px minmax(0, 1fr) minmax(320px, 360px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
+.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 290px minmax(0, 1fr) minmax(330px, 370px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
 .ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 0; border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
@@ -942,7 +947,7 @@ window.__ModuleLoader__.load({
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
 .ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 0; border-radius: 15px; background: var(--ns-surface); box-shadow: none; }
-.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.75; letter-spacing: 0.015em; }
+.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; color: color-mix(in srgb, var(--ns-text) 90%, var(--ns-surface)); font-size: 16px; line-height: 1.75; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-save-state { position: absolute; top: 10px; left: 12px; z-index: 3; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-success); pointer-events: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .ns-save-state-idle { color: var(--ns-idle); opacity: 0.7; }
@@ -1084,13 +1089,13 @@ window.__ModuleLoader__.load({
 @keyframes ns-breathe { 0%, 100% { transform: translateY(0); opacity: 0.8; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes ns-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1260px) {
-  .ns-chapter-layout { grid-template-columns: 260px minmax(0, 1fr) minmax(300px, 340px); }
+  .ns-chapter-layout { grid-template-columns: 270px minmax(0, 1fr) minmax(310px, 350px); }
 }
 @media (max-width: 1020px) {
   .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-scroll-chapter { overflow-y: auto; }
-  .ns-chapter-layout { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
+  .ns-chapter-layout { grid-template-columns: 290px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
   .ns-chapter-versions .ns-version-pane { flex: none; max-height: 360px; }
   .ns-chapter-versions .ns-ai-panel { flex: none; }
@@ -1168,20 +1173,18 @@ window.__ModuleLoader__.load({
     }
 
     function BookBreadcrumb({ t, book, page, onShelf, onOverview }) {
-      const compact = page === "overview";
-      const iconSize = compact ? 22 : 26;
       const showBook = page !== "overview";
-      return h("nav", { className: "ns-breadcrumb" + (compact ? " ns-breadcrumb-compact" : ""), "aria-label": t("app.navAria") },
+      return h("nav", { className: "ns-breadcrumb ns-breadcrumb-compact", "aria-label": t("app.navAria") },
         h("button", {
           type: "button", className: "ns-crumb-link", onClick: onShelf, title: t("nav.backToShelf"),
-        }, h(Icon, { name: "arrowLeft", size: iconSize }), t("tabs.books")),
+        }, h(Icon, { name: "arrowLeft", size: 22 }), t("tabs.books")),
         h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
         showBook ? h("button", {
           type: "button", className: "ns-crumb-link", onClick: onOverview, title: t("nav.backToOverview"),
-        }, h(Icon, { name: "overview", size: iconSize }), book.title) : null,
+        }, h(Icon, { name: "overview", size: 22 }), book.title) : null,
         showBook ? h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/") : null,
         h("span", { className: "ns-crumb-current", "aria-current": "page" },
-          h(Icon, { name: page, size: iconSize }), t("tabs." + page)));
+          h(Icon, { name: page, size: 22 }), t("tabs." + page)));
     }
 
     function EmptyState({ icon = "sparkles", title, desc, action, large = false }) {
@@ -1575,6 +1578,11 @@ window.__ModuleLoader__.load({
                 const metrics = bookMetrics(data, book.id);
                 const glyph = Array.from(String(book.title || "").trim())[0] || "·";
                 return h("article", { key: book.id, className: "ns-book-card" },
+                  h("button", {
+                    type: "button", className: "ns-book-open",
+                    "aria-label": t("books.openNamed", { title: book.title }),
+                    onClick: () => onSelect(book.id),
+                  }),
                   h("div", { className: "ns-book-top" },
                     h("div", { className: "ns-book-cover", "aria-hidden": "true" },
                       h("span", { className: "ns-book-cover-glyph" }, glyph),
