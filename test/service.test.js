@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { FakeLlm, makeService, seedBook, readZipEntries, request } from './helpers.js'
+import { FakeLlm, makeService, seedBook, readZipEntries, request, novelBody } from './helpers.js'
 import { NovelStudioService } from '../lib/service.js'
 import { createNovelStudioHandler } from '../lib/http.js'
 import { buildContentPrompt } from '../lib/prompts.js'
@@ -102,6 +102,8 @@ test('prose prompts carry the full active context, current prose, AI prompt, and
   assert.match(prompt.user, /第 2 章《潮声》\n    章节大纲：（未填写）/)
   assert.match(prompt.user, /【当前章节大纲】\n（未填写）/)
   assert.match(prompt.user, /【任务模式】\n生成新正文/)
+  assert.match(prompt.system, /由 <novel_body> 开头、以 <\/novel_body> 结尾/)
+  assert.match(prompt.user, /<novel_body> 与 <\/novel_body> 之间/)
   assert.doesNotMatch(prompt.user, /【参考版本：/)
   assert.equal(prompt.referenceVersion, null)
   assert.equal(prompt.taskMode, 'generate')
@@ -136,7 +138,7 @@ test('prose prompts carry the full active context, current prose, AI prompt, and
 })
 
 test('prose generation can select a reference version, include full book outlines, and polish current prose', async () => {
-  const llm = new FakeLlm({ respond: () => ({ text: '优化节奏后的完整正文。', finish: 'stop' }) })
+  const llm = new FakeLlm({ respond: () => ({ text: novelBody('优化节奏后的完整正文。'), finish: 'stop' }) })
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
@@ -169,6 +171,8 @@ test('prose generation can select a reference version, include full book outline
   assert.match(prompt.user, /参考版本全文：定稿里写了雾中的对峙。/)
   assert.match(prompt.user, /【AI 提示词】\n按参考版本优化节奏，故事内容不要变化。/)
   assert.match(prompt.user, /【任务模式】\n润色\/优化节奏/)
+  assert.match(prompt.system, /由 <novel_body> 开头、以 <\/novel_body> 结尾/)
+  assert.match(prompt.user, /<novel_body> 与 <\/novel_body> 之间/)
   assert.match(prompt.system, /尽量保持既有事实、人物行为与关系、事件顺序、情节结果和结尾含义不变/)
   assert.doesNotMatch(prompt.user, /归档章节大纲不应发送/)
   assert.equal(prompt.taskMode, 'polish')
@@ -203,6 +207,71 @@ test('prose generation can select a reference version, include full book outline
   const emptyChapter = await service.createChapter({ bookId: seeded.book.id, title: '空白章' })
   await assert.rejects(service.generateContent(emptyChapter.id, { taskMode: 'polish' }), /正文为空，无法润色/)
   assert.equal(llm.prompts.length, promptsBeforeInvalid, 'invalid reference or task requests must not call the model')
+})
+
+test('content generation extracts only the tagged body and leaves malformed output unsaved for review', async () => {
+  let mode = 'valid'
+  const missingRaw = '以下是正文：\n没有正文标签的正文。\n写作说明：请审阅。'
+  const multipleRaw = '<novel_body>第一段</novel_body>\n<novel_body>第二段</novel_body>'
+  const unclosedRaw = '前言<novel_body>未闭合正文'
+  const llm = new FakeLlm({
+    respond: () => {
+      if (mode === 'missing') return { text: missingRaw, finish: 'stop' }
+      if (mode === 'multiple') return { text: multipleRaw, finish: 'stop' }
+      if (mode === 'unclosed') return { text: unclosedRaw, finish: 'stop' }
+      return {
+        text: '以下是额外说明。\n<novel_body>\n正文第一段。\n\n正文第二段。\n</novel_body>\n以上为生成结果。',
+        finish: 'stop',
+      }
+    },
+  })
+  const { service } = makeService({ llm })
+  const seeded = await seedBook(service)
+  const cid = seeded.chapter1.id
+  await service.autosaveProse(cid, { content: '当前正文。' })
+
+  const valid = await service.generateContent(cid, { focus: '测试正文提取。' })
+  assert.equal(valid.content, '正文第一段。\n\n正文第二段。')
+  assert.equal(valid.version.content, '正文第一段。\n\n正文第二段。')
+  assert.equal(valid.version.origin, 'ai')
+  assert.equal(valid.chapter.proseContent, '当前正文。')
+  let state = await service.listState()
+  assert.equal(state.chapterVersions.length, 1)
+  assert.equal(state.chapterVersions.some(item => /额外说明|以上为生成结果/.test(item.content)), false, 'text outside the body tags must not enter a version')
+
+  for (const issueMode of ['missing', 'multiple', 'unclosed']) {
+    mode = issueMode
+    const bad = await service.generateContent(cid, { focus: '测试正文提取。' })
+    assert.equal(bad.content, null)
+    assert.equal(bad.version, null)
+    assert.equal(bad.formatError.code, 'content_format')
+    assert.match(bad.formatError.message, /^生成结果格式异常：/)
+    assert.equal(bad.rawContent, { missing: missingRaw, multiple: multipleRaw, unclosed: unclosedRaw }[issueMode])
+    state = await service.listState()
+    assert.equal(state.chapterVersions.length, 1, 'malformed output must not create a version')
+    assert.equal(state.chapters.find(item => item.id === cid).proseContent, '当前正文。')
+  }
+  assert.equal(state.chapterVersions.some(item => item.content.includes('没有正文标签') || item.content.includes('第一段</novel_body>')), false)
+  assert.equal(JSON.stringify(await service.backup()).includes('没有正文标签的正文'), false, 'unsaved raw output must stay out of stored data and backups')
+
+  const rawSaved = await service.saveRawAiVersion(cid, {
+    content: missingRaw,
+    focus: '测试正文提取。',
+    provider: 'fake-provider',
+    model: 'fake-chat',
+  })
+  assert.equal(rawSaved.version.content, missingRaw, 'explicit use-full should preserve the complete raw response')
+  assert.equal(rawSaved.version.origin, 'ai')
+  assert.equal(rawSaved.version.instruction, '测试正文提取。')
+  assert.equal(rawSaved.version.provider, 'fake-provider')
+  assert.equal(rawSaved.chapter.proseContent, '当前正文。')
+  state = await service.listState()
+  assert.equal(state.chapterVersions.length, 2)
+  assert.equal(state.chapterVersions.find(item => item.id === rawSaved.version.id).content, missingRaw)
+  await assert.rejects(service.saveRawAiVersion(cid, { content: '   ' }), /不能为空/)
+
+  await service.updateChapter(cid, { archived: true })
+  await assert.rejects(service.saveRawAiVersion(cid, { content: missingRaw }), /已归档/)
 })
 
 test('prose auto-save updates current prose without creating any version', async () => {
@@ -781,7 +850,7 @@ test('chapter insertion and renumbering refuses cross-volume targets and roll ba
 test('AI generation appends an incrementing version and leaves current prose untouched', async () => {
   const texts = ['第一次 AI 正文。', '第二次 AI 正文。', '第二章第一次 AI 正文。']
   let call = 0
-  const llm = new FakeLlm({ respond: () => ({ text: texts[Math.min(call++, texts.length - 1)], finish: 'stop' }) })
+  const llm = new FakeLlm({ respond: () => ({ text: novelBody(texts[Math.min(call++, texts.length - 1)]), finish: 'stop' }) })
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
@@ -831,7 +900,7 @@ test('a model that emits completed text blocks yields one complete version', asy
     respond: () => ({
       chunks: [
         { type: 'block-start', index: 0, blockType: 'text' },
-        { type: 'block-end', index: 0, block: { type: 'text', text: '仅通过 block-end 返回的完整正文。' } },
+        { type: 'block-end', index: 0, block: { type: 'text', text: novelBody('仅通过 block-end 返回的完整正文。') } },
         { type: 'finish', reason: { kind: 'stop' } },
       ],
     }),
@@ -847,7 +916,7 @@ test('a model that emits completed text blocks yields one complete version', asy
 test('AI generation creates version 1 after all snapshots are deleted without replacing current prose', async () => {
   const texts = ['第一版 AI 正文。', '删空版本后的 AI 正文。']
   let call = 0
-  const llm = new FakeLlm({ respond: () => ({ text: texts[Math.min(call++, texts.length - 1)], finish: 'stop' }) })
+  const llm = new FakeLlm({ respond: () => ({ text: novelBody(texts[Math.min(call++, texts.length - 1)]), finish: 'stop' }) })
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
@@ -870,7 +939,7 @@ test('failed or truncated generation leaves current prose and every existing ver
     respond: () => {
       if (mode === 'truncated') return { text: '不完整正文', finish: 'max-tokens' }
       if (mode === 'throw') return { throw: 'network down' }
-      return { text: '完整的新正文。', finish: 'stop' }
+      return { text: novelBody('完整的新正文。'), finish: 'stop' }
     },
   })
   const { service } = makeService({ llm })
@@ -910,7 +979,7 @@ test('failed or truncated generation leaves current prose and every existing ver
 })
 
 test('backup retains every table, legacy outlines stay stored but hidden, and foreign versions are refused', async () => {
-  const llm = new FakeLlm({ respond: ({ messages }) => ({ text: messages[0].content[0].text.includes('【当前正文】') ? '备份测试正文。' : '旧大纲。', finish: 'stop' }) })
+  const llm = new FakeLlm({ respond: ({ messages }) => ({ text: messages[0].content[0].text.includes('【当前正文】') ? novelBody('备份测试正文。') : '旧大纲。', finish: 'stop' }) })
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const legacyOutline = await service.saveOutlineVersion(seeded.chapter1.id, { content: '仍然保留在备份中的旧大纲。' })

@@ -55,10 +55,13 @@ export class FakeLlm {
     this.models = models
     this.calls = []
     this.prompts = []
-    this.respond = respond ?? ((options) => ({
-      text: `FAKE OUTPUT\n${options.system.includes('章节大纲') ? 'outline body' : 'chapter body'}`,
-      finish: 'stop',
-    }))
+    this.respond = respond ?? ((options) => {
+      const body = options.system.includes('<novel_body>') ? 'chapter body' : 'outline body'
+      return {
+        text: options.system.includes('<novel_body>') ? novelBody(body) : `FAKE OUTPUT\n${body}`,
+        finish: 'stop',
+      }
+    })
   }
 
   async listProviders() {
@@ -95,6 +98,10 @@ export class FakeLlm {
       yield { type: 'finish', reason: { kind: 'error', failure: { message: error.message, code: 'fake' } } }
     }
   }
+}
+
+export function novelBody(text) {
+  return `<novel_body>\n${text}\n</novel_body>`
 }
 
 export class FakeOffice {

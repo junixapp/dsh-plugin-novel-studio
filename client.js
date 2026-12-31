@@ -242,6 +242,7 @@ window.__ModuleLoader__.load({
       "toast.versionLineCopyFailed": ["复制失败，请手动选择该行内容复制。", "Copy failed. Select the line and copy it manually."],
       "toast.proseLineReplaced": ["已将正文第 {n} 行替换为版本内容。", "Replaced prose line {n} with the version content."],
       "toast.proseLineUndone": ["已撤销对正文第 {n} 行的替换。", "Undid the replacement of prose line {n}."],
+      "toast.rawAiVersionSaved": ["已将完整原始返回保存为 AI 版本。", "Saved the complete raw response as an AI version."],
       "toast.volumeCreated": ["已新建卷。", "Volume created."],
       "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
@@ -398,6 +399,10 @@ window.__ModuleLoader__.load({
       "chapters.taskPolish": ["润色/优化节奏", "Polish / optimize pacing"],
       "chapters.model": ["模型", "Model"],
       "chapters.polishEmpty": ["当前正文为空，无法润色。", "Current prose is empty, so there is nothing to polish."],
+      "chapters.rawPreviewTitle": ["原始返回预览（尚未保存为版本）", "Raw response preview (not saved as a version yet)"],
+      "chapters.rawPreviewHint": ["生成结果缺少唯一、闭合的正文标签。标签外内容不会进入版本。重试会按当前设置重新生成；使用全文会把包含标签外内容的完整原始返回保存为 AI 版本。", "The result is missing a single closed body block. Text outside the tags is not included. Retry regenerates with the current settings; Use full response saves the complete raw output, including text outside the tags, as an AI version."],
+      "chapters.retryGeneration": ["重试生成", "Retry generation"],
+      "chapters.useRawGeneration": ["使用全文", "Use full response"],
       "chapters.generatingContent": ["正在生成正文…", "Generating prose…"],
       "chapters.elapsed": ["已用时 {seconds} 秒", "{seconds}s elapsed"],
       "chapters.generationSlow": ["模型仍在写作。完成后会新增一个版本，不会修改当前正文。", "The model is still writing. A new version will be added when complete; current prose is not changed."],
@@ -1184,6 +1189,12 @@ window.__ModuleLoader__.load({
 .ns-progress-track { height: 4px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent) 17%, var(--ns-surface-2)); }
 .ns-progress-bar { height: 100%; width: 36%; border-radius: inherit; background: var(--ns-accent); animation: ns-slide 1.45s ease-in-out infinite; }
 .ns-progress-note { margin: 8px 0 0; color: var(--ns-muted); font-size: 11px; line-height: 1.65; }
+.ns-gen-format { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; padding: 10px; border: 1px solid var(--ns-border-strong); border-radius: 10px; background: color-mix(in srgb, var(--ns-surface-2) 34%, var(--ns-surface)); }
+.ns-gen-format-title { color: var(--ns-text); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.ns-gen-format-hint { margin: 0; color: var(--ns-muted); font-size: 11px; line-height: 1.65; }
+.ns-gen-raw-preview { margin: 0; max-height: 190px; overflow: auto; padding: 9px 10px; border-radius: 8px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ns-gen-format-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ns-gen-format-actions .ns-btn { flex: none; }
 .ns-editor-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 9px; animation: ns-panel-in 260ms cubic-bezier(0.22, 0.8, 0.24, 1) both; }
 .ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
@@ -2432,6 +2443,7 @@ window.__ModuleLoader__.load({
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
       const jobError = job && !job.running && job.error ? job.error : "";
+      const rawPreview = job && !job.running && job.rawContent ? String(job.rawContent) : "";
       const runningJobStart = runningJob ? runningJob.startedAt : null;
 
       useEffect(() => {
@@ -3342,6 +3354,42 @@ window.__ModuleLoader__.load({
         void launchGeneration();
       }
 
+      async function saveRawGeneration() {
+        if (!selected || !job || !rawPreview || versionBusy || compareMode) return;
+        const chapterId = selected.id;
+        const request = job.request || {};
+        setVersionBusy(true);
+        try {
+          const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/ai-raw-content", {
+            method: "POST",
+            body: {
+              content: rawPreview,
+              focus: request.focus || "",
+              provider: request.provider || "",
+              model: request.model || "",
+            },
+          });
+          notifyDataChanged();
+          await refresh(true);
+          if (mountedRef.current && selectedIdRef.current === chapterId && result && result.version) {
+            const kind = editorDraftKind(result.version.id);
+            selectedVersionIdRef.current = result.version.id;
+            setSelectedVersionId(result.version.id);
+            setPending(null);
+            setAutoSaveStatus({ chapterId, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
+            setEditorActionsOpen(false);
+          }
+          if (mountedRef.current && selectedIdRef.current === chapterId && typeof onDismissGenerationError === "function") {
+            onDismissGenerationError(chapterId);
+          }
+          notify(t("toast.rawAiVersionSaved"), "success");
+        } catch (error) {
+          notify(errorText(t, error), "error");
+        } finally {
+          if (mountedRef.current) setVersionBusy(false);
+        }
+      }
+
       async function exportChapter(format) {
         if (!selected || !canExport) return;
         setExporting(format);
@@ -3644,6 +3692,23 @@ window.__ModuleLoader__.load({
               label: t("common.close"), icon: "close", size: "sm",
               onClick: () => onDismissGenerationError && onDismissGenerationError(selected.id),
             })) : null,
+          rawPreview ? h("div", {
+            className: "ns-gen-format", role: "region", "aria-label": t("chapters.rawPreviewTitle"),
+          },
+            h("span", { className: "ns-gen-format-title" }, t("chapters.rawPreviewTitle")),
+            h("p", { className: "ns-gen-format-hint" }, t("chapters.rawPreviewHint")),
+            h("pre", {
+              className: "ns-gen-raw-preview", tabIndex: 0, "aria-label": t("chapters.rawPreviewTitle"),
+            }, rawPreview),
+            h("div", { className: "ns-gen-format-actions" },
+              h(Button, {
+                size: "sm", icon: "sparkles", disabled: !canGenerate || versionBusy,
+                onClick: requestGeneration,
+              }, t("chapters.retryGeneration")),
+              h(Button, {
+                size: "sm", icon: "save", disabled: archived || versionBusy || compareMode,
+                onClick: () => void saveRawGeneration(),
+              }, t("chapters.useRawGeneration")))) : null,
           h("div", { className: "ns-ai-actions" },
             h("div", { className: "ns-ai-target" },
               h(NsSelect, {
@@ -4326,7 +4391,7 @@ window.__ModuleLoader__.load({
       async function startGeneration(chapterId, params) {
         const existing = GENERATION_JOBS.get(chapterId);
         if (existing && existing.running) return;
-        const job = { chapterId, startedAt: Date.now(), running: true, error: "" };
+        const job = { chapterId, startedAt: Date.now(), running: true, error: "", request: { ...params } };
         GENERATION_JOBS.set(chapterId, job);
         notifyGenerationListeners();
         try {
@@ -4335,6 +4400,17 @@ window.__ModuleLoader__.load({
             referenceVersionId: params.referenceVersionId || null, taskMode: params.taskMode || "generate",
           };
           const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/generate-content", { method: "POST", body });
+          if (result && result.formatError) {
+            if (GENERATION_JOBS.get(chapterId) === job) {
+              job.running = false;
+              job.error = result.formatError.message;
+              job.formatError = result.formatError;
+              job.rawContent = result.rawContent;
+              notifyGenerationListeners();
+            }
+            notify(result.formatError.message, "error");
+            return result;
+          }
           await refresh();
           notifyDataChanged();
           notifyNotice(t("toast.generatedProse"), "success");
