@@ -348,12 +348,12 @@ window.__ModuleLoader__.load({
       "chapters.compareTitle": ["正在对比：正文 ↔ {version}", "Comparing: Prose ↔ {version}"],
       "chapters.compareViewLabel": ["正文与版本对比", "Comparison of prose and a version"],
       "chapters.compareLeftTitle": ["当前正文", "Current prose"],
+      "chapters.compareColumnTitle": ["{name}（{count} 行）", "{name} ({count} lines)"],
       "chapters.compareTemporary": ["有未保存的对比修改", "Unsaved comparison changes"],
       "chapters.compareOptions": ["空白比对选项", "Whitespace comparison options"],
       "chapters.compareIgnoreTrailing": ["忽略行尾空白", "Ignore trailing whitespace"],
       "chapters.compareTabsAsSpaces": ["Tab 视为 4 个空格", "Treat tabs as 4 spaces"],
       "chapters.exitCompare": ["退出对比模式", "Exit comparison mode"],
-      "chapters.compareLineCounts": ["正文 {prose} 行 · 版本 {version} 行", "Prose: {prose} lines · Version: {version} lines"],
       "chapters.compareEmptyLine": ["（空行）", "(empty line)"],
       "chapters.compareMissingLine": ["（无此行）", "(no line)"],
       "chapters.compareUndo": ["撤销（{count}）", "Undo ({count})"],
@@ -1379,17 +1379,15 @@ window.__ModuleLoader__.load({
 .ns-compare-locked button, .ns-compare-locked input, .ns-compare-locked textarea, .ns-compare-locked select { cursor: not-allowed; }
 .ns-compare-overlay { position: absolute; inset: 0; z-index: 50; display: flex; min-width: 0; min-height: 0; overflow: hidden; border-radius: 18px; background: color-mix(in srgb, var(--ns-bg) 84%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .ns-compare-panel { width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--ns-border-strong); border-radius: 18px; background: color-mix(in srgb, var(--ns-surface) 92%, transparent); box-shadow: var(--ns-shadow); }
-.ns-compare-topbar { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 18px 10px; }
-.ns-compare-heading { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.ns-compare-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--ns-text); overflow-wrap: anywhere; }
-.ns-compare-meta { margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
-.ns-compare-options { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 4px; }
+.ns-compare-topbar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 6px 14px; padding: 16px 18px 10px; }
+.ns-compare-title { grid-column: 2; grid-row: 1; margin: 0; font-family: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--ns-text); text-align: center; overflow-wrap: anywhere; }
+.ns-compare-options { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 5px 14px; }
 .ns-compare-option { display: inline-flex; align-items: center; gap: 5px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; cursor: pointer; user-select: none; }
 .ns-compare-option input { margin: 0; accent-color: var(--ns-accent); }
-.ns-compare-dirty { align-self: flex-start; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; }
-.ns-compare-undo-btn { flex: none; }
+.ns-compare-dirty { grid-column: 1 / -1; justify-self: start; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; }
+.ns-compare-undo-btn { grid-column: 3; grid-row: 1; align-self: start; justify-self: end; flex: none; }
 .ns-compare-columns { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 14px 7px; }
-.ns-compare-column-title { min-width: 0; padding: 0 10px; color: var(--ns-muted); font-size: 11px; line-height: 1.6; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-compare-column-title { min-width: 0; padding: 0 10px; color: var(--ns-muted); font-size: 11px; line-height: 1.6; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-compare-column-title:last-child { color: var(--ns-accent); }
 .ns-compare-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 14px 12px; display: flex; flex-direction: column; gap: 4px; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .ns-compare-row { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
@@ -3616,33 +3614,30 @@ window.__ModuleLoader__.load({
         },
           h("div", { className: "ns-compare-panel" },
             h("div", { className: "ns-compare-topbar" },
-              h("div", { className: "ns-compare-heading" },
-                h("h3", { className: "ns-compare-title" }, t("chapters.compareTitle", { version: compareVersionName })),
-                h("p", { className: "ns-compare-meta" },
-                  t("chapters.compareLineCounts", { prose: compareData.leftCount, version: compareData.rightCount })),
-                h("div", { className: "ns-compare-options", role: "group", "aria-label": t("chapters.compareOptions") },
-                  h("label", { className: "ns-compare-option" },
-                    h("input", {
-                      type: "checkbox", checked: compareIgnoreTrailing,
-                      onChange: event => setCompareIgnoreTrailing(event.target.checked),
-                    }),
-                    h("span", null, t("chapters.compareIgnoreTrailing"))),
-                  h("label", { className: "ns-compare-option" },
-                    h("input", {
-                      type: "checkbox", checked: compareTabsAsSpaces,
-                      onChange: event => setCompareTabsAsSpaces(event.target.checked),
-                    }),
-                    h("span", null, t("chapters.compareTabsAsSpaces")))),
-                compareDirty ? h("span", { className: "ns-compare-dirty", role: "status" }, t("chapters.compareTemporary")) : null),
+              h("h3", { className: "ns-compare-title" }, t("chapters.compareTitle", { version: compareVersionName })),
               h(Button, {
                 size: "sm", icon: "history", className: "ns-compare-undo-btn",
                 disabled: archived || compareHistory.length === 0,
                 title: t("chapters.compareUndoTitle", { count: compareHistory.length }),
                 onClick: undoCompareChange,
-              }, t("chapters.compareUndo", { count: compareHistory.length }))),
+              }, t("chapters.compareUndo", { count: compareHistory.length })),
+              h("div", { className: "ns-compare-options", role: "group", "aria-label": t("chapters.compareOptions") },
+                h("label", { className: "ns-compare-option" },
+                  h("input", {
+                    type: "checkbox", checked: compareIgnoreTrailing,
+                    onChange: event => setCompareIgnoreTrailing(event.target.checked),
+                  }),
+                  h("span", null, t("chapters.compareIgnoreTrailing"))),
+                h("label", { className: "ns-compare-option" },
+                  h("input", {
+                    type: "checkbox", checked: compareTabsAsSpaces,
+                    onChange: event => setCompareTabsAsSpaces(event.target.checked),
+                  }),
+                  h("span", null, t("chapters.compareTabsAsSpaces")))),
+              compareDirty ? h("span", { className: "ns-compare-dirty", role: "status" }, t("chapters.compareTemporary")) : null),
             h("div", { className: "ns-compare-columns" },
-              h("span", { className: "ns-compare-column-title" }, t("chapters.compareLeftTitle")),
-              h("span", { className: "ns-compare-column-title", title: compareVersionName }, compareVersionName)),
+              h("span", { className: "ns-compare-column-title" }, t("chapters.compareColumnTitle", { name: t("chapters.compareLeftTitle"), count: compareData.leftCount })),
+              h("span", { className: "ns-compare-column-title", title: compareVersionName }, t("chapters.compareColumnTitle", { name: compareVersionName, count: compareData.rightCount }))),
             h("div", {
               className: "ns-compare-scroll", tabIndex: 0, "aria-label": t("chapters.compareViewLabel"),
             }, compareVisibleRows.map(row => {
