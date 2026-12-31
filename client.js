@@ -238,8 +238,16 @@ window.__ModuleLoader__.load({
       "books.newHint": ["把下一段故事放进一个新世界。", "Start another story in a new world."],
       "books.enter": ["进入总览", "Open overview"],
       "books.edit": ["编辑书籍", "Edit book"],
+      "books.delete": ["删除书籍", "Delete book"],
+      "books.deleteTitle": ["删除书籍", "Delete book"],
+      "books.deleteConfirm": ["确认删除《{title}》？该书的卷、世界观、人物、关系与故事线将一并移除，且无法恢复。", "Delete “{title}”? Its volumes, world entries, characters, relationships, and storylines will be permanently removed."],
+      "books.deleteAction": ["确认删除", "Delete book"],
+      "books.deleteBlockedTitle": ["无法删除书籍", "Cannot delete book"],
+      "books.deleteBlocked": ["《{title}》的章节数为 {count}。只有章节数量为 0 时才能删除。", "“{title}” has a chapter count of {count}. A book can only be deleted when it has no chapters."],
+      "books.deleteBlockedAction": ["知道了", "Got it"],
+      "books.deleted": ["已删除《{title}》。", "Deleted “{title}”."],
       "books.noBooksTitle": ["让第一本书开始存在", "Bring your first book into being"],
-      "books.noBooksDesc": ["先建一本书，再逐步添加人物、世界观与章节。这里没有“删除书籍”这个按钮。", "Start with a book, then add characters, a world, and chapters. There is no delete-book button here."],
+      "books.noBooksDesc": ["先建一本书，再逐步添加人物、世界观与章节。没有章节的书籍可以从书架中删除。", "Start with a book, then add characters, a world, and chapters. Books without chapters can be deleted from the bookshelf."],
       "books.count": ["{count} 本书", "{count} books"],
       "books.statsChapters": ["{count} 章", "{count} chapters"],
       "books.statsWorld": ["{count} 条世界观", "{count} world entries"],
@@ -757,7 +765,7 @@ window.__ModuleLoader__.load({
 .ns-error-panel { max-width: 560px; margin: 10vh auto 0; text-align: center; padding: 32px; }
 .ns-error-panel .ns-empty-title { color: var(--ns-text); }
 .ns-shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
-.ns-book-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
+.ns-book-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: var(--ns-surface); border: 1px solid var(--ns-border); min-height: 100%; transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease; }
 .ns-book-card:hover { border-color: var(--ns-border-strong); transform: translateY(-1px); box-shadow: 0 8px 28px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-book-top { display: flex; gap: 14px; padding: 18px 18px 12px; }
 .ns-book-cover { flex: none; width: 82px; height: 112px; border-radius: 5px 10px 10px 5px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; background: linear-gradient(150deg, var(--ns-surface-2), var(--ns-bg)); border: 1px solid var(--ns-border-strong); box-shadow: 3px 4px 0 color-mix(in srgb, var(--ns-border-strong) 50%, transparent); }
@@ -765,7 +773,8 @@ window.__ModuleLoader__.load({
 .ns-book-cover-glyph { font-family: inherit; font-size: 32px; line-height: 1; color: var(--ns-accent); opacity: 0.92; padding-left: 8px; }
 .ns-book-cover-rule { position: absolute; right: 11px; top: 14px; bottom: 14px; width: 1px; background: var(--ns-border-strong); opacity: 0.55; }
 .ns-book-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.ns-book-title { margin: 0; font-family: inherit; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-book-title { margin: 0; padding-right: 32px; font-family: inherit; font-size: 19px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.ns-book-delete { position: absolute; top: 10px; right: 10px; z-index: 2; }
 .ns-book-author { color: var(--ns-muted); font-size: 12px; }
 .ns-book-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 .ns-book-logline { color: var(--ns-muted); font-size: 12px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
@@ -1161,16 +1170,16 @@ window.__ModuleLoader__.load({
     function BookBreadcrumb({ t, book, page, onShelf, onOverview }) {
       const compact = page === "overview";
       const iconSize = compact ? 22 : 26;
+      const showBook = page !== "overview";
       return h("nav", { className: "ns-breadcrumb" + (compact ? " ns-breadcrumb-compact" : ""), "aria-label": t("app.navAria") },
         h("button", {
           type: "button", className: "ns-crumb-link", onClick: onShelf, title: t("nav.backToShelf"),
         }, h(Icon, { name: "arrowLeft", size: iconSize }), t("tabs.books")),
         h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
-        h("button", {
-          type: "button", className: "ns-crumb-link", onClick: onOverview,
-          title: page === "overview" ? undefined : t("nav.backToOverview"),
-        }, h(Icon, { name: "overview", size: iconSize }), book.title),
-        h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/"),
+        showBook ? h("button", {
+          type: "button", className: "ns-crumb-link", onClick: onOverview, title: t("nav.backToOverview"),
+        }, h(Icon, { name: "overview", size: iconSize }), book.title) : null,
+        showBook ? h("span", { className: "ns-crumb-sep", "aria-hidden": "true" }, "/") : null,
         h("span", { className: "ns-crumb-current", "aria-current": "page" },
           h(Icon, { name: page, size: iconSize }), t("tabs." + page)));
     }
@@ -1549,7 +1558,7 @@ window.__ModuleLoader__.load({
       };
     }
 
-    function BookShelf({ t, data, onSelect, onNewBook, onEdit }) {
+    function BookShelf({ t, data, onSelect, onNewBook, onEdit, onDelete }) {
       const books = data.books;
       return h("div", null,
         h(PageHead, {
@@ -1574,7 +1583,11 @@ window.__ModuleLoader__.load({
                       h("h3", { className: "ns-book-title" }, book.title),
                       book.genre ? h("span", { className: "ns-book-author" }, book.genre) : null,
                       h("div", { className: "ns-book-badges" },
-                        h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status))))),
+                        h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status)))),
+                    h(IconButton, {
+                      label: t("books.delete"), icon: "trash", size: "sm", tone: "ghost",
+                      className: "ns-book-delete ns-btn-danger-text", onClick: () => onDelete(book),
+                    })),
                   h("div", { className: "ns-book-stats" },
                     h("span", null, t("books.statsChapters", { count: metrics.chapters })),
                     h("span", null, t("books.statsWorld", { count: metrics.worldEntries })),
@@ -2844,6 +2857,46 @@ window.__ModuleLoader__.load({
             h("p", { className: "ns-export-note" }, h(Icon, { name: "lock", size: 14 }), t("export.note")))));
     }
 
+    function BookDeleteModal({ t, data, book, closing = false, onClose, onDeleted }) {
+      const [busy, setBusy] = useState(false);
+      const [error, setError] = useState("");
+      const chapterCount = data.chapters.filter(item => item.bookId === book.id).length;
+      const blocked = chapterCount > 0;
+
+      function close() {
+        if (!busy) onClose();
+      }
+
+      async function confirmDelete() {
+        if (busy || blocked) return;
+        setBusy(true);
+        setError("");
+        try {
+          await apiRequest("/books/" + encodeURIComponent(book.id) + "/delete", { method: "POST", body: {} });
+          onDeleted(book);
+        } catch (failure) {
+          setBusy(false);
+          setError(errorText(t, failure));
+        }
+      }
+
+      return h(Modal, {
+        title: blocked ? t("books.deleteBlockedTitle") : t("books.deleteTitle"),
+        icon: "trash", t, narrow: true, busy, closing, onClose: close,
+        footer: blocked ? [
+          h(Button, { key: "close", tone: "primary", onClick: close, "data-autofocus": "true" }, t("books.deleteBlockedAction")),
+        ] : [
+          h(Button, { key: "cancel", tone: "ghost", onClick: close, disabled: busy, "data-autofocus": "true" }, t("common.cancel")),
+          h(Button, {
+            key: "delete", tone: "danger", icon: "trash", onClick: () => void confirmDelete(), disabled: busy,
+          }, busy ? t("common.saving") : t("books.deleteAction")),
+        ],
+      },
+        h("p", { className: "ns-modal-body-copy" },
+          t(blocked ? "books.deleteBlocked" : "books.deleteConfirm", { title: book.title, count: chapterCount })),
+        error ? h("p", { className: "ns-inline-error", role: "alert" }, error) : null);
+    }
+
     function NovelStudioPage({ ctx }) {
       const t = ctx.locale.bind(NS);
       const [, bumpLocale] = React.useReducer(value => value + 1, 0);
@@ -3071,6 +3124,39 @@ window.__ModuleLoader__.load({
         await refresh();
       }
 
+      function handleBookDeleted(book) {
+        if (modalCloseTimerRef.current) {
+          window.clearTimeout(modalCloseTimerRef.current);
+          modalCloseTimerRef.current = null;
+        }
+        setModalClosing(false);
+        setModal(null);
+        dataSeqRef.current += 1;
+        setData(previous => {
+          if (!previous) return previous;
+          const owned = list => (Array.isArray(list) ? list : []).filter(item => item.bookId !== book.id);
+          return {
+            ...previous,
+            books: previous.books.filter(item => item.id !== book.id),
+            chapters: owned(previous.chapters),
+            chapterVersions: owned(previous.chapterVersions),
+            outlineVersions: owned(previous.outlineVersions),
+            volumes: owned(previous.volumes),
+            characters: owned(previous.characters),
+            relationships: owned(previous.relationships),
+            storylines: owned(previous.storylines),
+            worldEntries: owned(previous.worldEntries),
+          };
+        });
+        if (bookId === book.id) {
+          setBookId("");
+          setPage("books");
+          setJump(null);
+        }
+        notify(t("books.deleted", { title: book.title }), "success");
+        void refresh(true);
+      }
+
       async function startGeneration(chapterId, params) {
         const existing = GENERATION_JOBS.get(chapterId);
         if (existing && existing.running) return;
@@ -3156,6 +3242,7 @@ window.__ModuleLoader__.load({
         content = h(BookShelf, {
           t, data,
           onSelect: selectBook, onNewBook: () => openModal("book"), onEdit: book => openModal("book", book),
+          onDelete: book => openModal("book-delete", book),
         });
       } else if (activePage === "overview") {
         content = h(Dashboard, {
@@ -3222,10 +3309,15 @@ window.__ModuleLoader__.load({
             h("main", { className: "ns-content" },
               h("div", { key: (currentBook ? currentBook.id : "shelf") + ":" + activePage, className: "ns-page-transition" },
                 content)))),
-        modal ? h(EntityModal, {
-          key: modal.type + "-" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
-          t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
-        }) : null,
+        modal && modal.type === "book-delete"
+          ? h(BookDeleteModal, {
+              key: "book-delete-" + modal.record.id,
+              t, data, book: modal.record, closing: modalClosing, onClose: closeModalAnimated, onDeleted: handleBookDeleted,
+            })
+          : modal ? h(EntityModal, {
+              key: modal.type + "-" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
+              t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
+            }) : null,
         toast ? h("div", { className: "ns-toast" + (toast.tone === "error" ? " ns-toast-error" : ""), role: toast.tone === "error" ? "alert" : "status", "aria-live": toast.tone === "error" ? "assertive" : "polite" },
           h("span", { className: "ns-toast-dot", "aria-hidden": "true" }),
           h("span", { className: "ns-toast-message" }, toast.text)) : null);

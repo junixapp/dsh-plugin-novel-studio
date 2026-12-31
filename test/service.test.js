@@ -8,9 +8,9 @@ import { buildBookArchiveDocuments } from '../lib/book-export.js'
 import { createDocx } from '../lib/docx.js'
 import { registerNovelStudioTool } from '../lib/tool.js'
 
-test('books are persistent and intentionally have no delete operation', async () => {
+test('books persist and cannot be deleted while any chapter exists, including archived chapters', async () => {
   const { service, domain } = makeService()
-  assert.equal(service.deleteBook, undefined)
+  assert.equal(typeof service.deleteBook, 'function')
   const book = await service.createBook({ title: '初始书名', author: '甲', genre: '幻想', logline: '一句话', synopsis: '简介', tone: '克制', styleGuide: '简洁' })
   const updated = await service.updateBook(book.id, { title: '更新后的书名', action: 'delete' })
   assert.equal(updated.id, book.id)
@@ -22,6 +22,32 @@ test('books are persistent and intentionally have no delete operation', async ()
   const restarted = new NovelStudioService({ domain, config: {}, getLlm: () => undefined, getOfficeKit: () => undefined })
   assert.equal((await restarted.listState()).books[0].title, '更新后的书名')
   assert.equal((await restarted.getBookDossier(book.id)).book.id, book.id)
+
+  const chapter = await service.createChapter({ bookId: book.id, title: '保留章节' })
+  await service.updateChapter(chapter.id, { archived: true })
+  await assert.rejects(service.deleteBook(book.id), error => error.code === 'conflict' && /1 章/u.test(error.message))
+  assert.equal((await service.listState()).books.some(item => item.id === book.id), true)
+  assert.equal((await service.listState()).chapters.some(item => item.bookId === book.id), true)
+})
+
+test('books without chapters can be deleted with their related data', async () => {
+  const { service } = makeService()
+  const book = await service.createBook({ title: '待删空书' })
+  const other = await service.createBook({ title: '保留之书' })
+  const first = await service.saveCharacter({ bookId: book.id, name: '甲' })
+  const second = await service.saveCharacter({ bookId: book.id, name: '乙' })
+  await service.saveRelationship({ bookId: book.id, fromCharacterId: first.id, toCharacterId: second.id, kind: 'friend' })
+  await service.saveStoryline({ bookId: book.id, title: '空书故事线' })
+  await service.saveWorldEntry({ bookId: book.id, category: 'rule', title: '空书设定' })
+
+  assert.deepEqual(await service.deleteBook(book.id), { deletedId: book.id, title: '待删空书' })
+  const state = await service.listState()
+  assert.deepEqual(state.books.map(item => item.id), [other.id])
+  for (const name of ['characters', 'relationships', 'storylines', 'worldEntries', 'volumes', 'chapters', 'outlineVersions', 'chapterVersions']) {
+    assert.equal(state[name].some(item => item.bookId === book.id), false, name + ' should be removed with the book')
+  }
+  assert.ok(state.volumes.some(item => item.bookId === other.id), 'other books and their volumes should remain')
+  await assert.rejects(service.deleteBook(book.id), error => error.code === 'not_found')
 })
 
 test('characters, relationships, storylines and world entries validate links and archive without deleting', async () => {
@@ -710,7 +736,7 @@ test('docx generation handles blank lines, XML-sensitive text and long unicode c
   assert.ok(entries.get('[Content_Types].xml').toString('utf8').includes('word/settings.xml'))
 })
 
-test('HTTP API is owner-only and exposes current prose plus version rename and delete routes', async () => {
+test('HTTP API is owner-only and exposes current prose, book, and version deletion routes', async () => {
   const { service } = makeService()
   const handler = createNovelStudioHandler(service)
   const denied = await request(handler, { url: '/api/novel-studio/state', peer: { principal: { kind: 'guest' } } })
@@ -729,8 +755,15 @@ test('HTTP API is owner-only and exposes current prose plus version rename and d
   assert.equal(state.statusCode, 200)
   assert.equal(state.json.books.length, 1)
 
-  // Sending a `delete`-looking change through the only book write route still
-  // updates the book; it cannot remove it.
+  const emptyBookResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/books', body: { title: '待删空书' } })
+  assert.equal(emptyBookResponse.statusCode, 200)
+  const emptyBookDeleted = await request(handler, { method: 'POST', url: '/api/novel-studio/books/' + emptyBookResponse.json.id + '/delete', body: {} })
+  assert.equal(emptyBookDeleted.statusCode, 200)
+  assert.equal(emptyBookDeleted.json.deletedId, emptyBookResponse.json.id)
+  assert.equal((await service.listState()).books.length, 1)
+
+  // Sending a `delete`-looking change through the book update route still
+  // updates the book; deletion only goes through the guarded delete route.
   const attempted = await request(handler, { method: 'POST', url: '/api/novel-studio/books', body: { id: book.id, action: 'delete' } })
   assert.equal(attempted.statusCode, 200)
   assert.equal(attempted.json.id, book.id)
@@ -750,6 +783,11 @@ test('HTTP API is owner-only and exposes current prose plus version rename and d
   const chapterResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters', body: { bookId: book.id, title: '接口第一章' } })
   assert.equal(chapterResponse.statusCode, 200)
   const chapter = chapterResponse.json
+  const blockedBookDelete = await request(handler, { method: 'POST', url: '/api/novel-studio/books/' + book.id + '/delete', body: {} })
+  assert.equal(blockedBookDelete.statusCode, 409)
+  assert.equal(blockedBookDelete.json.error.code, 'conflict')
+  assert.match(blockedBookDelete.json.error.message, /1 章/u)
+  assert.equal((await service.listState()).books.some(item => item.id === book.id), true)
   const volumeState = await request(handler, { url: '/api/novel-studio/state' })
   const firstVolume = volumeState.json.volumes.find(item => item.bookId === book.id)
   assert.equal(firstVolume.title, '第一卷')
