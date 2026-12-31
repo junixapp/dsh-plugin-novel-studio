@@ -967,7 +967,7 @@ window.__ModuleLoader__.load({
 .ns-volume-empty { margin: 4px 8px 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-chapter-item-wrap { position: relative; }
 .ns-chapter-item-wrap-selected .ns-chapter-item { padding-right: 38px; }
-.ns-chapter-item-menu { position: absolute; top: 5px; right: 5px; z-index: 2; display: inline-flex; }
+.ns-chapter-item-menu { position: absolute; top: 50%; right: 5px; z-index: 2; display: inline-flex; transform: translateY(-50%); }
 .ns-chapter-item-menu .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-chapter-item-menu .ns-btn { background: color-mix(in srgb, var(--ns-surface) 55%, transparent); }
 .ns-chapter-item-menu .ns-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 78%, transparent); }
@@ -1015,10 +1015,10 @@ window.__ModuleLoader__.load({
 .ns-save-state-saving { color: var(--ns-warn); animation: ns-breathe 1.4s ease-in-out infinite; }
 .ns-save-state-error { color: var(--ns-danger); }
 .ns-preview-state { position: absolute; top: 10px; left: 12px; z-index: 3; display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; pointer-events: none; }
-.ns-editor-actions { position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; opacity: 0.45; transition: opacity 160ms ease; }
-.ns-editor-actions:hover, .ns-editor-actions:focus-within, .ns-editor-actions-open { opacity: 1; }
+.ns-editor-actions { position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; }
 .ns-editor-actions .ns-btn { backdrop-filter: blur(3px); }
-.ns-editor-actions .ns-btn.ns-editor-actions-btn { width: 24px; height: 24px; min-height: 24px; padding: 0; }
+.ns-editor-actions .ns-btn.ns-editor-actions-btn { width: 24px; height: 24px; min-height: 24px; padding: 0; background: color-mix(in srgb, var(--ns-surface) 48%, var(--ns-border) 52%); }
+.ns-editor-actions .ns-btn.ns-editor-actions-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 34%, var(--ns-border) 66%); }
 .ns-editor-menu-panel { position: absolute; right: 12px; top: calc(100% + 2px); z-index: 5; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
