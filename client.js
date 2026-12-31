@@ -348,7 +348,6 @@ window.__ModuleLoader__.load({
       "chapters.compareTitle": ["正在对比：正文 ↔ {version}", "Comparing: Prose ↔ {version}"],
       "chapters.compareViewLabel": ["正文与版本对比", "Comparison of prose and a version"],
       "chapters.compareLeftTitle": ["当前正文", "Current prose"],
-      "chapters.compareHint": ["左栏可直接删除差异行；右栏的“左移”会替换或插入对应行。修改只暂存在对比层，不会自动保存或创建版本，点击“保存修改”后才会应用到正文。", "Delete a differing line on the left, or use Move left on a right line to replace or insert the matching line. Changes stay in this overlay without autosaving or creating a version until Save changes is clicked."],
       "chapters.compareTemporary": ["有未保存的对比修改", "Unsaved comparison changes"],
       "chapters.compareOptions": ["空白比对选项", "Whitespace comparison options"],
       "chapters.compareIgnoreTrailing": ["忽略行尾空白", "Ignore trailing whitespace"],
@@ -360,7 +359,6 @@ window.__ModuleLoader__.load({
       "chapters.compareUndo": ["撤销（{count}）", "Undo ({count})"],
       "chapters.compareUndoTitle": ["撤销上一次对比修改，共 {count} 步可撤销", "Undo the last comparison change; {count} steps available"],
       "chapters.saveCompareChanges": ["保存修改", "Save changes"],
-      "chapters.compareDeleteLeftLine": ["删除左栏第 {n} 行", "Delete left line {n}"],
       "chapters.compareMoveRightLine": ["将右栏第 {n} 行左移", "Move right line {n} left"],
       "chapters.compareMoveReplaceHint": ["用右栏此行替换左栏对应行", "Replace the matching left line with this right line"],
       "chapters.compareMoveInsertHint": ["在左栏对应位置插入此行", "Insert this right line at the matching left position"],
@@ -1385,7 +1383,6 @@ window.__ModuleLoader__.load({
 .ns-compare-heading { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ns-compare-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--ns-text); overflow-wrap: anywhere; }
 .ns-compare-meta { margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
-.ns-compare-hint { margin: 4px 0 0; max-width: 80ch; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-compare-options { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 4px; }
 .ns-compare-option { display: inline-flex; align-items: center; gap: 5px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; cursor: pointer; user-select: none; }
 .ns-compare-option input { margin: 0; accent-color: var(--ns-accent); }
@@ -1397,22 +1394,20 @@ window.__ModuleLoader__.load({
 .ns-compare-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 14px 12px; display: flex; flex-direction: column; gap: 4px; scrollbar-gutter: stable; overscroll-behavior: contain; }
 .ns-compare-row { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
 .ns-compare-cell { min-width: 0; display: grid; align-items: start; gap: 6px; padding: 6px 8px; border: 1px solid transparent; border-radius: 9px; background: color-mix(in srgb, var(--ns-surface-2) 26%, transparent); font-size: 13px; line-height: 1.75; }
-.ns-compare-cell-left { grid-template-columns: 32px minmax(0, 1fr) 27px; }
+.ns-compare-cell-left { grid-template-columns: 32px minmax(0, 1fr); }
 .ns-compare-cell-right { grid-template-columns: 27px 32px minmax(0, 1fr); }
 .ns-compare-line-number { padding-top: 2px; text-align: right; color: var(--ns-muted); font-size: 11px; line-height: 1.7; font-variant-numeric: tabular-nums; user-select: none; }
 .ns-compare-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-compare-text-missing { color: var(--ns-muted); font-style: italic; }
 .ns-compare-cell-same { color: var(--ns-muted); background: color-mix(in srgb, var(--ns-surface-2) 30%, transparent); opacity: 0.55; }
-.ns-compare-cell-delete[data-side="left"], .ns-compare-cell-modified[data-side="left"] { border-color: color-mix(in srgb, var(--ns-danger) 32%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 8%, var(--ns-surface)); }
-.ns-compare-cell-insert[data-side="right"], .ns-compare-cell-modified[data-side="right"] { border-color: color-mix(in srgb, var(--ns-accent) 36%, var(--ns-border)); background: color-mix(in srgb, var(--ns-accent-soft) 62%, var(--ns-surface)); }
+.ns-compare-cell-delete[data-side="left"], .ns-compare-cell-modified[data-side="left"] { border-color: color-mix(in srgb, var(--ns-success) 36%, var(--ns-border)); background: color-mix(in srgb, var(--ns-success) 9%, var(--ns-surface)); }
+.ns-compare-cell-insert[data-side="right"], .ns-compare-cell-modified[data-side="right"] { border-color: color-mix(in srgb, var(--ns-danger) 32%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 8%, var(--ns-surface)); }
 .ns-compare-inline { border-radius: 3px; }
-.ns-compare-cell-left .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-danger) 28%, transparent); color: color-mix(in srgb, var(--ns-danger) 78%, var(--ns-text)); }
-.ns-compare-cell-right .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-accent) 28%, transparent); color: color-mix(in srgb, var(--ns-accent) 82%, var(--ns-text)); }
+.ns-compare-cell-left .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-success) 26%, transparent); color: color-mix(in srgb, var(--ns-success) 80%, var(--ns-text)); }
+.ns-compare-cell-right .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-danger) 28%, transparent); color: color-mix(in srgb, var(--ns-danger) 78%, var(--ns-text)); }
 .ns-compare-empty-text { color: var(--ns-muted); font-style: italic; opacity: 0.8; }
 .ns-compare-action-slot, .ns-compare-action { align-self: start; justify-self: center; width: 27px; min-height: 27px; display: inline-flex; align-items: center; justify-content: center; }
 .ns-compare-action.ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; padding: 0; }
-.ns-btn.ns-compare-action-delete { color: var(--ns-danger); background: color-mix(in srgb, var(--ns-danger) 12%, var(--ns-surface)); }
-.ns-btn.ns-compare-action-delete:hover:not(:disabled) { color: var(--ns-danger); background: color-mix(in srgb, var(--ns-danger) 20%, var(--ns-surface)); }
 .ns-btn.ns-compare-action-move { color: var(--ns-accent); background: var(--ns-accent-soft); }
 .ns-btn.ns-compare-action-move:hover:not(:disabled) { color: var(--ns-accent); background: color-mix(in srgb, var(--ns-accent) 20%, var(--ns-surface)); }
 .ns-compare-fold-row { flex: none; display: flex; }
@@ -3261,16 +3256,6 @@ window.__ModuleLoader__.load({
         setCompareHistory(compareHistoryRef.current);
       }
 
-      function deleteCompareLeftLine(row) {
-        if (!compareMode || archived || !row) return;
-        if (row.kind !== "delete" && row.kind !== "modified") return;
-        const lines = compareWorkingRef.current.split("\n");
-        if (!Number.isInteger(row.leftIndex) || lines[row.leftIndex] !== row.leftText) return;
-        const next = lines.slice();
-        next.splice(row.leftIndex, 1);
-        applyCompareWorkingText(next.join("\n"));
-      }
-
       function moveCompareRightLine(row) {
         if (!compareMode || archived || !row || row.rightText === null) return;
         if (row.kind !== "insert" && row.kind !== "modified") return;
@@ -3600,16 +3585,9 @@ window.__ModuleLoader__.load({
           const segments = row.kind === "modified" ? (isLeft ? row.leftSegments : row.rightSegments) : null;
           const lineNumber = isLeft ? row.leftNumber : row.rightNumber;
           const missing = text === null;
-          const canDelete = isLeft && (row.kind === "delete" || row.kind === "modified");
           const canMove = !isLeft && (row.kind === "insert" || row.kind === "modified");
           let action = h("span", { className: "ns-compare-action-slot", "aria-hidden": "true" });
-          if (canDelete) {
-            action = h(IconButton, {
-              label: t("chapters.compareDeleteLeftLine", { n: row.leftNumber }),
-              icon: "trash", size: "sm", className: "ns-compare-action ns-compare-action-delete",
-              disabled: archived, onClick: () => deleteCompareLeftLine(row),
-            });
-          } else if (canMove) {
+          if (canMove) {
             action = h(IconButton, {
               label: t("chapters.compareMoveRightLine", { n: row.rightNumber }),
               icon: "arrowLeft", size: "sm", className: "ns-compare-action ns-compare-action-move",
@@ -3628,7 +3606,7 @@ window.__ModuleLoader__.load({
             "data-line-number": lineNumber === null ? "" : String(lineNumber),
           },
             isLeft
-              ? h(React.Fragment, null, numbered, content, action)
+              ? h(React.Fragment, null, numbered, content)
               : h(React.Fragment, null, action, numbered, content));
         };
 
@@ -3642,7 +3620,6 @@ window.__ModuleLoader__.load({
                 h("h3", { className: "ns-compare-title" }, t("chapters.compareTitle", { version: compareVersionName })),
                 h("p", { className: "ns-compare-meta" },
                   t("chapters.compareLineCounts", { prose: compareData.leftCount, version: compareData.rightCount })),
-                h("p", { className: "ns-compare-hint" }, t("chapters.compareHint")),
                 h("div", { className: "ns-compare-options", role: "group", "aria-label": t("chapters.compareOptions") },
                   h("label", { className: "ns-compare-option" },
                     h("input", {
