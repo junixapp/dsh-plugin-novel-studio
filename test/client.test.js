@@ -484,6 +484,8 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.ok(rail.indexOf('versions.map(versionCard)') > rail.indexOf('className: "ns-version-pane-body"'), 'versions should render inside the right pane')
   assert.ok(rail.indexOf('proseCard()') < rail.indexOf('versions.map(versionCard)'), 'the prose option should come before saved versions')
   assert.ok(rail.indexOf('aiPanel()') > rail.indexOf('versions.map(versionCard)'), 'the prompt panel should follow the version list in the right rail')
+  assert.match(chapters, /const versionBlockNote = archived\s*\? ""\s*: runningJob \? t\("chapters\.generatingContent"\) : "";/)
+  assert.doesNotMatch(chapters.slice(chapters.indexOf('const versionBlockNote ='), chapters.indexOf('const canSaveProseVersion =')), /autoBlockText|autoSaving \|\| dirtyProse/)
   assert.doesNotMatch(chapters, /ns-work-title|ns-work-heading|ns-work-meta|ns-subtabs|ns-subtab/)
   assert.doesNotMatch(chapters, /ns-chapter-meta/)
   assert.doesNotMatch(source, /\.ns-chapter-meta\b/)

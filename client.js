@@ -2436,8 +2436,7 @@ window.__ModuleLoader__.load({
       const versionActionsDisabled = archived || autoSaving || dirtyProse || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
       const versionBlockNote = archived
         ? ""
-        : (autoSaving || dirtyProse) ? autoBlockText
-          : runningJob ? t("chapters.generatingContent") : "";
+        : runningJob ? t("chapters.generatingContent") : "";
       const canSaveProseVersion = !archived && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !selectedVersion
         && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
       const canSaveVersion = canSaveProseVersion && !versionDialog && !volumeDialog;
