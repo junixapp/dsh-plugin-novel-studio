@@ -809,6 +809,9 @@ window.__ModuleLoader__.load({
 .ns-input:focus, .ns-textarea:focus, .ns-search:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-input::placeholder, .ns-textarea::placeholder, .ns-search::placeholder { color: var(--ns-muted); opacity: 0.74; }
 .ns-textarea { resize: vertical; min-height: 72px; }
+.ns-modal .ns-input, .ns-modal .ns-textarea, .ns-modal .ns-select { border-color: color-mix(in srgb, var(--ns-border) 68%, transparent); }
+.ns-modal .ns-input:hover, .ns-modal .ns-textarea:hover, .ns-modal .ns-select:hover { border-color: var(--ns-border); }
+.ns-modal .ns-input:focus, .ns-modal .ns-textarea:focus, .ns-modal .ns-select:focus { border-color: var(--ns-accent); }
 .ns-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; align-items: start; }
 .ns-people-section + .ns-people-section { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--ns-border); }
 .ns-person-grid { align-items: stretch; grid-auto-rows: 1fr; }
@@ -947,13 +950,17 @@ window.__ModuleLoader__.load({
 .ns-ai-target .ns-select-wrap { width: 142px; }
 .ns-ai-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .ns-version-list { display: flex; flex-direction: column; gap: 6px; }
-.ns-version-card { border: 1px solid var(--ns-border); border-radius: 10px; background: var(--ns-surface); padding: 8px 9px; }
+.ns-version-card { position: relative; border: 1px solid var(--ns-border); border-radius: 10px; background: var(--ns-surface); padding: 0; }
+.ns-version-card:hover { border-color: var(--ns-border-strong); background: color-mix(in srgb, var(--ns-surface-2) 55%, var(--ns-surface)); }
 .ns-version-card-current { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 48%, var(--ns-surface)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ns-accent) 28%, transparent); }
-.ns-version-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.ns-version-card-current:hover { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 58%, var(--ns-surface)); }
+.ns-version-card-select { display: flex; flex-direction: column; width: 100%; padding: 8px 9px; border: 0; border-radius: inherit; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.ns-version-card-select:disabled { cursor: not-allowed; opacity: 0.62; }
+.ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 56px; }
 .ns-version-name { margin: 0; min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 600; color: var(--ns-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ns-version-actions { display: flex; flex: none; align-items: center; gap: 2px; }
+.ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 2px; }
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
-.ns-version-excerpt { margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-version-excerpt { display: block; margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .ns-version-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); }
 .ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
@@ -975,14 +982,13 @@ window.__ModuleLoader__.load({
 .ns-modal-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ns-scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: ns-fade-in 190ms ease-out both; }
 .ns-modal { width: min(760px, 100%); max-height: min(90vh, 940px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); animation: ns-modal-in 250ms cubic-bezier(0.22, 0.9, 0.28, 1) both; }
 .ns-modal-narrow { width: min(460px, 100%); }
-.ns-modal-head { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px 17px; border-bottom: 1px solid var(--ns-border); background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--ns-accent) 15%, transparent), transparent 62%), linear-gradient(135deg, var(--ns-surface), var(--ns-overlay)); }
-.ns-modal-head::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: -1px; height: 1px; background: linear-gradient(90deg, var(--ns-accent-line), transparent 72%); pointer-events: none; }
+.ns-modal-head { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px 17px; background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--ns-accent) 15%, transparent), transparent 62%), linear-gradient(135deg, var(--ns-surface), var(--ns-overlay)); }
 .ns-modal-heading { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; }
 .ns-modal-icon { flex: none; width: 39px; height: 39px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); }
 .ns-modal-title { margin: 0; min-width: 0; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .ns-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 19px 22px 0; background: var(--ns-overlay); overscroll-behavior: contain; }
 .ns-modal-body-copy { margin: 0; color: var(--ns-muted); font-size: 13px; line-height: 1.8; }
-.ns-modal-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--ns-border); background: color-mix(in srgb, var(--ns-overlay) 92%, var(--ns-surface)); }
+.ns-modal-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 22px 18px; }
 .ns-modal-actions-split { justify-content: space-between; }
 .ns-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; padding-bottom: 4px; }
 .ns-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -2396,25 +2402,26 @@ window.__ModuleLoader__.load({
           key: version.id, className: "ns-version-card" + (isActive ? " ns-version-card-current" : ""),
           "aria-current": isActive ? "true" : undefined,
         },
-          h("div", { className: "ns-version-card-top" },
-            h("h3", { className: "ns-version-name", title: displayName }, displayName),
-            h("div", { className: "ns-version-actions" },
-              h(IconButton, {
-                label: t("chapters.useVersion"), icon: "check", size: "sm", tone: "primary",
-                disabled: versionActionsDisabled,
-                onClick: () => requestUseVersion(version),
-              }),
-              h(IconButton, {
-                label: t("chapters.renameVersion"), icon: "edit", size: "sm", tone: "ghost",
-                disabled: versionActionsDisabled,
-                onClick: () => openVersionDialog("rename", version),
-              }),
-              h(IconButton, {
-                label: t("chapters.deleteVersion"), icon: "trash", size: "sm", tone: "ghost",
-                className: "ns-btn-danger-text", disabled: versionActionsDisabled,
-                onClick: () => openVersionDialog("delete", version),
-              }))),
-          h("p", { className: "ns-version-excerpt", title: excerpt(version.content, 160) }, excerpt(version.content, 160)));
+          h("button", {
+            type: "button", className: "ns-version-card-select",
+            disabled: versionActionsDisabled,
+            "aria-label": t("chapters.useVersion") + " · " + displayName,
+            onClick: () => requestUseVersion(version),
+          },
+            h("span", { className: "ns-version-card-top" },
+              h("span", { className: "ns-version-name", title: displayName }, displayName)),
+            h("span", { className: "ns-version-excerpt", title: excerpt(version.content, 160) }, excerpt(version.content, 160))),
+          h("div", { className: "ns-version-actions" },
+            h(IconButton, {
+              label: t("chapters.renameVersion"), icon: "edit", size: "sm",
+              disabled: versionActionsDisabled,
+              onClick: () => openVersionDialog("rename", version),
+            }),
+            h(IconButton, {
+              label: t("chapters.deleteVersion"), icon: "trash", size: "sm",
+              className: "ns-btn-danger-text", disabled: versionActionsDisabled,
+              onClick: () => openVersionDialog("delete", version),
+            })));
       }
 
       function toggleVolume(volumeId) {

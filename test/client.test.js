@@ -217,6 +217,16 @@ test('Bamboo keeps a green paper tone with a deeper, lower-glare palette', () =>
   }
 })
 
+test('modal surfaces use no dividers and lighter field borders', () => {
+  assert.doesNotMatch(source, /\.ns-modal-head \{[^}]*border-bottom:/)
+  assert.doesNotMatch(source, /\.ns-modal-head::after/)
+  assert.doesNotMatch(source, /\.ns-modal-actions \{[^}]*border-top:/)
+  assert.doesNotMatch(source, /<hr\b|h\("hr"/)
+  assert.match(source, /\.ns-modal \.ns-input, \.ns-modal \.ns-textarea, \.ns-modal \.ns-select \{ border-color: color-mix\(in srgb, var\(--ns-border\) 68%, transparent\); \}/)
+  assert.match(source, /\.ns-modal \.ns-input:hover, \.ns-modal \.ns-textarea:hover, \.ns-modal \.ns-select:hover \{ border-color: var\(--ns-border\); \}/)
+  assert.match(source, /\.ns-modal \.ns-input:focus, \.ns-modal \.ns-textarea:focus, \.ns-modal \.ns-select:focus \{ border-color: var\(--ns-accent\); \}/)
+})
+
 test('overview uses shorter metric labels and taller stat cards', () => {
   const strings = stringsFrom(source)
   assert.equal(strings['dash.words'][0], '字数')
@@ -269,6 +279,18 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(chapters, /className: "ns-version-card-top"/)
   assert.match(chapters, /className: "ns-version-excerpt"/)
   assert.doesNotMatch(chapters, /ns-version-(?:head|heading|title|meta|details|preview)\b/)
+  const versionCardStart = chapters.indexOf('function versionCard(')
+  const versionCard = chapters.slice(versionCardStart, chapters.indexOf('function toggleVolume(', versionCardStart))
+  assert.match(versionCard, /className: "ns-version-card-select"/)
+  assert.match(versionCard, /onClick: \(\) => requestUseVersion\(version\)/)
+  assert.match(versionCard, /"aria-label": t\("chapters\.useVersion"\) \+ " · " \+ displayName/)
+  assert.doesNotMatch(versionCard, /icon: "check"/)
+  assert.match(versionCard, /label: t\("chapters\.renameVersion"\), icon: "edit", size: "sm",/)
+  assert.match(versionCard, /label: t\("chapters\.deleteVersion"\), icon: "trash", size: "sm",/)
+  assert.doesNotMatch(versionCard, /tone: "ghost"/)
+  assert.match(source, /\.ns-version-card:hover \{ border-color: var\(--ns-border-strong\);/)
+  assert.match(source, /\.ns-version-card-select \{[^}]*border: 0;[^}]*cursor: pointer;/)
+  assert.match(source, /\.ns-version-actions \{ position: absolute; top: 8px; right: 9px; z-index: 2;/)
   assert.doesNotMatch(chapters, /大纲|草稿|outlineVersion|selectedOutline/u)
   assert.doesNotMatch(chapters, /autosave: true/)
   assert.match(chapters, /body: \{ content: text \}/)
