@@ -374,7 +374,7 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.match(chapters, /id: "ns-chapter-actions-menu", className: "ns-chapter-menu-panel", role: "menu"/)
   assert.match(chapters, /style: \{ top: chapterMenuPosition\.top, left: chapterMenuPosition\.left, right: "auto" \}/)
   assert.match(chapters, /label: t\("chapters\.moreActions"\), icon: "more", size: "sm"/)
-  assert.match(source, /"chapters\.edit": \["编辑章节标题", "Edit chapter title"\]/)
+  assert.match(source, /"chapters\.edit": \["编辑章节", "Edit chapter"\]/)
   assert.match(source, /\.ns-chapter-item-menu \.ns-btn \{ background: color-mix\(in srgb, var\(--ns-surface\) 55%, transparent\); \}/)
   assert.match(chapters, /"aria-haspopup": "menu", "aria-expanded": chapterMenuOpen/)
   assert.match(chapters, /chapterActionsMenu\(\)\),\s*selected \? h\("section", \{ className: "ns-chapter-work" \}/)
@@ -603,6 +603,7 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
   assert.equal(strings['field.volumeOrder'][0], '卷序号')
   assert.equal(strings['field.volumeOrder'][1], 'Volume number')
   assert.equal(strings['field.volumeOrderHint'][0], '自动按现有最大卷序号递增，不能修改。')
+  assert.equal(strings['chapters.volumeNamePlaceholder'][0], '例如：初入宗门')
 
   const helperStart = source.indexOf('const VOLUME_ORDINAL_PREFIX')
   const helperEnd = source.indexOf('function excerpt(', helperStart)
@@ -611,8 +612,9 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
     t: (key, values) => strings[key][0].replace('{n}', String(values.n)),
   }
   vm.createContext(sandbox)
-  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__volumeDisplayTitle = volumeDisplayTitle;', sandbox)
+  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__volumeDisplayTitle = volumeDisplayTitle;\nglobalThis.__volumeNamePart = volumeNamePart;', sandbox)
   const display = sandbox.__volumeDisplayTitle
+  const namePart = sandbox.__volumeNamePart
   assert.equal(display({ title: '第一卷', order: 1 }, sandbox.t), '第1卷')
   assert.equal(display({ title: '第二卷 潮声', order: 2 }, sandbox.t), '第2卷 潮声')
   assert.equal(display({ title: '第三卷：雾散', order: 3 }, sandbox.t), '第3卷 雾散')
@@ -620,6 +622,9 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
   assert.equal(display({ title: 'Volume 4 Tides', order: 4 }, sandbox.t), '第4卷 Tides')
   assert.equal(display({ title: '归途', order: 5 }, sandbox.t), '第5卷 归途')
   assert.equal(display({ title: '第六卷 旧名', order: 2 }, sandbox.t), '第2卷 旧名', 'the stored order should control the displayed volume number')
+  assert.equal(namePart({ title: '第一卷 起雾', order: 1 }), '起雾')
+  assert.equal(namePart({ title: '第2卷 潮声', order: 2 }), '潮声')
+  assert.equal(namePart({ title: '第一卷', order: 1 }), '', 'an unnamed volume should not put its generated ordinal into the rename field')
 
   const chaptersStart = source.indexOf('function Chapters(')
   const chapters = source.slice(chaptersStart, source.indexOf('function ExportPage(', chaptersStart))
@@ -629,7 +634,7 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
   assert.match(chapters, /h\("span", \{ className: "ns-chapter-no" \}, t\("chapters\.chapterNo", \{ n: chapter\.order \}\)\)/)
   assert.match(chapters, /h\("span", \{ className: "ns-volume-title" \}, volumeDisplayTitle\(volume, t\)\)/)
   assert.match(chapters, /label: t\("chapters\.renameVolume"\) \+ " · " \+ volumeDisplayTitle\(volume, t\), icon: "edit", size: "sm",/)
-  assert.match(chapters, /setVolumeName\(kind === "rename" \? volumeDisplayTitle\(volume, t\) : ""\);/)
+  assert.match(chapters, /setVolumeName\(kind === "rename" \? volumeNamePart\(volume\) : ""\);/)
 
   const fieldsStart = source.indexOf('function buildFields(')
   const fields = source.slice(fieldsStart, source.indexOf('function initialValues(', fieldsStart))
@@ -643,40 +648,42 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
   assert.doesNotMatch(chapterFields, /key: "order"/, 'chapter editing should no longer offer an editable chapter number')
 })
 
-test('new chapter dialog previews a readonly number and inserts after a chapter in the selected volume', () => {
-  const dialogStart = source.indexOf('function ChapterCreateModal(')
+test('chapter dialog previews a readonly number and inserts after a chapter in the selected volume', () => {
+  const dialogStart = source.indexOf('function ChapterModal(')
   const dialogEnd = source.indexOf('function selectOptions(', dialogStart)
   assert.ok(dialogStart > 0 && dialogEnd > dialogStart)
   const dialog = source.slice(dialogStart, dialogEnd)
   assert.match(dialog, /useMemo\(\(\) => chapterGroupsForBook\(data, book\.id\), \[data, book\.id\]\)/)
   assert.match(dialog, /const last = group && group\.chapters\.length > 0 \? group\.chapters\[group\.chapters\.length - 1\] : null;/)
-  assert.match(dialog, /return \{ title: "", volumeId: group \? group\.volume\.id : "", insertAfterId: last \? last\.id : "" \};/)
-  assert.match(dialog, /const previewOrder = chapterInsertOrder\(groups, draft\.volumeId, draft\.insertAfterId\);/)
+  assert.match(dialog, /return \{ title: "", volumeId: group \? group\.volume\.id : "", insertAfterId: last \? last\.id : "", archived: false \};/)
+  assert.match(dialog, /const previewOrder = isNew\s*\? chapterInsertOrder\(groups, draft\.volumeId, draft\.insertAfterId\)\s*: chapterMoveOrder\(groups, record\.id, draft\.volumeId, draft\.insertAfterId\);/)
   assert.match(dialog, /id: "ns-field-insertAfterId", value: draft\.insertAfterId,/)
   assert.match(dialog, /id: "ns-field-order", className: "ns-input", type: "number", value: previewOrder === null \? "" : previewOrder,\s*readOnly: true, "aria-readonly": "true"/)
   assert.match(dialog, /h\("span", \{ id: "ns-chapter-order-hint", className: "ns-field-hint" \}, t\("field\.chapterOrderHint"\)\)/)
-  assert.match(dialog, /const payload = \{ bookId: book\.id, title: draft\.title\.trim\(\), volumeId: draft\.volumeId \};/)
-  assert.match(dialog, /if \(targetOptions\.length > 0\) payload\.insertAfterChapterId = draft\.insertAfterId;/)
-  assert.match(dialog, /const result = await apiRequest\("\/chapters", \{ method: "POST", body: payload \}\);/)
-  assert.match(dialog, /onSaved\("chapter", result, true, \{ insertAfterChapterId: targetOptions\.length > 0 \? draft\.insertAfterId : null \}\);/)
+  assert.match(dialog, /const payload = \{ title: draft\.title\.trim\(\), volumeId: draft\.volumeId \};/)
+  assert.match(dialog, /if \(isNew\) \{\s*payload\.bookId = book\.id;\s*if \(draft\.insertAfterId\) payload\.insertAfterChapterId = draft\.insertAfterId;/)
+  assert.match(dialog, /payload\.archived = !!draft\.archived;\s*payload\.insertAfterChapterId = draft\.insertAfterId \|\| null;/)
+  assert.match(dialog, /const result = await apiRequest\(isNew \? "\/chapters" : "\/chapters\/" \+ encodeURIComponent\(record\.id\), \{ method: "POST", body: payload \}\);/)
+  assert.match(dialog, /onSaved\("chapter", result, isNew, \{\s*insertAfterChapterId: draft\.insertAfterId \|\| null,\s*volumeId: draft\.volumeId,/)
   assert.doesNotMatch(dialog, /payload\.order|order:/, 'the chapter number is derived by the server, not submitted as an editable value')
   assert.match(dialog, /onChange: event => changeVolume\(event\.target\.value\)/)
-  assert.match(source, /modal && modal\.type === "chapter" && !modal\.record\s*\? h\(ChapterCreateModal, \{/)
+  assert.match(source, /modal && modal\.type === "chapter"\s*\? h\(ChapterModal, \{/)
   assert.doesNotMatch(source, /nextChapterOrder|selectedChapterOrder/)
 
   const strings = stringsFrom(source)
   assert.equal(strings['field.chapterOrder'][0], '章节序号')
   assert.equal(strings['field.chapterOrderHint'][0], '由系统按卷顺序和插入位置计算，保存后生效，不能修改。')
-  assert.equal(strings['field.insertPosition'][0], '插入位置')
+  assert.equal(strings['field.insertPosition'][0], '插入到【指定章节】后面')
   assert.equal(strings['field.insertPositionHint'][0], '新章节会插入到所选章节之后；保存时全书章节将从第1章起重新编号。')
   assert.equal(strings['field.insertPositionEmpty'][0], '本卷暂无章节，新章节将作为本卷第一章；保存时全书章节将从第1章起重新编号。')
   assert.equal(strings['chapters.insertTargetRequired'][0], '请选择要插入到哪一章之后。')
+  assert.equal(strings['chapters.insertAtVolumeStartOption'][0], '卷首（插入到本卷开头）')
 
   const helperStart = source.indexOf('function chapterGroupsForBook(')
   const helperEnd = source.indexOf('function draftKey(', helperStart)
   const sandbox = {}
   vm.createContext(sandbox)
-  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__chapterGroupsForBook = chapterGroupsForBook;\nglobalThis.__chapterInsertOrder = chapterInsertOrder;', sandbox)
+  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__chapterGroupsForBook = chapterGroupsForBook;\nglobalThis.__chapterInsertOrder = chapterInsertOrder;\nglobalThis.__chapterMoveOrder = chapterMoveOrder;', sandbox)
   const groups = sandbox.__chapterGroupsForBook({
     volumes: [
       { id: 'v2', bookId: 'b', title: '二', order: 2, createdAt: '2026-01-01' },
@@ -694,6 +701,9 @@ test('new chapter dialog previews a readonly number and inserts after a chapter 
   assert.equal(sandbox.__chapterInsertOrder(groups, 'v2', 'c2'), 4, 'omitting or changing the target should preview the final inserted position')
   assert.equal(sandbox.__chapterInsertOrder(groups, 'v2', ''), 4)
   assert.equal(sandbox.__chapterInsertOrder([{ volume: { id: 'empty' }, chapters: [] }], 'empty', ''), 1)
+  assert.equal(sandbox.__chapterMoveOrder(groups, 'c2', 'v2', ''), 2, 'moving an existing chapter to the volume start should use its final position')
+  assert.equal(sandbox.__chapterMoveOrder(groups, 'c2', 'v1', ''), 1)
+  assert.equal(sandbox.__chapterMoveOrder(groups, 'c2', 'v1', 'c1'), 2)
 
   const applyStart = source.indexOf('function withInsertedChapter(')
   const applyEnd = source.indexOf('function draftKey(', applyStart)
@@ -717,7 +727,10 @@ test('new chapter dialog previews a readonly number and inserts after a chapter 
   assert.equal(byId.get('c3').order, 4, 'the optimistic local update should shift later volumes as well')
   assert.equal(byId.get('other').order, 1, 'other books should not be renumbered')
   assert.equal(updated.chapters.length, 5)
-  assert.match(source, /onSaved\("chapter", result, true, \{ insertAfterChapterId:/)
+  assert.match(dialog, /const previous = index > 0 \? group\.chapters\[index - 1\] : null;/)
+  assert.match(dialog, /insertAfterId: previous \? previous\.id : "",/)
+  assert.match(dialog, /!isNew \? h\("option", \{ value: "" \}, t\("chapters\.insertAtVolumeStartOption"\)\) : null,/)
+  assert.match(dialog, /h\(CheckRow, \{\s*checked: !!draft\.archived, onChange: next => updateDraft\(\{ archived: next \}\),/)
   assert.match(source, /withInsertedChapter\(previous, record\.bookId, record, context \? context\.insertAfterChapterId : null\)/)
 })
 

@@ -147,10 +147,11 @@ window.__ModuleLoader__.load({
       "field.orderHint": ["数字越小越靠前。", "Lower numbers appear first."],
       "field.chapterOrder": ["章节序号", "Chapter number"],
       "field.chapterOrderHint": ["由系统按卷顺序和插入位置计算，保存后生效，不能修改。", "Calculated from the volume order and insertion position; takes effect after saving and cannot be changed."],
-      "field.insertPosition": ["插入位置", "Insert position"],
+      "field.insertPosition": ["插入到【指定章节】后面", "Insert after a chapter"],
       "field.insertPositionHint": ["新章节会插入到所选章节之后；保存时全书章节将从第1章起重新编号。", "The new chapter is inserted after the selected chapter; all chapters are renumbered from 1 when you save."],
       "field.insertPositionEmpty": ["本卷暂无章节，新章节将作为本卷第一章；保存时全书章节将从第1章起重新编号。", "This volume has no chapters yet. The new chapter will be its first; all chapters are renumbered from 1 when you save."],
-      "field.volumeMoveHint": ["更换所属卷后，章节会追加到新卷末尾，全书章节将重新编号。", "Changing the volume appends the chapter to the end of the new volume and renumbers all chapters."],
+      "field.chapterEditInsertHint": ["默认保持在该章节原来的上一章节之后；可选择本卷其他章节之后或卷首。保存后全书章节将从第1章起重新编号。", "By default the chapter stays after its previous chapter; choose another chapter in this volume or the start. All chapters are renumbered from 1 when you save."],
+      "field.volumeMoveHint": ["更换所属卷后默认追加到新卷末尾，可在“插入到【指定章节】后面”调整位置；全书章节会重新编号。", "Changing the volume appends the chapter to the end of the new volume by default; use “Insert after a chapter” to choose another position. All chapters are renumbered."],
       "field.volumeOrder": ["卷序号", "Volume number"],
       "field.volumeOrderHint": ["自动按现有最大卷序号递增，不能修改。", "Automatically increments from the largest existing volume number and cannot be changed."],
       "field.archived": ["归档", "Archive"],
@@ -338,15 +339,17 @@ window.__ModuleLoader__.load({
       "chapters.exportPdf": ["导出 PDF", "Export PDF"],
       "chapters.exportMarkdown": ["导出 Markdown", "Export Markdown"],
       "chapters.exporting": ["导出中…", "Exporting…"],
-      "chapters.edit": ["编辑章节标题", "Edit chapter title"],
+      "chapters.edit": ["编辑章节", "Edit chapter"],
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
       "chapters.addVolume": ["新建卷", "New volume"],
       "chapters.volumeNameLabel": ["卷名", "Volume name"],
-      "chapters.volumeNamePlaceholder": ["例如：第二卷", "e.g. Volume II"],
+      "chapters.volumeNamePlaceholder": ["例如：初入宗门", "e.g. First Steps into the Sect"],
       "chapters.insertAtVolumeStart": ["本卷暂无章节（插入到卷首）", "No chapters in this volume yet (insert at its start)"],
+      "chapters.insertAtVolumeStartOption": ["卷首（插入到本卷开头）", "Beginning of this volume"],
       "chapters.insertTargetRequired": ["请选择要插入到哪一章之后。", "Choose the chapter to insert after."],
+      "chapters.insertTargetInvalid": ["所选插入位置已失效，请重新选择。", "The selected insertion position is no longer valid. Choose another."],
       "chapters.volumeNumber": ["第{n}卷", "Volume {n}"],
       "chapters.renameVolume": ["重命名卷", "Rename volume"],
       "chapters.volumeChapterCount": ["{count} 章", "{count} chapters"],
@@ -611,14 +614,19 @@ window.__ModuleLoader__.load({
 
     const VOLUME_ORDINAL_PREFIX = /^(?:第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*卷|(?:volume|vol\.?)\s*[0-9]+)(?=$|[\s:：·\-—–、])/iu;
 
+    function volumeNamePart(volume) {
+      const raw = String(volume && volume.title != null ? volume.title : "").trim();
+      return raw
+        .replace(VOLUME_ORDINAL_PREFIX, "")
+        .replace(/^[\s:：·\-—–、]+/u, "")
+        .trim();
+    }
+
     function volumeDisplayTitle(volume, t) {
       const raw = String(volume && volume.title != null ? volume.title : "").trim();
       const order = Number(volume && volume.order);
       if (!Number.isFinite(order) || order <= 0) return raw;
-      const name = raw
-        .replace(VOLUME_ORDINAL_PREFIX, "")
-        .replace(/^[\s:：·\-—–、]+/u, "")
-        .trim();
+      const name = volumeNamePart(volume);
       const number = t("chapters.volumeNumber", { n: order });
       return name ? number + " " + name : number;
     }
@@ -685,6 +693,23 @@ window.__ModuleLoader__.load({
           return before + insertAt + 1;
         }
         before += group.chapters.length;
+      }
+      return null;
+    }
+
+    function chapterMoveOrder(groups, chapterId, volumeId, insertAfterId) {
+      let before = 0;
+      for (const group of groups) {
+        const others = group.chapters.filter(chapter => chapter.id !== chapterId);
+        if (group.volume.id === volumeId) {
+          let insertAt = 0;
+          if (insertAfterId) {
+            const targetIndex = others.findIndex(chapter => chapter.id === insertAfterId);
+            insertAt = targetIndex >= 0 ? targetIndex + 1 : others.length;
+          }
+          return before + insertAt + 1;
+        }
+        before += others.length;
       }
       return null;
     }
@@ -1546,13 +1571,26 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null, formModal, discardModal);
     }
 
-    function ChapterCreateModal({ t, modal, data, book, closing = false, onClose, onSaved }) {
+    function ChapterModal({ t, modal, data, book, closing = false, onClose, onSaved }) {
+      const record = modal.record || null;
+      const isNew = !record;
       const groups = useMemo(() => chapterGroupsForBook(data, book.id), [data, book.id]);
       const [draft, setDraft] = useState(() => {
+        if (record) {
+          const group = groups.find(item => item.volume.id === record.volumeId) || groups[0] || null;
+          const index = group ? group.chapters.findIndex(item => item.id === record.id) : -1;
+          const previous = index > 0 ? group.chapters[index - 1] : null;
+          return {
+            title: record.title || "",
+            volumeId: group ? group.volume.id : (record.volumeId || ""),
+            insertAfterId: previous ? previous.id : "",
+            archived: !!record.archived,
+          };
+        }
         const preferred = modal.defaults ? modal.defaults.volumeId : "";
         const group = groups.find(item => item.volume.id === preferred) || groups[0] || null;
         const last = group && group.chapters.length > 0 ? group.chapters[group.chapters.length - 1] : null;
-        return { title: "", volumeId: group ? group.volume.id : "", insertAfterId: last ? last.id : "" };
+        return { title: "", volumeId: group ? group.volume.id : "", insertAfterId: last ? last.id : "", archived: false };
       });
       const [saving, setSaving] = useState(false);
       const [formError, setFormError] = useState("");
@@ -1560,8 +1598,10 @@ window.__ModuleLoader__.load({
       const baselineRef = useRef(JSON.stringify(draft));
       const dirty = JSON.stringify(draft) !== baselineRef.current;
       const selectedGroup = groups.find(group => group.volume.id === draft.volumeId) || null;
-      const targetOptions = selectedGroup ? selectedGroup.chapters : [];
-      const previewOrder = chapterInsertOrder(groups, draft.volumeId, draft.insertAfterId);
+      const targetOptions = selectedGroup ? selectedGroup.chapters.filter(chapter => !record || chapter.id !== record.id) : [];
+      const previewOrder = isNew
+        ? chapterInsertOrder(groups, draft.volumeId, draft.insertAfterId)
+        : chapterMoveOrder(groups, record.id, draft.volumeId, draft.insertAfterId);
 
       function updateDraft(patch) {
         setDraft(previous => ({ ...previous, ...patch }));
@@ -1570,7 +1610,8 @@ window.__ModuleLoader__.load({
 
       function changeVolume(nextVolumeId) {
         const group = groups.find(item => item.volume.id === nextVolumeId) || null;
-        const last = group && group.chapters.length > 0 ? group.chapters[group.chapters.length - 1] : null;
+        const candidates = group ? group.chapters.filter(chapter => !record || chapter.id !== record.id) : [];
+        const last = candidates.length > 0 ? candidates[candidates.length - 1] : null;
         updateDraft({ volumeId: nextVolumeId, insertAfterId: last ? last.id : "" });
       }
 
@@ -1586,17 +1627,34 @@ window.__ModuleLoader__.load({
           setFormError(t("modal.required", { label: t("field.chapterTitle") }));
           return;
         }
-        if (!selectedGroup || (targetOptions.length > 0 && !targetOptions.some(chapter => chapter.id === draft.insertAfterId))) {
+        if (!selectedGroup) {
+          setFormError(t("chapters.insertTargetInvalid"));
+          return;
+        }
+        if (draft.insertAfterId && !targetOptions.some(chapter => chapter.id === draft.insertAfterId)) {
+          setFormError(t("chapters.insertTargetInvalid"));
+          return;
+        }
+        if (isNew && targetOptions.length > 0 && !draft.insertAfterId) {
           setFormError(t("chapters.insertTargetRequired"));
           return;
         }
         setSaving(true);
         setFormError("");
         try {
-          const payload = { bookId: book.id, title: draft.title.trim(), volumeId: draft.volumeId };
-          if (targetOptions.length > 0) payload.insertAfterChapterId = draft.insertAfterId;
-          const result = await apiRequest("/chapters", { method: "POST", body: payload });
-          onSaved("chapter", result, true, { insertAfterChapterId: targetOptions.length > 0 ? draft.insertAfterId : null });
+          const payload = { title: draft.title.trim(), volumeId: draft.volumeId };
+          if (isNew) {
+            payload.bookId = book.id;
+            if (draft.insertAfterId) payload.insertAfterChapterId = draft.insertAfterId;
+          } else {
+            payload.archived = !!draft.archived;
+            payload.insertAfterChapterId = draft.insertAfterId || null;
+          }
+          const result = await apiRequest(isNew ? "/chapters" : "/chapters/" + encodeURIComponent(record.id), { method: "POST", body: payload });
+          onSaved("chapter", result, isNew, {
+            insertAfterChapterId: draft.insertAfterId || null,
+            volumeId: draft.volumeId,
+          });
         } catch (error) {
           setFormError(errorText(t, error));
           setSaving(false);
@@ -1604,7 +1662,7 @@ window.__ModuleLoader__.load({
       }
 
       const formModal = h(Modal, {
-        title: t("modal.chapter.new"), icon: "chapters", t, onClose: requestClose, busy: saving || closing, closing,
+        title: t(isNew ? "modal.chapter.new" : "modal.chapter.edit"), icon: "chapters", t, onClose: requestClose, busy: saving || closing, closing,
         footer: [
           h(Button, { key: "cancel", tone: "ghost", onClick: requestClose, disabled: saving || closing }, t("common.cancel")),
           h(Button, { key: "save", tone: "primary", onClick: submit, disabled: saving || closing }, saving ? t("common.saving") : t("common.save")),
@@ -1630,15 +1688,19 @@ window.__ModuleLoader__.load({
             h("label", { className: "ns-field-label", htmlFor: "ns-field-insertAfterId" }, t("field.insertPosition")),
             h(NsSelect, {
               id: "ns-field-insertAfterId", value: draft.insertAfterId,
-              disabled: saving || closing || targetOptions.length === 0,
+              disabled: saving || closing || (isNew && targetOptions.length === 0),
               "aria-describedby": "ns-insert-position-hint",
               onChange: event => updateDraft({ insertAfterId: event.target.value }),
-            }, targetOptions.length > 0
-              ? targetOptions.map(chapter => h("option", { key: chapter.id, value: chapter.id },
-                  t("chapters.chapterNo", { n: chapter.order }) + " " + chapter.title + (chapter.archived ? " · " + t("common.archived") : "")))
-              : h("option", { value: "" }, t("chapters.insertAtVolumeStart"))),
+            },
+              !isNew ? h("option", { value: "" }, t("chapters.insertAtVolumeStartOption")) : null,
+              targetOptions.length > 0
+                ? targetOptions.map(chapter => h("option", { key: chapter.id, value: chapter.id },
+                    t("chapters.chapterNo", { n: chapter.order }) + " " + chapter.title + (chapter.archived ? " · " + t("common.archived") : "")))
+                : (!isNew ? null : h("option", { value: "" }, t("chapters.insertAtVolumeStart")))),
             h("span", { id: "ns-insert-position-hint", className: "ns-field-hint" },
-              targetOptions.length > 0 ? t("field.insertPositionHint") : t("field.insertPositionEmpty"))),
+              isNew
+                ? (targetOptions.length > 0 ? t("field.insertPositionHint") : t("field.insertPositionEmpty"))
+                : t("field.chapterEditInsertHint"))),
           h("div", { className: "ns-field ns-field-full" },
             h("label", { className: "ns-field-label", htmlFor: "ns-field-order" }, t("field.chapterOrder")),
             h("input", {
@@ -1646,8 +1708,14 @@ window.__ModuleLoader__.load({
               readOnly: true, "aria-readonly": "true", "aria-describedby": "ns-chapter-order-hint",
               disabled: saving || closing,
             }),
-            h("span", { id: "ns-chapter-order-hint", className: "ns-field-hint" }, t("field.chapterOrderHint")))),
-        formError ? h("p", { id: "ns-form-error", className: "ns-form-error", role: "alert" }, formError) : null);
+            h("span", { id: "ns-chapter-order-hint", className: "ns-field-hint" }, t("field.chapterOrderHint"))),
+          !isNew ? h("div", { className: "ns-field ns-field-full" },
+            h(CheckRow, {
+              checked: !!draft.archived, onChange: next => updateDraft({ archived: next }),
+              label: t("field.archived"), disabled: saving || closing,
+            })) : null),
+        formError ? h("p", { id: "ns-form-error", className: "ns-form-error", role: "alert" }, formError) : null,
+        !isNew ? h("p", { className: "ns-form-note" }, t("common.archiveHint")) : null);
       const discardModal = confirmClose ? h(Modal, {
         title: t("modal.unsavedTitle"), icon: "edit", t, narrow: true, onClose: () => setConfirmClose(false), busy: closing, closing,
         footer: [
@@ -2690,7 +2758,7 @@ window.__ModuleLoader__.load({
 
       function openVolumeDialog(kind, volume = null) {
         if (actionsBusy) return;
-        setVolumeName(kind === "rename" ? volumeDisplayTitle(volume, t) : "");
+        setVolumeName(kind === "rename" ? volumeNamePart(volume) : "");
         setVolumeDialog({ kind, volume });
       }
 
@@ -3710,9 +3778,9 @@ window.__ModuleLoader__.load({
               key: "book-delete-" + modal.record.id,
               t, data, book: modal.record, closing: modalClosing, onClose: closeModalAnimated, onDeleted: handleBookDeleted,
             })
-          : modal && modal.type === "chapter" && !modal.record
-            ? h(ChapterCreateModal, {
-                key: "chapter-create:" + JSON.stringify(modal.defaults || {}),
+          : modal && modal.type === "chapter"
+            ? h(ChapterModal, {
+                key: "chapter:" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
                 t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
               })
           : modal

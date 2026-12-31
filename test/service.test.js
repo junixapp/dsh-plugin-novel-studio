@@ -403,6 +403,57 @@ test('moving a chapter between volumes appends it and renumbers the book', async
   assert.deepEqual(ordered.map(item => item.order), [1, 2, 3])
 })
 
+test('editing a chapter can reposition it after a chosen chapter or at the start of a volume', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  const secondA = await service.createChapter({ bookId: seeded.book.id, title: '二卷首', volumeId: second.id })
+  const secondB = await service.createChapter({ bookId: seeded.book.id, title: '二卷尾', volumeId: second.id })
+
+  await assert.rejects(service.updateChapter(seeded.chapter1.id, {
+    volumeId: first.id, insertAfterChapterId: seeded.chapter1.id,
+  }), /插入到自身/)
+  await assert.rejects(service.updateChapter(seeded.chapter1.id, {
+    volumeId: second.id, insertAfterChapterId: seeded.chapter2.id,
+  }), /插入目标章节必须属于所选卷/)
+  await assert.rejects(service.updateChapter(seeded.chapter1.id, {
+    insertAfterChapterId: 'chp_missing',
+  }), /插入目标章节不存在或不属于当前书籍/)
+
+  const repositioned = await service.updateChapter(seeded.chapter1.id, { insertAfterChapterId: seeded.chapter2.id })
+  assert.equal(repositioned.order, 2)
+  let ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['潮声', '雾起', '二卷首', '二卷尾'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4])
+
+  const movedAfter = await service.updateChapter(seeded.chapter1.id, {
+    volumeId: second.id, insertAfterChapterId: secondA.id,
+  })
+  assert.equal(movedAfter.order, 3, 'an explicit target should override append-on-move')
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['潮声', '二卷首', '雾起', '二卷尾'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4])
+
+  const movedToStart = await service.updateChapter(seeded.chapter2.id, {
+    volumeId: second.id, insertAfterChapterId: null,
+  })
+  assert.equal(movedToStart.order, 1)
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['潮声', '二卷首', '雾起', '二卷尾'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4])
+
+  const startSameVolume = await service.updateChapter(seeded.chapter1.id, { insertAfterChapterId: null })
+  assert.equal(startSameVolume.order, 1)
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['雾起', '潮声', '二卷首', '二卷尾'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4])
+
+  const titleOnly = await service.updateChapter(seeded.chapter2.id, { title: '潮声改' })
+  assert.equal(titleOnly.order, 2)
+  assert.equal(titleOnly.title, '潮声改')
+})
+
 test('chapter insertion and renumbering refuses cross-volume targets and roll back on write failure', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
@@ -812,6 +863,7 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   assert.match(tool.description, /insertAfterChapterId/)
   assert.match(tool.description, /renumbers all chapters/)
   assert.match(tool.description, /Manual order values are ignored/)
+  assert.match(tool.description, /start of the selected volume/)
 
   const firstVolume = (await tool.execute({ action: 'get_book', bookId: seeded.book.id })).volumes[0]
   assert.equal(firstVolume.title, '第一卷')
@@ -855,6 +907,14 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   assert.equal(created.chapter.volumeId, firstVolume.id)
   const moved = await tool.execute({ action: 'update_chapter', chapterId: created.chapter.id, volumeId: newVolume.volume.id })
   assert.equal(moved.chapter.volumeId, newVolume.volume.id)
+  const repositioned = await tool.execute({
+    action: 'update_chapter', chapterId: created.chapter.id, insertAfterChapterId: chapterInVolume.chapter.id,
+  })
+  assert.equal(repositioned.chapter.order, 4)
+  const movedToStart = await tool.execute({
+    action: 'update_chapter', chapterId: created.chapter.id, insertAfterChapterId: null,
+  })
+  assert.equal(movedToStart.chapter.order, 3)
   const generated = await tool.execute({ action: 'generate_content', chapterId: created.chapter.id, focus: '工具生成' })
   assert.equal(generated.version.versionNo, 1)
   assert.equal(generated.chapter.proseContent, '')
