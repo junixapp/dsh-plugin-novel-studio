@@ -361,7 +361,7 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(chapters, /"ns-prose-paper"/)
   assert.doesNotMatch(source, /\.ns-prose-shell\b/)
   assert.match(source, /\.ns-editor\.ns-editor-prose \{/)
-  assert.match(source, /\.ns-editor\.ns-editor-prose \{[^}]*line-height: 1\.9;/)
+  assert.match(source, /\.ns-editor\.ns-editor-prose \{[^}]*line-height: 1\.75;/)
   assert.doesNotMatch(source, /\.ns-editor\.ns-editor-prose:focus-visible/)
   assert.match(source, /\.ns-prose-paper \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
   assert.match(source, /\.ns-prose-paper \{[^}]*border: 0;[^}]*border-radius: 15px;[^}]*background: var\(--ns-surface\);[^}]*box-shadow: none;/)
@@ -461,6 +461,7 @@ test('export page supports PDF, Word, Markdown, and the structured whole-book ar
   assert.match(page, /const result = await downloadBookExport\(target\);/)
   assert.match(page, /t\("toast\.bookExported"/)
   assert.match(page, /t\("export\.bookAction"\)/)
+  assert.doesNotMatch(page, /export\.pdfHint|若当前环境没有 Office/)
   assert.match(page, /t\("export\.selectedAction"\)/)
   assert.match(page, /className: "ns-export-action-block"/)
   assert.match(page, /titleKey: "export\.markdownTitle", descKey: "export\.markdownDesc"/)
@@ -471,8 +472,11 @@ test('export page supports PDF, Word, Markdown, and the structured whole-book ar
   const strings = stringsFrom(source)
   assert.equal(strings['chapters.exportMarkdown'][0], '导出 Markdown')
   assert.equal(strings['export.markdownTitle'][0], 'Markdown 文档')
+  assert.equal(strings['export.bookAction'][0], '导出全书')
+  assert.equal(strings['export.bookAction'][1], 'Export whole book')
   assert.equal('export.wordAction' in strings, false)
   assert.equal('export.pdfAction' in strings, false)
+  assert.equal('export.pdfHint' in strings, false)
 })
 
 test('chapter copy explains the first-version exception and confirms destructive AI replacement', () => {
@@ -488,6 +492,7 @@ test('chapter copy explains the first-version exception and confirms destructive
     'books.backup', 'books.backupDesc', 'toast.backupStarted', 'chapters.versionsHint',
     'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
     'chapters.versionModel', 'chapters.versionInstruction', 'chapters.archivedBadge', 'common.details',
+    'export.pdfHint',
   ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
   }

@@ -388,10 +388,9 @@ window.__ModuleLoader__.load({
       "export.markdownDesc": ["纯文本 .md，适合版本管理、检索与在其他工具中继续编辑。", "Plain-text .md for version control, search, and editing in other tools."],
       "export.bookTitle": ["全书压缩包", "Whole-book archive"],
       "export.bookDesc": ["按“书名 / 卷 / 章节-版本”生成压缩包；根目录包含世界观、人物、故事线，每个章节的当前正文与已保存版本各自成文。", "Creates a ZIP organized by book / volume / chapter-version. The book root contains world, character, and storyline documents, and each chapter's current prose and saved versions are exported as separate files."],
-      "export.bookAction": ["导出全书压缩包", "Export whole-book ZIP"],
+      "export.bookAction": ["导出全书", "Export whole book"],
       "export.selectedDesc": ["将选中的章节按顺序合并为一份文档，只使用各章当前正文。", "Merge the selected chapters in order into one document using each chapter's current prose."],
       "export.selectedAction": ["导出所选章节", "Export selected chapters"],
-      "export.pdfHint": ["若当前环境没有 Office 转换组件，可先导出 Word 或 Markdown。", "If the host lacks the Office converter, export Word or Markdown instead."],
       "export.noContentTitle": ["还没有可以导出的正文", "Nothing to export yet"],
       "export.noContentDesc": ["先到“章节”中写下至少一章正文，再回来导出。", "Write prose for at least one chapter in Chapters, then return here."],
       "export.goChapters": ["去写章节", "Go to Chapters"],
@@ -934,7 +933,7 @@ window.__ModuleLoader__.load({
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
 .ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 0; border-radius: 15px; background: var(--ns-surface); box-shadow: none; }
-.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.9; letter-spacing: 0.015em; }
+.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.75; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-save-state { position: absolute; top: 10px; left: 12px; z-index: 3; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-success); pointer-events: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .ns-save-state-idle { color: var(--ns-idle); opacity: 0.7; }
@@ -2842,8 +2841,7 @@ window.__ModuleLoader__.load({
                   onClick: () => void exportChosen(),
                 }, pending && pending.startsWith("chapters:") ? t("chapters.exporting") : t("export.selectedAction")))),
             error ? h("p", { className: "ns-inline-error", role: "alert" }, error) : null,
-            h("p", { className: "ns-export-note" }, h(Icon, { name: "lock", size: 14 }), t("export.note")),
-            h("p", { className: "ns-export-note" }, h(Icon, { name: "export", size: 14 }), t("export.pdfHint")))));
+            h("p", { className: "ns-export-note" }, h(Icon, { name: "lock", size: 14 }), t("export.note")))));
     }
 
     function NovelStudioPage({ ctx }) {
