@@ -255,6 +255,11 @@ test('older chapter records without proseContent fall back to selected or latest
 
   const prompt = buildContentPrompt(await service.listState(), cid, '', 3000)
   assert.match(prompt.user, /【当前正文】\n旧版二。/)
+
+  const generated = await service.generateContent(cid, {})
+  assert.equal(generated.chapter.proseContent, '旧版二。')
+  assert.equal((await service.listState()).chapters.find(item => item.id === cid).proseContent, '旧版二。')
+  assert.equal((await service.listState()).chapterVersions.filter(item => item.chapterId === cid).length, 3)
 })
 
 test('every book gets a default first volume and older chapters migrate into it', async () => {
@@ -315,7 +320,7 @@ test('volumes can be created and renamed, and chapters can belong to or move bet
   assert.equal(backup.data.chapters.find(item => item.id === seeded.chapter1.id).volumeId, second.id)
 })
 
-test('AI prose replaces current prose and creates version 1 only when the chapter has no versions', async () => {
+test('AI generation appends an incrementing version and leaves current prose untouched', async () => {
   const texts = ['第一次 AI 正文。', '第二次 AI 正文。', '第二章第一次 AI 正文。']
   let call = 0
   const llm = new FakeLlm({ respond: () => ({ text: texts[Math.min(call++, texts.length - 1)], finish: 'stop' }) })
@@ -333,28 +338,31 @@ test('AI prose replaces current prose and creates version 1 only when the chapte
   assert.equal(first.version.model, 'fake-chat')
   assert.equal(first.version.outlineVersionId, null)
   assert.equal(first.version.sourceWorldIds.length, 2)
-  assert.equal(first.chapter.proseContent, '第一次 AI 正文。')
+  assert.equal(first.chapter.proseContent, '')
+  assert.equal(first.chapter.selectedContentVersionId, null)
   assert.match(llm.prompts.at(-1).user, /【AI 提示词】\n从雾墙前开始。/)
   assert.match(llm.prompts.at(-1).user, /【当前正文】\n（当前正文为空）/)
 
   await service.autosaveProse(cid, { content: '作者手写修改后的当前正文。' })
   const second = await service.generateContent(cid, { focus: '换一个更克制的结尾。' })
-  assert.equal(second.version, null)
+  assert.equal(second.version.versionNo, 2)
+  assert.equal(second.version.origin, 'ai')
   assert.equal(second.content, '第二次 AI 正文。')
-  assert.equal(second.chapter.proseContent, '第二次 AI 正文。')
+  assert.equal(second.chapter.proseContent, '作者手写修改后的当前正文。')
   assert.match(llm.prompts.at(-1).user, /【当前正文】\n作者手写修改后的当前正文。/)
   assert.match(llm.prompts.at(-1).user, /换一个更克制的结尾。/)
   let state = await service.listState()
   let contents = state.chapterVersions.filter(item => item.chapterId === cid)
-  assert.equal(contents.length, 1)
+  assert.deepEqual(contents.map(item => item.versionNo), [1, 2])
   assert.equal(contents[0].content, '第一次 AI 正文。')
-  assert.equal(state.chapters.find(item => item.id === cid).proseContent, '第二次 AI 正文。')
+  assert.equal(contents[1].content, '第二次 AI 正文。')
+  assert.equal(state.chapters.find(item => item.id === cid).proseContent, '作者手写修改后的当前正文。')
 
   const other = await service.generateContent(seeded.chapter2.id, {})
   assert.equal(other.version.versionNo, 1)
   assert.equal(other.version.origin, 'ai')
   assert.equal(other.version.content, '第二章第一次 AI 正文。')
-  assert.equal(other.chapter.proseContent, '第二章第一次 AI 正文。')
+  assert.equal(other.chapter.proseContent, '')
   state = await service.listState()
   contents = state.chapterVersions.filter(item => item.chapterId === seeded.chapter2.id)
   assert.equal(contents.length, 1)
@@ -378,25 +386,24 @@ test('a model that emits completed text blocks yields one complete version', asy
   assert.equal((await service.listState()).chapterVersions.length, 1)
 })
 
-test('AI generation creates version 1 after all snapshots are deleted even when current prose is not empty', async () => {
+test('AI generation creates version 1 after all snapshots are deleted without replacing current prose', async () => {
   const texts = ['第一版 AI 正文。', '删空版本后的 AI 正文。']
   let call = 0
   const llm = new FakeLlm({ respond: () => ({ text: texts[Math.min(call++, texts.length - 1)], finish: 'stop' }) })
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
-  const first = await service.generateContent(cid, {})
-  assert.equal(first.version.versionNo, 1)
+  const first = await service.autosaveProse(cid, { content: '保留的当前正文。' })
   await service.deleteChapterVersion(cid, first.version.id)
   const chapter = (await service.listState()).chapters.find(item => item.id === cid)
-  assert.equal(chapter.proseContent, '第一版 AI 正文。')
+  assert.equal(chapter.proseContent, '保留的当前正文。')
   assert.equal((await service.listState()).chapterVersions.length, 0)
 
   const second = await service.generateContent(cid, { focus: '重新生成。' })
   assert.equal(second.version.versionNo, 1)
   assert.equal(second.version.origin, 'ai')
-  assert.equal(second.version.content, '删空版本后的 AI 正文。')
-  assert.equal(second.chapter.proseContent, '删空版本后的 AI 正文。')
+  assert.equal(second.version.content, '第一版 AI 正文。')
+  assert.equal(second.chapter.proseContent, '保留的当前正文。')
 })
 
 test('failed or truncated generation leaves current prose and every existing version untouched', async () => {
@@ -427,12 +434,14 @@ test('failed or truncated generation leaves current prose and every existing ver
 
   mode = 'ok'
   const generated = await service.generateContent(cid, {})
-  assert.equal(generated.version, null)
-  assert.equal(generated.chapter.proseContent, '完整的新正文。')
+  assert.equal(generated.version.versionNo, 2)
+  assert.equal(generated.version.content, '完整的新正文。')
+  assert.equal(generated.chapter.proseContent, '保留的当前正文。')
   state = await service.listState()
-  assert.equal(state.chapters.find(item => item.id === cid).proseContent, '完整的新正文。')
-  assert.equal(state.chapterVersions.length, 1)
+  assert.equal(state.chapters.find(item => item.id === cid).proseContent, '保留的当前正文。')
+  assert.equal(state.chapterVersions.length, 2)
   assert.equal(state.chapterVersions[0].content, '保留的当前正文。')
+  assert.equal(state.chapterVersions[1].content, '完整的新正文。')
 
   const blankChapter = seeded.chapter2.id
   mode = 'truncated'
@@ -456,12 +465,12 @@ test('backup retains every table, legacy outlines stay stored but hidden, and fo
   assert.equal(backup.data.worldEntries.length, 3)
   assert.deepEqual(backup.data.outlineVersions.map(item => item.id), [legacyOutline.version.id])
   assert.deepEqual(backup.data.chapterVersions.map(item => item.id), [generated.version.id])
-  assert.equal(backup.data.chapters.find(item => item.id === seeded.chapter1.id).proseContent, '备份测试正文。')
+  assert.equal(backup.data.chapters.find(item => item.id === seeded.chapter1.id).proseContent, '')
 
   const other = await service.createChapter({ bookId: seeded.book.id, title: '别章', order: 9 })
   const otherVersion = await service.saveChapterVersion(other.id, { content: '另一章正文。' })
   await assert.rejects(service.selectVersion(seeded.chapter1.id, 'content', otherVersion.version.id), error => error.code === 'validation')
-  assert.equal((await service.listState()).chapters.find(item => item.id === seeded.chapter1.id).proseContent, '备份测试正文。')
+  assert.equal((await service.listState()).chapters.find(item => item.id === seeded.chapter1.id).proseContent, '')
   await assert.rejects(service.updateBook(seeded.book.id, { title: '   ' }), error => error.code === 'validation')
 })
 
@@ -707,6 +716,7 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   assert.equal(moved.chapter.volumeId, newVolume.volume.id)
   const generated = await tool.execute({ action: 'generate_content', chapterId: created.chapter.id, focus: '工具生成' })
   assert.equal(generated.version.versionNo, 1)
+  assert.equal(generated.chapter.proseContent, '')
   assert.equal('outlineVersionId' in generated.version, false)
   assert.equal('selectedOutlineVersionId' in generated.chapter, false)
 
