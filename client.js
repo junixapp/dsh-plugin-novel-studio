@@ -240,7 +240,6 @@ window.__ModuleLoader__.load({
       "toast.volumeCreated": ["已新建卷。", "Volume created."],
       "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
-      "toast.firstVersionSaved": ["已自动保存，并创建版本 {v}。", "Auto-saved and created version {v}."],
       "toast.markdownCleared": ["已清除 Markdown 格式。", "Markdown formatting cleared."],
       "toast.markdownNone": ["当前正文没有可清除的 Markdown 格式。", "No Markdown formatting was found in the current prose."],
 
@@ -333,7 +332,7 @@ window.__ModuleLoader__.load({
       "chapters.empty": ["还没有章节", "No chapters yet"],
       "chapters.emptyDesc": ["添加第一章，然后开始写作。", "Add your first chapter, then start writing."],
       "chapters.select": ["选择一个章节开始写作", "Select a chapter to begin"],
-      "chapters.selectDesc": ["每章有一份自动保存的当前正文和若干版本。没有版本时首次非空写入自动创建版本 1；版本可重命名、删除或重新使用。", "Each chapter has auto-saved current prose and saved versions. With no versions yet, the first non-empty save creates version 1; versions can be renamed, deleted, or used again."],
+      "chapters.selectDesc": ["每章有一份自动保存的当前正文和若干可手动保存的版本。版本可重命名、删除或重新使用。", "Each chapter has auto-saved current prose and saved versions. Versions can be renamed, deleted, or used again."],
       "chapters.exportWord": ["导出 Word", "Export Word"],
       "chapters.exportPdf": ["导出 PDF", "Export PDF"],
       "chapters.exportMarkdown": ["导出 Markdown", "Export Markdown"],
@@ -2575,9 +2574,6 @@ window.__ModuleLoader__.load({
             await refresh(true);
             if (mountedRef.current && selectedIdRef.current === chapterId) {
               setAutoSaveStatus({ chapterId, status: "saved", savedText: text, failedText: "", error: "" });
-              if (result && result.version) {
-                notify(t("toast.firstVersionSaved", { v: result.version.versionNo }), "success");
-              }
             }
             return result;
           } catch (error) {

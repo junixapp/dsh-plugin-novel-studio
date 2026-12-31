@@ -128,7 +128,7 @@ test('prose prompts carry the full active context, current prose, AI prompt, and
   assert.doesNotMatch(afterLegacyOutline.user, /【已选大纲】|已选大纲：/)
 })
 
-test('prose auto-save updates current prose and only the first non-empty edit creates version 1', async () => {
+test('prose auto-save updates current prose without creating any version', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
@@ -147,20 +147,17 @@ test('prose auto-save updates current prose and only the first non-empty edit cr
 
   const exactText = '  第一稿。\n\n'
   const first = await service.autosaveProse(cid, { content: exactText })
-  assert.equal(first.version.versionNo, 1)
-  assert.equal(first.version.origin, 'autosave')
-  assert.equal(first.version.name, '')
-  assert.equal(first.version.content, exactText)
+  assert.equal(first.version, null)
   assert.equal(first.chapter.proseContent, exactText)
-  assert.equal(first.chapter.selectedContentVersionId, first.version.id)
+  assert.equal(first.chapter.selectedContentVersionId, null)
+  assert.equal((await service.listState()).chapterVersions.length, 0, 'the first non-empty autosave must not create version 1')
 
   const second = await service.autosaveProse(cid, { content: '第二稿，只是当前正文。' })
   assert.equal(second.version, null)
   assert.equal(second.chapter.proseContent, '第二稿，只是当前正文。')
-  assert.equal(second.chapter.selectedContentVersionId, first.version.id)
+  assert.equal(second.chapter.selectedContentVersionId, null)
   let state = await service.listState()
-  assert.equal(state.chapterVersions.length, 1)
-  assert.equal(state.chapterVersions[0].content, exactText)
+  assert.equal(state.chapterVersions.length, 0)
   assert.equal(state.chapters.find(item => item.id === cid).proseContent, '第二稿，只是当前正文。')
   assert.equal(domain.overwrites.some(key => key.startsWith('chapter_versions:')), false)
 
@@ -168,14 +165,14 @@ test('prose auto-save updates current prose and only the first non-empty edit cr
   const restarted = new NovelStudioService({ domain, config: {}, getLlm: () => undefined, getOfficeKit: () => undefined })
   state = await restarted.listState()
   assert.equal(state.chapters.find(item => item.id === cid).proseContent, '第二稿，只是当前正文。')
-  assert.equal(state.chapterVersions.length, 1)
+  assert.equal(state.chapterVersions.length, 0)
 })
 
 test('manual prose versions can be saved, renamed, used, deleted, and keep current prose intact', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
-  const first = await service.autosaveProse(cid, { content: '第一稿正文。' })
+  const first = await service.saveChapterVersion(cid, { content: '第一稿正文。' })
   const manual = await service.saveChapterVersion(cid, { content: '第二稿正文。' })
   assert.equal(manual.version.versionNo, 2)
   assert.equal(manual.version.name, '')
@@ -228,18 +225,18 @@ test('manual prose versions can be saved, renamed, used, deleted, and keep curre
   const restarted = new NovelStudioService({ domain, config: {}, getLlm: () => undefined, getOfficeKit: () => undefined })
   assert.equal((await restarted.listState()).chapters.find(item => item.id === cid).proseContent, '第一稿正文。')
 
-  // With no versions left, the next non-empty edit bootstraps version 1 again.
-  const reborn = await service.autosaveProse(cid, { content: '删空版本后继续写。' })
-  assert.equal(reborn.version.versionNo, 1)
-  assert.equal(reborn.version.origin, 'autosave')
-  assert.equal(reborn.chapter.proseContent, '删空版本后继续写。')
+  // With no versions left, autosave updates current prose but does not recreate a version.
+  const afterDelete = await service.autosaveProse(cid, { content: '删空版本后继续写。' })
+  assert.equal(afterDelete.version, null)
+  assert.equal(afterDelete.chapter.proseContent, '删空版本后继续写。')
+  assert.equal((await service.listState()).chapterVersions.filter(item => item.chapterId === cid).length, 0)
 })
 
 test('older chapter records without proseContent fall back to selected or latest content versions', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
-  const first = await service.autosaveProse(cid, { content: '旧版一。' })
+  const first = await service.saveChapterVersion(cid, { content: '旧版一。' })
   await service.saveChapterVersion(cid, { content: '旧版二。' })
   const raw = domain.data.get('chapters').get(cid)
 
@@ -577,7 +574,7 @@ test('AI generation creates version 1 after all snapshots are deleted without re
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
-  const first = await service.autosaveProse(cid, { content: '保留的当前正文。' })
+  const first = await service.saveChapterVersion(cid, { content: '保留的当前正文。' })
   await service.deleteChapterVersion(cid, first.version.id)
   const chapter = (await service.listState()).chapters.find(item => item.id === cid)
   assert.equal(chapter.proseContent, '保留的当前正文。')
@@ -602,13 +599,13 @@ test('failed or truncated generation leaves current prose and every existing ver
   const { service } = makeService({ llm })
   const seeded = await seedBook(service)
   const cid = seeded.chapter1.id
-  const auto = await service.autosaveProse(cid, { content: '保留的当前正文。' })
+  const saved = await service.saveChapterVersion(cid, { content: '保留的当前正文。' })
 
   await assert.rejects(service.generateContent(cid, {}), error => error.code === 'truncated')
   let state = await service.listState()
   assert.equal(state.chapters.find(item => item.id === cid).proseContent, '保留的当前正文。')
   assert.equal(state.chapterVersions.length, 1)
-  assert.equal(state.chapterVersions[0].content, auto.version.content)
+  assert.equal(state.chapterVersions[0].content, saved.version.content)
 
   mode = 'throw'
   await assert.rejects(service.generateContent(cid, {}), error => error.code === 'llm_failed')
@@ -773,8 +770,8 @@ test('whole-book archives follow book, volume, and version structure and include
   const markdown = await service.exportBook({ bookId: seeded.book.id, format: 'markdown' })
   assert.equal(markdown.filename, '雾海纪事.zip')
   assert.equal(markdown.mime, 'application/zip')
-  assert.equal(markdown.count, 5)
-  assert.equal(markdown.documentCount, 8)
+  assert.equal(markdown.count, 4)
+  assert.equal(markdown.documentCount, 7)
   assert.deepEqual(markdown.skipped, [])
   const markdownEntries = readZipEntries(markdown.bytes)
   for (const directory of ['雾海纪事/', '雾海纪事/第1卷/', '雾海纪事/第2卷/', '雾海纪事/第3卷 空白/']) {
@@ -804,17 +801,17 @@ test('whole-book archives follow book, volume, and version structure and include
   const secondVolumeDir = '雾海纪事/第2卷/'
   assert.match(markdownEntries.get(firstVolume + '第1章 雾起-当前正文.md').toString('utf8'), /^# 第1章 雾起-当前正文/u)
   assert.match(markdownEntries.get(firstVolume + '第1章 雾起-当前正文.md').toString('utf8'), /当前正文二/u)
-  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-版本 1.md').toString('utf8'), /当前正文一/u)
-  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-版本 2.md').toString('utf8'), /手工第一版/u)
-  assert.ok(markdownEntries.has(secondVolumeDir + '第2章 潮声-版本 1.md'), 'chapter matching its saved version should use the numbered version title')
-  assert.equal(markdownEntries.has(secondVolumeDir + '第2章 潮声-当前正文.md'), false, 'duplicate current-prose documents should not be added')
+  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-版本 1.md').toString('utf8'), /手工第一版/u)
+  assert.equal(markdownEntries.has(firstVolume + '第1章 雾起-版本 2.md'), false, 'autosave should not have created a snapshot')
+  assert.match(markdownEntries.get(secondVolumeDir + '第2章 潮声-当前正文.md').toString('utf8'), /第二章当前正文/u)
+  assert.equal(markdownEntries.has(secondVolumeDir + '第2章 潮声-版本 1.md'), false, 'autosaved prose without a snapshot should only export the current-prose document')
   assert.match(markdownEntries.get(secondVolumeDir + '第3章 空白章-当前正文.md').toString('utf8'), /^# 第3章 空白章-当前正文/u)
   for (const name of markdownEntries.keys()) assert.equal(name.endsWith('.docx') || name.endsWith('.pdf'), false)
 
   const docx = await service.exportBook({ bookId: seeded.book.id, format: 'docx' })
   assert.equal(docx.filename, '雾海纪事.zip')
-  assert.equal(docx.count, 5)
-  assert.equal(docx.documentCount, 8)
+  assert.equal(docx.count, 4)
+  assert.equal(docx.documentCount, 7)
   const docxEntries = readZipEntries(docx.bytes)
   assert.ok(docxEntries.has('雾海纪事/第1卷/第1章 雾起-当前正文.docx'))
   const worldDocx = readZipEntries(docxEntries.get('雾海纪事/世界观.docx')).get('word/document.xml').toString('utf8')
@@ -829,11 +826,11 @@ test('whole-book archives follow book, volume, and version structure and include
   const beforePdf = office.requests.length
   const pdf = await service.exportBook({ bookId: seeded.book.id, format: 'pdf' })
   assert.equal(pdf.filename, '雾海纪事.zip')
-  assert.equal(pdf.documentCount, 8)
-  assert.equal(office.requests.length - beforePdf, 8, 'every archive document should be converted to PDF')
+  assert.equal(pdf.documentCount, 7)
+  assert.equal(office.requests.length - beforePdf, 7, 'every archive document should be converted to PDF')
   const pdfEntries = readZipEntries(pdf.bytes)
   assert.ok(pdfEntries.has('雾海纪事/人物.pdf'))
-  assert.ok(pdfEntries.has('雾海纪事/第2卷/第2章 潮声-版本 1.pdf'))
+  assert.ok(pdfEntries.has('雾海纪事/第2卷/第2章 潮声-当前正文.pdf'))
   for (const name of pdfEntries.keys()) {
     if (name.endsWith('/')) continue
     assert.ok(name.endsWith('.pdf'), 'PDF archive should contain only PDF documents')
@@ -1015,8 +1012,7 @@ test('HTTP API is owner-only and exposes current prose, book, and version deleti
   const proseUrl = '/api/novel-studio/chapters/' + chapter.id + '/prose'
   const firstAuto = await request(handler, { method: 'POST', url: proseUrl, body: { content: '自动保存的当前正文。' } })
   assert.equal(firstAuto.statusCode, 200)
-  assert.equal(firstAuto.json.version.versionNo, 1)
-  assert.equal(firstAuto.json.version.origin, 'autosave')
+  assert.equal(firstAuto.json.version, null)
   assert.equal(firstAuto.json.chapter.proseContent, '自动保存的当前正文。')
   const secondAuto = await request(handler, { method: 'POST', url: proseUrl, body: { content: '更新后的当前正文。' } })
   assert.equal(secondAuto.statusCode, 200)
@@ -1025,21 +1021,24 @@ test('HTTP API is owner-only and exposes current prose, book, and version deleti
 
   const saveResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/content', body: { content: '接口保存的手动版本。' } })
   assert.equal(saveResponse.statusCode, 200)
-  assert.equal(saveResponse.json.version.versionNo, 2)
+  assert.equal(saveResponse.json.version.versionNo, 1)
   assert.equal(saveResponse.json.version.origin, 'manual')
+  const secondSave = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/content', body: { content: '接口保存的第二个版本。' } })
+  assert.equal(secondSave.statusCode, 200)
+  assert.equal(secondSave.json.version.versionNo, 2)
 
-  const versionUrl = '/api/novel-studio/chapters/' + chapter.id + '/versions/' + firstAuto.json.version.id
-  const renamed = await request(handler, { method: 'POST', url: versionUrl + '/rename', body: { name: '自动保存的起点' } })
+  const versionUrl = '/api/novel-studio/chapters/' + chapter.id + '/versions/' + saveResponse.json.version.id
+  const renamed = await request(handler, { method: 'POST', url: versionUrl + '/rename', body: { name: '接口保存的起点' } })
   assert.equal(renamed.statusCode, 200)
-  assert.equal(renamed.json.name, '自动保存的起点')
-  const use = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/select-content', body: { versionId: firstAuto.json.version.id } })
+  assert.equal(renamed.json.name, '接口保存的起点')
+  const use = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/select-content', body: { versionId: saveResponse.json.version.id } })
   assert.equal(use.statusCode, 200)
-  assert.equal(use.json.proseContent, '自动保存的当前正文。')
+  assert.equal(use.json.proseContent, '接口保存的手动版本。')
   const deleted = await request(handler, { method: 'POST', url: versionUrl + '/delete', body: {} })
   assert.equal(deleted.statusCode, 200)
-  assert.equal(deleted.json.deletedId, firstAuto.json.version.id)
+  assert.equal(deleted.json.deletedId, saveResponse.json.version.id)
   assert.equal(deleted.json.chapter.selectedContentVersionId, null)
-  assert.equal(deleted.json.chapter.proseContent, '自动保存的当前正文。')
+  assert.equal(deleted.json.chapter.proseContent, '接口保存的手动版本。')
 
   const exportResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/export', body: { bookId: book.id, chapterIds: [chapter.id], format: 'docx' } })
   assert.equal(exportResponse.statusCode, 200)

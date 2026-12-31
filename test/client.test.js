@@ -794,10 +794,8 @@ test('export page supports PDF, Word, Markdown, and the structured whole-book ar
 
 test('chapter copy explains version saving, replacement, and editor actions', () => {
   const strings = stringsFrom(source)
-  for (const key of ['chapters.selectDesc']) {
-    assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
-    assert.match(strings[key][1], /version 1/iu, `${key} en should explain version 1`)
-  }
+  assert.equal(strings['chapters.selectDesc'][0], '每章有一份自动保存的当前正文和若干可手动保存的版本。版本可重命名、删除或重新使用。')
+  assert.equal(strings['chapters.selectDesc'][1], 'Each chapter has auto-saved current prose and saved versions. Versions can be renamed, deleted, or used again.')
   for (const removed of [
     'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
     'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters',
@@ -806,6 +804,7 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
     'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
     'chapters.versionModel', 'chapters.versionInstruction', 'chapters.archivedBadge', 'common.details',
     'chapters.generateConfirmTitle', 'chapters.generateConfirm', 'chapters.generateConfirmAction',
+    'toast.firstVersionSaved',
     'export.pdfHint',
   ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
@@ -832,7 +831,7 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   assert.equal(strings['chapters.editorActionsPreview'][0], '正在预览版本，请先选中正文再操作。')
   assert.equal(strings['toast.markdownCleared'][0], '已清除 Markdown 格式。')
   assert.equal(strings['toast.markdownNone'][0], '当前正文没有可清除的 Markdown 格式。')
-  assert.ok(strings['toast.firstVersionSaved'])
+  assert.doesNotMatch(source, /firstVersionSaved/u)
   const start = source.indexOf('function Chapters(')
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
   assert.doesNotMatch(chapters, /h\(PageHead, \{[\s\S]*?t\("chapters\.title"\)/)
