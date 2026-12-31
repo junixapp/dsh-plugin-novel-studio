@@ -320,6 +320,139 @@ test('volumes can be created and renamed, and chapters can belong to or move bet
   assert.equal(backup.data.chapters.find(item => item.id === seeded.chapter1.id).volumeId, second.id)
 })
 
+test('creating a chapter inserts after its target and renumbers the whole book', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  const third = await service.createVolume({ bookId: seeded.book.id, title: '第三卷' })
+  const secondA = await service.createChapter({ bookId: seeded.book.id, title: '二卷首', volumeId: second.id })
+  const secondB = await service.createChapter({ bookId: seeded.book.id, title: '二卷尾', volumeId: second.id })
+  const thirdA = await service.createChapter({ bookId: seeded.book.id, title: '三卷首', volumeId: third.id })
+  assert.deepEqual([secondA.order, secondB.order, thirdA.order], [3, 4, 5])
+
+  const inserted = await service.createChapter({
+    bookId: seeded.book.id, title: '插章', volumeId: first.id,
+    insertAfterChapterId: seeded.chapter1.id, order: 99,
+  })
+  assert.equal(inserted.order, 2, 'the closing number is derived from the insertion position, not a manual order')
+  let ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['雾起', '插章', '潮声', '二卷首', '二卷尾', '三卷首'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4, 5, 6])
+  assert.equal(ordered.find(item => item.id === secondA.id).order, 4, 'chapters in later volumes should shift too')
+
+  await service.updateChapter(secondA.id, { archived: true })
+  const afterArchived = await service.createChapter({
+    bookId: seeded.book.id, title: '归档后插章', volumeId: second.id,
+    insertAfterChapterId: secondA.id,
+  })
+  assert.equal(afterArchived.order, 5, 'archived chapters stay in the sequence and can be insertion targets')
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['雾起', '插章', '潮声', '二卷首', '归档后插章', '二卷尾', '三卷首'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4, 5, 6, 7])
+
+  const keptOrder = await service.updateChapter(secondB.id, { title: '二卷尾改', order: 1 })
+  assert.equal(keptOrder.order, 6, 'ordinary edits cannot set a chapter number')
+  assert.equal(keptOrder.title, '二卷尾改')
+})
+
+test('chapter insertion in an empty or earlier volume uses the full-book sequence', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  const third = await service.createVolume({ bookId: seeded.book.id, title: '第三卷' })
+  const thirdA = await service.createChapter({ bookId: seeded.book.id, title: '三卷首', volumeId: third.id })
+  assert.equal(thirdA.order, 3)
+
+  const emptyVolumeFirst = await service.createChapter({
+    bookId: seeded.book.id, title: '空卷第一章', volumeId: second.id,
+  })
+  assert.equal(emptyVolumeFirst.order, 3, 'an empty middle volume inserts before chapters in later volumes')
+  let ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['雾起', '潮声', '空卷第一章', '三卷首'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4])
+
+  const appended = await service.createChapter({ bookId: seeded.book.id, title: '一卷新尾', volumeId: first.id })
+  assert.equal(appended.order, 3, 'omitting a target appends to the selected volume')
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['雾起', '潮声', '一卷新尾', '空卷第一章', '三卷首'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3, 4, 5])
+})
+
+test('moving a chapter between volumes appends it and renumbers the book', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  const secondA = await service.createChapter({ bookId: seeded.book.id, title: '二卷首', volumeId: second.id })
+
+  const moved = await service.updateChapter(seeded.chapter1.id, { volumeId: second.id, order: 99 })
+  assert.equal(moved.volumeId, second.id)
+  assert.equal(moved.order, 3, 'a moved chapter is appended to its destination volume')
+  let ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['潮声', '二卷首', '雾起'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3])
+
+  const unchanged = await service.updateChapter(seeded.chapter2.id, { order: 99 })
+  assert.equal(unchanged.order, 1)
+  const movedAgain = await service.updateChapter(seeded.chapter2.id, { volumeId: second.id })
+  assert.equal(movedAgain.order, 3)
+  ordered = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.deepEqual(ordered.map(item => item.title), ['二卷首', '雾起', '潮声'])
+  assert.deepEqual(ordered.map(item => item.order), [1, 2, 3])
+})
+
+test('chapter insertion and renumbering refuses cross-volume targets and roll back on write failure', async () => {
+  const { service, domain } = makeService()
+  const seeded = await seedBook(service)
+  const first = (await service.listState()).volumes.find(item => item.bookId === seeded.book.id)
+  const second = await service.createVolume({ bookId: seeded.book.id, title: '第二卷' })
+  const secondA = await service.createChapter({ bookId: seeded.book.id, title: '二卷首', volumeId: second.id })
+  const otherBook = await service.createBook({ title: '另一本' })
+  const otherVolume = await service.createVolume({ bookId: otherBook.id, title: '别卷' })
+  const otherChapter = await service.createChapter({ bookId: otherBook.id, title: '别章', volumeId: otherVolume.id })
+
+  await assert.rejects(service.createChapter({
+    bookId: seeded.book.id, title: '错位', volumeId: first.id, insertAfterChapterId: secondA.id,
+  }), /插入目标章节必须属于所选卷/)
+  await assert.rejects(service.createChapter({
+    bookId: seeded.book.id, title: '错位', volumeId: first.id, insertAfterChapterId: otherChapter.id,
+  }), /插入目标章节不存在或不属于当前书籍/)
+  await assert.rejects(service.createChapter({
+    bookId: seeded.book.id, title: '错位', volumeId: first.id, insertAfterChapterId: 'chp_missing',
+  }), /插入目标章节不存在或不属于当前书籍/)
+  assert.equal(secondA.order, 3)
+
+  await service.createChapter({ bookId: seeded.book.id, title: '潮声之后', volumeId: first.id, insertAfterChapterId: seeded.chapter2.id })
+  const before = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  let writes = 0
+  let failed = false
+  const originalTable = domain.table.bind(domain)
+  domain.table = name => {
+    const table = originalTable(name)
+    if (name !== 'chapters') return table
+    return {
+      ...table,
+      put: async (key, value) => {
+        writes += 1
+        if (!failed && writes === 3) {
+          failed = true
+          throw new Error('simulated chapter write failure')
+        }
+        return table.put(key, value)
+      },
+    }
+  }
+  await assert.rejects(service.createChapter({
+    bookId: seeded.book.id, title: '会失败', volumeId: first.id, insertAfterChapterId: seeded.chapter1.id,
+  }), /simulated chapter write failure/)
+  domain.table = originalTable
+  const after = (await service.listState()).chapters.filter(item => item.bookId === seeded.book.id)
+  assert.equal(after.some(item => item.title === '会失败'), false, 'the failed new chapter should be removed')
+  assert.deepEqual(after.map(item => [item.id, item.order]), before.map(item => [item.id, item.order]), 'earlier renumbering writes should be restored')
+})
+
 test('AI generation appends an incrementing version and leaves current prose untouched', async () => {
   const texts = ['第一次 AI 正文。', '第二次 AI 正文。', '第二章第一次 AI 正文。']
   let call = 0
@@ -676,6 +809,9 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   for (const action of ['create_volume', 'update_volume']) {
     assert.match(tool.description, new RegExp(action))
   }
+  assert.match(tool.description, /insertAfterChapterId/)
+  assert.match(tool.description, /renumbers all chapters/)
+  assert.match(tool.description, /Manual order values are ignored/)
 
   const firstVolume = (await tool.execute({ action: 'get_book', bookId: seeded.book.id })).volumes[0]
   assert.equal(firstVolume.title, '第一卷')
@@ -685,6 +821,11 @@ test('Agent tool manages current prose versions and no longer exposes outline ac
   assert.equal(renamedVolume.volume.title, '工具卷名')
   const chapterInVolume = await tool.execute({ action: 'create_chapter', bookId: seeded.book.id, title: '卷内新章', volumeId: newVolume.volume.id })
   assert.equal(chapterInVolume.chapter.volumeId, newVolume.volume.id)
+  const insertedInVolume = await tool.execute({
+    action: 'create_chapter', bookId: seeded.book.id, title: '卷内插章', volumeId: newVolume.volume.id,
+    insertAfterChapterId: chapterInVolume.chapter.id,
+  })
+  assert.equal(insertedInVolume.chapter.order, 4)
 
   const saved = await tool.execute({ action: 'save_content', chapterId: seeded.chapter1.id, content: '手动版本一。' })
   assert.equal(saved.version.versionNo, 1)

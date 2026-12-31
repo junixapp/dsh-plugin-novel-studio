@@ -145,6 +145,12 @@ window.__ModuleLoader__.load({
       "field.toCharacterId": ["关系终点", "To"],
       "field.order": ["章节序号", "Chapter number"],
       "field.orderHint": ["数字越小越靠前。", "Lower numbers appear first."],
+      "field.chapterOrder": ["章节序号", "Chapter number"],
+      "field.chapterOrderHint": ["由系统按卷顺序和插入位置计算，保存后生效，不能修改。", "Calculated from the volume order and insertion position; takes effect after saving and cannot be changed."],
+      "field.insertPosition": ["插入位置", "Insert position"],
+      "field.insertPositionHint": ["新章节会插入到所选章节之后；保存时全书章节将从第1章起重新编号。", "The new chapter is inserted after the selected chapter; all chapters are renumbered from 1 when you save."],
+      "field.insertPositionEmpty": ["本卷暂无章节，新章节将作为本卷第一章；保存时全书章节将从第1章起重新编号。", "This volume has no chapters yet. The new chapter will be its first; all chapters are renumbered from 1 when you save."],
+      "field.volumeMoveHint": ["更换所属卷后，章节会追加到新卷末尾，全书章节将重新编号。", "Changing the volume appends the chapter to the end of the new volume and renumbers all chapters."],
       "field.volumeOrder": ["卷序号", "Volume number"],
       "field.volumeOrderHint": ["自动按现有最大卷序号递增，不能修改。", "Automatically increments from the largest existing volume number and cannot be changed."],
       "field.archived": ["归档", "Archive"],
@@ -339,6 +345,8 @@ window.__ModuleLoader__.load({
       "chapters.addVolume": ["新建卷", "New volume"],
       "chapters.volumeNameLabel": ["卷名", "Volume name"],
       "chapters.volumeNamePlaceholder": ["例如：第二卷", "e.g. Volume II"],
+      "chapters.insertAtVolumeStart": ["本卷暂无章节（插入到卷首）", "No chapters in this volume yet (insert at its start)"],
+      "chapters.insertTargetRequired": ["请选择要插入到哪一章之后。", "Choose the chapter to insert after."],
       "chapters.volumeNumber": ["第{n}卷", "Volume {n}"],
       "chapters.renameVolume": ["重命名卷", "Rename volume"],
       "chapters.volumeChapterCount": ["{count} 章", "{count} chapters"],
@@ -653,6 +661,57 @@ window.__ModuleLoader__.load({
       return value.length > max ? value.slice(0, max) + "…" : value;
     }
 
+    function chapterGroupsForBook(data, bookId) {
+      const volumes = ((data && data.volumes) || []).filter(item => item.bookId === bookId)
+        .slice().sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || String(a.id || "").localeCompare(String(b.id || "")));
+      const groups = volumes.map(volume => ({ volume, chapters: [] }));
+      if (groups.length === 0) return groups;
+      const byVolume = new Map(groups.map(group => [group.volume.id, group]));
+      const chapters = ((data && data.chapters) || []).filter(item => item.bookId === bookId)
+        .slice().sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0) || String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || String(a.id || "").localeCompare(String(b.id || "")));
+      for (const chapter of chapters) {
+        const group = byVolume.get(chapter.volumeId) || groups[0];
+        group.chapters.push(chapter);
+      }
+      return groups;
+    }
+
+    function chapterInsertOrder(groups, volumeId, insertAfterId) {
+      let before = 0;
+      for (const group of groups) {
+        if (group.volume.id === volumeId) {
+          const targetIndex = insertAfterId ? group.chapters.findIndex(chapter => chapter.id === insertAfterId) : -1;
+          const insertAt = targetIndex >= 0 ? targetIndex + 1 : group.chapters.length;
+          return before + insertAt + 1;
+        }
+        before += group.chapters.length;
+      }
+      return null;
+    }
+
+    function withInsertedChapter(data, bookId, record, insertAfterId) {
+      const groups = chapterGroupsForBook(data, bookId);
+      const group = groups.find(item => item.volume.id === record.volumeId) || groups[0];
+      if (!group) return data;
+      const targetIndex = insertAfterId ? group.chapters.findIndex(chapter => chapter.id === insertAfterId) : -1;
+      group.chapters.splice(targetIndex >= 0 ? targetIndex + 1 : group.chapters.length, 0, record);
+      const byId = new Map();
+      let sequence = 0;
+      for (const currentGroup of groups) {
+        for (const chapter of currentGroup.chapters) {
+          sequence += 1;
+          byId.set(chapter.id, { order: sequence, volumeId: currentGroup.volume.id });
+        }
+      }
+      return {
+        ...data,
+        chapters: [
+          ...data.chapters.map(chapter => byId.has(chapter.id) ? { ...chapter, ...byId.get(chapter.id) } : chapter),
+          { ...record, ...byId.get(record.id) },
+        ],
+      };
+    }
+
     function draftKey(chapterId, kind) {
       return DRAFT_PREFIX + chapterId + "." + kind;
     }
@@ -885,6 +944,7 @@ window.__ModuleLoader__.load({
 .ns-search { min-height: 34px; }
 .ns-input:hover, .ns-textarea:hover, .ns-search:hover { border-color: var(--ns-border-strong); }
 .ns-input:focus, .ns-textarea:focus, .ns-search:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
+.ns-input[readonly] { background: color-mix(in srgb, var(--ns-surface-2) 72%, var(--ns-surface)); cursor: default; }
 .ns-input::placeholder, .ns-textarea::placeholder, .ns-search::placeholder { color: var(--ns-muted); opacity: 0.74; }
 .ns-textarea { resize: vertical; min-height: 72px; }
 .ns-modal .ns-input, .ns-modal .ns-textarea, .ns-modal .ns-select { border-color: color-mix(in srgb, var(--ns-border) 68%, transparent); }
@@ -1486,6 +1546,118 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null, formModal, discardModal);
     }
 
+    function ChapterCreateModal({ t, modal, data, book, closing = false, onClose, onSaved }) {
+      const groups = useMemo(() => chapterGroupsForBook(data, book.id), [data, book.id]);
+      const [draft, setDraft] = useState(() => {
+        const preferred = modal.defaults ? modal.defaults.volumeId : "";
+        const group = groups.find(item => item.volume.id === preferred) || groups[0] || null;
+        const last = group && group.chapters.length > 0 ? group.chapters[group.chapters.length - 1] : null;
+        return { title: "", volumeId: group ? group.volume.id : "", insertAfterId: last ? last.id : "" };
+      });
+      const [saving, setSaving] = useState(false);
+      const [formError, setFormError] = useState("");
+      const [confirmClose, setConfirmClose] = useState(false);
+      const baselineRef = useRef(JSON.stringify(draft));
+      const dirty = JSON.stringify(draft) !== baselineRef.current;
+      const selectedGroup = groups.find(group => group.volume.id === draft.volumeId) || null;
+      const targetOptions = selectedGroup ? selectedGroup.chapters : [];
+      const previewOrder = chapterInsertOrder(groups, draft.volumeId, draft.insertAfterId);
+
+      function updateDraft(patch) {
+        setDraft(previous => ({ ...previous, ...patch }));
+        setFormError("");
+      }
+
+      function changeVolume(nextVolumeId) {
+        const group = groups.find(item => item.volume.id === nextVolumeId) || null;
+        const last = group && group.chapters.length > 0 ? group.chapters[group.chapters.length - 1] : null;
+        updateDraft({ volumeId: nextVolumeId, insertAfterId: last ? last.id : "" });
+      }
+
+      function requestClose() {
+        if (saving || closing) return;
+        if (dirty) setConfirmClose(true);
+        else onClose();
+      }
+
+      async function submit() {
+        if (saving || closing) return;
+        if (!draft.title.trim()) {
+          setFormError(t("modal.required", { label: t("field.chapterTitle") }));
+          return;
+        }
+        if (!selectedGroup || (targetOptions.length > 0 && !targetOptions.some(chapter => chapter.id === draft.insertAfterId))) {
+          setFormError(t("chapters.insertTargetRequired"));
+          return;
+        }
+        setSaving(true);
+        setFormError("");
+        try {
+          const payload = { bookId: book.id, title: draft.title.trim(), volumeId: draft.volumeId };
+          if (targetOptions.length > 0) payload.insertAfterChapterId = draft.insertAfterId;
+          const result = await apiRequest("/chapters", { method: "POST", body: payload });
+          onSaved("chapter", result, true, { insertAfterChapterId: targetOptions.length > 0 ? draft.insertAfterId : null });
+        } catch (error) {
+          setFormError(errorText(t, error));
+          setSaving(false);
+        }
+      }
+
+      const formModal = h(Modal, {
+        title: t("modal.chapter.new"), icon: "chapters", t, onClose: requestClose, busy: saving || closing, closing,
+        footer: [
+          h(Button, { key: "cancel", tone: "ghost", onClick: requestClose, disabled: saving || closing }, t("common.cancel")),
+          h(Button, { key: "save", tone: "primary", onClick: submit, disabled: saving || closing }, saving ? t("common.saving") : t("common.save")),
+        ],
+      },
+        h("div", { className: "ns-form-grid" },
+          h("div", { className: "ns-field ns-field-full" },
+            h("label", { className: "ns-field-label", htmlFor: "ns-field-title" },
+              t("field.chapterTitle"), h("span", { className: "ns-required-mark", "aria-hidden": true }, "*")),
+            h("input", {
+              id: "ns-field-title", className: "ns-input", type: "text", value: draft.title,
+              placeholder: t("field.chapterTitlePlaceholder"), required: true, "aria-required": "true",
+              "data-autofocus": "true", disabled: saving || closing,
+              onChange: event => updateDraft({ title: event.target.value }),
+            })),
+          h("div", { className: "ns-field ns-field-full" },
+            h("label", { className: "ns-field-label", htmlFor: "ns-field-volumeId" }, t("field.volume")),
+            h(NsSelect, {
+              id: "ns-field-volumeId", value: draft.volumeId, disabled: saving || closing,
+              onChange: event => changeVolume(event.target.value),
+            }, groups.map(group => h("option", { key: group.volume.id, value: group.volume.id }, volumeDisplayTitle(group.volume, t))))),
+          h("div", { className: "ns-field ns-field-full" },
+            h("label", { className: "ns-field-label", htmlFor: "ns-field-insertAfterId" }, t("field.insertPosition")),
+            h(NsSelect, {
+              id: "ns-field-insertAfterId", value: draft.insertAfterId,
+              disabled: saving || closing || targetOptions.length === 0,
+              "aria-describedby": "ns-insert-position-hint",
+              onChange: event => updateDraft({ insertAfterId: event.target.value }),
+            }, targetOptions.length > 0
+              ? targetOptions.map(chapter => h("option", { key: chapter.id, value: chapter.id },
+                  t("chapters.chapterNo", { n: chapter.order }) + " " + chapter.title + (chapter.archived ? " · " + t("common.archived") : "")))
+              : h("option", { value: "" }, t("chapters.insertAtVolumeStart"))),
+            h("span", { id: "ns-insert-position-hint", className: "ns-field-hint" },
+              targetOptions.length > 0 ? t("field.insertPositionHint") : t("field.insertPositionEmpty"))),
+          h("div", { className: "ns-field ns-field-full" },
+            h("label", { className: "ns-field-label", htmlFor: "ns-field-order" }, t("field.chapterOrder")),
+            h("input", {
+              id: "ns-field-order", className: "ns-input", type: "number", value: previewOrder === null ? "" : previewOrder,
+              readOnly: true, "aria-readonly": "true", "aria-describedby": "ns-chapter-order-hint",
+              disabled: saving || closing,
+            }),
+            h("span", { id: "ns-chapter-order-hint", className: "ns-field-hint" }, t("field.chapterOrderHint")))),
+        formError ? h("p", { id: "ns-form-error", className: "ns-form-error", role: "alert" }, formError) : null);
+      const discardModal = confirmClose ? h(Modal, {
+        title: t("modal.unsavedTitle"), icon: "edit", t, narrow: true, onClose: () => setConfirmClose(false), busy: closing, closing,
+        footer: [
+          h(Button, { key: "keep", tone: "ghost", onClick: () => setConfirmClose(false), disabled: closing, "data-autofocus": "true" }, t("common.cancel")),
+          h(Button, { key: "discard", tone: "primary", onClick: onClose, disabled: closing }, t("modal.unsavedConfirm")),
+        ],
+      }, h("p", { className: "ns-modal-body-copy" }, t("modal.unsavedDesc"))) : null;
+      return h(React.Fragment, null, formModal, discardModal);
+    }
+
     function selectOptions(values, labelFn) {
       return values.map(value => ({ value, label: labelFn(value) }));
     }
@@ -1568,8 +1740,7 @@ window.__ModuleLoader__.load({
         .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       return [
         { key: "title", labelKey: "field.chapterTitle", type: "text", required: true, full: true, placeholderKey: "field.chapterTitlePlaceholder" },
-        { key: "volumeId", labelKey: "field.volume", type: "select", required: true, full: true, defaultValue: volumes[0] ? volumes[0].id : "", options: volumes.map(item => ({ value: item.id, label: volumeDisplayTitle(item, t) })) },
-        { key: "order", labelKey: "field.order", type: "number", hintKey: "field.orderHint" },
+        { key: "volumeId", labelKey: "field.volume", type: "select", required: true, full: true, defaultValue: volumes[0] ? volumes[0].id : "", options: volumes.map(item => ({ value: item.id, label: volumeDisplayTitle(item, t) })), hintKey: "field.volumeMoveHint" },
         ...(!isNew ? [archived] : []),
       ];
     }
@@ -2020,10 +2191,6 @@ window.__ModuleLoader__.load({
       const selectedKey = selected ? selected.id : null;
       const defaultVolumeId = volumesForBook[0]?.id || null;
       const selectedVolumeId = selected ? (selected.volumeId || defaultVolumeId) : defaultVolumeId;
-      const selectedChapterOrder = selected && Number(selected.order);
-      const nextChapterOrder = (Number.isFinite(selectedChapterOrder)
-        ? selectedChapterOrder
-        : Math.max(0, ...chaptersAll.map(item => Number(item.order) || 0))) + 1;
       const nextVolumeOrder = Math.max(0, ...volumesForBook.map(volume => Number(volume.order) || 0)) + 1;
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
@@ -2801,7 +2968,7 @@ window.__ModuleLoader__.load({
                   h("div", { className: "ns-chapter-side-head" },
                     h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
                     h("div", { className: "ns-chapter-side-actions" },
-                      h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId, nextChapterOrder), disabled: actionsBusy }, t("chapters.add")),
+                      h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId), disabled: actionsBusy }, t("chapters.add")),
                       h(Button, { size: "sm", icon: "volume", onClick: () => openVolumeDialog("create"), disabled: actionsBusy }, t("chapters.addVolume")))),
                   h("div", { className: "ns-volume-list", "aria-label": t("chapters.list") },
                     volumeGroups.map(volume => {
@@ -3327,7 +3494,7 @@ window.__ModuleLoader__.load({
         }, 180);
       }
 
-      async function handleSaved(kind, record, isNew) {
+      async function handleSaved(kind, record, isNew, context = null) {
         if (modalCloseTimerRef.current) {
           window.clearTimeout(modalCloseTimerRef.current);
           modalCloseTimerRef.current = null;
@@ -3343,7 +3510,7 @@ window.__ModuleLoader__.load({
           setBookId(record.id);
           setPage("overview");
         } else if (kind === "chapter" && isNew) {
-          setData(previous => previous ? { ...previous, chapters: [...previous.chapters, record] } : previous);
+          setData(previous => previous ? withInsertedChapter(previous, record.bookId, record, context ? context.insertAfterChapterId : null) : previous);
           setJump({ chapterId: record.id, nonce: Date.now() });
           setPage("chapters");
         }
@@ -3499,7 +3666,7 @@ window.__ModuleLoader__.load({
         content = h(Chapters, {
           key: "chapters-" + currentBook.id, t, data, book: currentBook,
           models, modelsLoading, chosenModel: selectedModel,
-          onAddChapter: (volumeId, order) => openModal("chapter", null, { ...(volumeId ? { volumeId } : {}), order }), onEditChapter: chapter => openModal("chapter", chapter),
+          onAddChapter: volumeId => openModal("chapter", null, volumeId ? { volumeId } : null), onEditChapter: chapter => openModal("chapter", chapter),
           refresh, notify, downloadExport, jump, onJumpConsumed: () => setJump(null),
           generationJobs, onGenerate: startGeneration, onDismissGenerationError: dismissGenerationError,
         });
@@ -3543,10 +3710,17 @@ window.__ModuleLoader__.load({
               key: "book-delete-" + modal.record.id,
               t, data, book: modal.record, closing: modalClosing, onClose: closeModalAnimated, onDeleted: handleBookDeleted,
             })
-          : modal ? h(EntityModal, {
-              key: modal.type + "-" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
-              t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
-            }) : null,
+          : modal && modal.type === "chapter" && !modal.record
+            ? h(ChapterCreateModal, {
+                key: "chapter-create:" + JSON.stringify(modal.defaults || {}),
+                t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
+              })
+          : modal
+            ? h(EntityModal, {
+                key: modal.type + "-" + (modal.record ? modal.record.id : "new:" + JSON.stringify(modal.defaults || {})),
+                t, modal, data, book: currentBook, closing: modalClosing, onClose: closeModalAnimated, onSaved: handleSaved,
+              })
+            : null,
         toast ? h("div", { className: "ns-toast" + (toast.tone === "error" ? " ns-toast-error" : ""), role: toast.tone === "error" ? "alert" : "status", "aria-live": toast.tone === "error" ? "assertive" : "polite" },
           h("span", { className: "ns-toast-dot", "aria-hidden": "true" }),
           h("span", { className: "ns-toast-message" }, toast.text)) : null);

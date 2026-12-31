@@ -582,16 +582,14 @@ test('chapter list is grouped into collapsible volumes with sidebar creation and
   assert.match(chapters, /apiRequest\("\/volumes\/" \+ encodeURIComponent\(volumeDialog\.volume\.id\), \{ method: "POST", body: \{ title \} \}\)/)
 
   const asideStart = chapters.indexOf('className: "ns-chapter-side"')
-  const addChapter = chapters.indexOf('onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId, nextChapterOrder)')
+  const addChapter = chapters.indexOf('onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId)')
   const volumeList = chapters.indexOf('className: "ns-volume-list"')
   assert.ok(asideStart > 0 && addChapter > asideStart && volumeList > addChapter, 'new chapter and volume actions should live in the left sidebar above the grouped list')
-  assert.match(chapters, /const selectedChapterOrder = selected && Number\(selected\.order\);/)
-  assert.match(chapters, /const nextChapterOrder = \(Number\.isFinite\(selectedChapterOrder\)\s*\? selectedChapterOrder\s*: Math\.max\(0, \.\.\.chaptersAll\.map\(item => Number\(item\.order\) \|\| 0\)\)\) \+ 1;/)
   assert.match(chapters, /const nextVolumeOrder = Math\.max\(0, \.\.\.volumesForBook\.map\(volume => Number\(volume\.order\) \|\| 0\)\) \+ 1;/)
   assert.match(chapters, /volumeDialog\.kind === "create"\s*\? h\("div", \{ className: "ns-field" \},\s*h\("label", \{ className: "ns-field-label", htmlFor: "ns-volume-order" \}, t\("field\.volumeOrder"\)\),/)
   assert.match(chapters, /id: "ns-volume-order", className: "ns-input", type: "number", value: nextVolumeOrder,\s*readOnly: true, "aria-readonly": "true"/)
   assert.match(chapters, /t\("field\.volumeOrderHint"\)/)
-  assert.match(source, /onAddChapter: \(volumeId, order\) => openModal\("chapter", null, \{ \.\.\.\(volumeId \? \{ volumeId \} : \{\}\), order \}\)/)
+  assert.match(source, /onAddChapter: volumeId => openModal\("chapter", null, volumeId \? \{ volumeId \} : null\)/)
   assert.doesNotMatch(chapters, /h\(PageHead, \{\s*title: t\("chapters\.title"\)/)
   assert.match(source, /\{ key: "volumeId", labelKey: "field\.volume", type: "select", required: true/)
 })
@@ -637,6 +635,90 @@ test('chapter and volume labels use Arabic ordinals while sorting by stored orde
   const fields = source.slice(fieldsStart, source.indexOf('function initialValues(', fieldsStart))
   assert.match(fields, /const volumes = \(data \? data\.volumes : \[\]\)\.filter\(item => item\.bookId === bookId\)\s*\.slice\(\)\.sort\(\(a, b\) => a\.order - b\.order \|\| a\.createdAt\.localeCompare\(b\.createdAt\)\);/)
   assert.match(fields, /options: volumes\.map\(item => \(\{ value: item\.id, label: volumeDisplayTitle\(item, t\) \}\)\)/)
+
+  const chapterFieldsStart = fields.lastIndexOf('const volumes = (data ? data.volumes : [])')
+  assert.ok(chapterFieldsStart > 0)
+  const chapterFields = fields.slice(chapterFieldsStart)
+  assert.match(chapterFields, /hintKey: "field\.volumeMoveHint"/)
+  assert.doesNotMatch(chapterFields, /key: "order"/, 'chapter editing should no longer offer an editable chapter number')
+})
+
+test('new chapter dialog previews a readonly number and inserts after a chapter in the selected volume', () => {
+  const dialogStart = source.indexOf('function ChapterCreateModal(')
+  const dialogEnd = source.indexOf('function selectOptions(', dialogStart)
+  assert.ok(dialogStart > 0 && dialogEnd > dialogStart)
+  const dialog = source.slice(dialogStart, dialogEnd)
+  assert.match(dialog, /useMemo\(\(\) => chapterGroupsForBook\(data, book\.id\), \[data, book\.id\]\)/)
+  assert.match(dialog, /const last = group && group\.chapters\.length > 0 \? group\.chapters\[group\.chapters\.length - 1\] : null;/)
+  assert.match(dialog, /return \{ title: "", volumeId: group \? group\.volume\.id : "", insertAfterId: last \? last\.id : "" \};/)
+  assert.match(dialog, /const previewOrder = chapterInsertOrder\(groups, draft\.volumeId, draft\.insertAfterId\);/)
+  assert.match(dialog, /id: "ns-field-insertAfterId", value: draft\.insertAfterId,/)
+  assert.match(dialog, /id: "ns-field-order", className: "ns-input", type: "number", value: previewOrder === null \? "" : previewOrder,\s*readOnly: true, "aria-readonly": "true"/)
+  assert.match(dialog, /h\("span", \{ id: "ns-chapter-order-hint", className: "ns-field-hint" \}, t\("field\.chapterOrderHint"\)\)/)
+  assert.match(dialog, /const payload = \{ bookId: book\.id, title: draft\.title\.trim\(\), volumeId: draft\.volumeId \};/)
+  assert.match(dialog, /if \(targetOptions\.length > 0\) payload\.insertAfterChapterId = draft\.insertAfterId;/)
+  assert.match(dialog, /const result = await apiRequest\("\/chapters", \{ method: "POST", body: payload \}\);/)
+  assert.match(dialog, /onSaved\("chapter", result, true, \{ insertAfterChapterId: targetOptions\.length > 0 \? draft\.insertAfterId : null \}\);/)
+  assert.doesNotMatch(dialog, /payload\.order|order:/, 'the chapter number is derived by the server, not submitted as an editable value')
+  assert.match(dialog, /onChange: event => changeVolume\(event\.target\.value\)/)
+  assert.match(source, /modal && modal\.type === "chapter" && !modal\.record\s*\? h\(ChapterCreateModal, \{/)
+  assert.doesNotMatch(source, /nextChapterOrder|selectedChapterOrder/)
+
+  const strings = stringsFrom(source)
+  assert.equal(strings['field.chapterOrder'][0], '章节序号')
+  assert.equal(strings['field.chapterOrderHint'][0], '由系统按卷顺序和插入位置计算，保存后生效，不能修改。')
+  assert.equal(strings['field.insertPosition'][0], '插入位置')
+  assert.equal(strings['field.insertPositionHint'][0], '新章节会插入到所选章节之后；保存时全书章节将从第1章起重新编号。')
+  assert.equal(strings['field.insertPositionEmpty'][0], '本卷暂无章节，新章节将作为本卷第一章；保存时全书章节将从第1章起重新编号。')
+  assert.equal(strings['chapters.insertTargetRequired'][0], '请选择要插入到哪一章之后。')
+
+  const helperStart = source.indexOf('function chapterGroupsForBook(')
+  const helperEnd = source.indexOf('function draftKey(', helperStart)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__chapterGroupsForBook = chapterGroupsForBook;\nglobalThis.__chapterInsertOrder = chapterInsertOrder;', sandbox)
+  const groups = sandbox.__chapterGroupsForBook({
+    volumes: [
+      { id: 'v2', bookId: 'b', title: '二', order: 2, createdAt: '2026-01-01' },
+      { id: 'v1', bookId: 'b', title: '一', order: 1, createdAt: '2026-01-01' },
+    ],
+    chapters: [
+      { id: 'c1', bookId: 'b', volumeId: 'v1', order: 1, title: '甲', createdAt: '2026-01-01' },
+      { id: 'c2', bookId: 'b', volumeId: 'v2', order: 3, title: '丙', createdAt: '2026-01-01' },
+      { id: 'c3', bookId: 'b', volumeId: 'v2', order: 2, title: '乙', createdAt: '2026-01-01' },
+    ],
+  }, 'b')
+  assert.equal(groups.map(group => group.volume.id).join('|'), 'v1|v2')
+  assert.equal(groups.map(group => group.chapters.map(chapter => chapter.id).join(',')).join('|'), 'c1|c3,c2')
+  assert.equal(sandbox.__chapterInsertOrder(groups, 'v2', 'c3'), 3, 'inserting after the first chapter of volume two should make it book chapter three')
+  assert.equal(sandbox.__chapterInsertOrder(groups, 'v2', 'c2'), 4, 'omitting or changing the target should preview the final inserted position')
+  assert.equal(sandbox.__chapterInsertOrder(groups, 'v2', ''), 4)
+  assert.equal(sandbox.__chapterInsertOrder([{ volume: { id: 'empty' }, chapters: [] }], 'empty', ''), 1)
+
+  const applyStart = source.indexOf('function withInsertedChapter(')
+  const applyEnd = source.indexOf('function draftKey(', applyStart)
+  assert.ok(applyStart > 0 && applyEnd > applyStart)
+  const state = {
+    chapters: [
+      { id: 'c1', bookId: 'b', volumeId: 'v1', order: 1 },
+      { id: 'c2', bookId: 'b', volumeId: 'v1', order: 2 },
+      { id: 'c3', bookId: 'b', volumeId: 'v2', order: 3 },
+      { id: 'other', bookId: 'x', volumeId: 'vx', order: 1 },
+    ],
+  }
+  vm.runInContext(source.slice(applyStart, applyEnd) + '\nglobalThis.__withInsertedChapter = withInsertedChapter;', sandbox)
+  const updated = sandbox.__withInsertedChapter({ ...state, volumes: groups.map(group => group.volume) }, 'b', {
+    id: 'new', bookId: 'b', volumeId: 'v1', order: 2,
+  }, 'c1')
+  const byId = new Map(updated.chapters.map(chapter => [chapter.id, chapter]))
+  assert.equal(byId.get('c1').order, 1)
+  assert.equal(byId.get('new').order, 2)
+  assert.equal(byId.get('c2').order, 3)
+  assert.equal(byId.get('c3').order, 4, 'the optimistic local update should shift later volumes as well')
+  assert.equal(byId.get('other').order, 1, 'other books should not be renumbered')
+  assert.equal(updated.chapters.length, 5)
+  assert.match(source, /onSaved\("chapter", result, true, \{ insertAfterChapterId:/)
+  assert.match(source, /withInsertedChapter\(previous, record\.bookId, record, context \? context\.insertAfterChapterId : null\)/)
 })
 
 test('export page supports PDF, Word, Markdown, and the structured whole-book archive', () => {
