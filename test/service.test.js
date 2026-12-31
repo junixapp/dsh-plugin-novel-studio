@@ -322,6 +322,116 @@ test('chapter outline autosaves independently and modification times follow pros
   await assert.rejects(service.autosaveChapterOutline(cid, { content: '归档后的大纲。' }), /已归档/)
 })
 
+test('single prose line replacement is atomic, refreshes timestamps, and supports undo', async () => {
+  const { service } = makeService()
+  const seeded = await seedBook(service)
+  const cid = seeded.chapter1.id
+  const original = '第一行\n第二行\n\n第四行\n'
+  const versionText = '版本一行\n版本二行\n版本空行\n版本四行\n版本多出行\n'
+  await service.autosaveProse(cid, { content: original })
+  const saved = await service.saveChapterVersion(cid, { content: versionText })
+  await service.autosaveProse(cid, { content: original })
+
+  let state = await service.listState()
+  let chapter = state.chapters.find(item => item.id === cid)
+  let version = state.chapterVersions.find(item => item.id === saved.version.id)
+  const versionBefore = { content: version.content, updatedAt: version.updatedAt }
+  const proseTimeBefore = chapter.proseUpdatedAt
+  const selectedPointer = chapter.selectedContentVersionId
+
+  const replaced = await service.replaceProseLine(cid, {
+    lineNumber: 2,
+    expectedLine: '第二行',
+    replacementLine: '版本二行',
+    expectedProseUpdatedAt: proseTimeBefore,
+    sourceVersionId: version.id,
+    expectedVersionUpdatedAt: version.updatedAt,
+  })
+  assert.equal(replaced.chapter.proseContent, '第一行\n版本二行\n\n第四行\n')
+  assert.deepEqual(replaced.chapter.proseContent.split('\n'), ['第一行', '版本二行', '', '第四行', ''])
+  assert.ok(replaced.chapter.proseUpdatedAt > proseTimeBefore)
+  assert.equal(replaced.chapter.selectedContentVersionId, selectedPointer)
+  state = await service.listState()
+  version = state.chapterVersions.find(item => item.id === saved.version.id)
+  assert.equal(version.content, versionBefore.content, 'replacing prose must not modify the source version')
+  assert.equal(version.updatedAt, versionBefore.updatedAt, 'replacing prose must not rewrite the source version timestamp')
+  assert.equal(state.chapterVersions.length, 1, 'line replacement must not create a version')
+  assert.equal(state.outlineVersions.length, 0)
+  chapter = state.chapters.find(item => item.id === cid)
+
+  const blankReplaced = await service.replaceProseLine(cid, {
+    lineNumber: 3,
+    expectedLine: '',
+    replacementLine: '版本空行',
+    expectedProseUpdatedAt: chapter.proseUpdatedAt,
+  })
+  assert.equal(blankReplaced.chapter.proseContent, '第一行\n版本二行\n版本空行\n第四行\n')
+
+  chapter = (await service.listState()).chapters.find(item => item.id === cid)
+  const undone = await service.replaceProseLine(cid, {
+    lineNumber: 3,
+    expectedLine: '版本空行',
+    replacementLine: '',
+    expectedProseUpdatedAt: chapter.proseUpdatedAt,
+  })
+  assert.equal(undone.chapter.proseContent, '第一行\n版本二行\n\n第四行\n')
+
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 2,
+    expectedLine: '第二行',
+    replacementLine: '版本二行',
+    expectedProseUpdatedAt: proseTimeBefore,
+  }), /正文内容已发生变化/)
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 2,
+    expectedLine: '错误旧行',
+    replacementLine: '版本二行',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+  }), /正文对应行已发生变化/)
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 2,
+    expectedLine: '版本二行',
+    replacementLine: '版本二行',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+    sourceVersionId: version.id,
+    expectedVersionUpdatedAt: '2000-01-01T00:00:00.000Z',
+  }), /版本内容已发生变化/)
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 2,
+    expectedLine: '版本二行',
+    replacementLine: '多行\n替换',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+  }), /不能包含换行符/)
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 6,
+    expectedLine: '',
+    replacementLine: '越界',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+  }), /没有第 6 行/)
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 0,
+    expectedLine: '',
+    replacementLine: '越界',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+  }), /正整数/)
+
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 1,
+    expectedLine: '第一行',
+    replacementLine: '版本一行',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+    sourceVersionId: saved.version.id + '_missing',
+    expectedVersionUpdatedAt: version.updatedAt,
+  }), error => error.code === 'not_found')
+  await service.updateChapter(cid, { archived: true })
+  await assert.rejects(service.replaceProseLine(cid, {
+    lineNumber: 1,
+    expectedLine: '第一行',
+    replacementLine: '版本一行',
+    expectedProseUpdatedAt: undone.chapter.proseUpdatedAt,
+  }), /已归档/)
+})
+
 test('older chapter records without proseContent fall back to selected or latest content versions', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
@@ -1126,6 +1236,21 @@ test('HTTP API is owner-only and exposes current prose, book, and version deleti
   assert.equal(editedVersion.statusCode, 200)
   assert.equal(editedVersion.json.version.content, '接口修订的手动版本。')
   assert.equal(editedVersion.json.chapter.proseContent, '接口保存的第二个版本。')
+  const lineReplace = await request(handler, {
+    method: 'POST',
+    url: '/api/novel-studio/chapters/' + chapter.id + '/replace-prose-line',
+    body: {
+      lineNumber: 1,
+      expectedLine: '接口保存的第二个版本。',
+      replacementLine: '接口修订的手动版本。',
+      expectedProseUpdatedAt: editedVersion.json.chapter.proseUpdatedAt,
+      sourceVersionId: saveResponse.json.version.id,
+      expectedVersionUpdatedAt: editedVersion.json.version.updatedAt,
+    },
+  })
+  assert.equal(lineReplace.statusCode, 200)
+  assert.equal(lineReplace.json.chapter.proseContent, '接口修订的手动版本。')
+  assert.equal(lineReplace.json.replacedLine, '接口修订的手动版本。')
   const renamed = await request(handler, { method: 'POST', url: versionUrl + '/rename', body: { name: '接口保存的起点' } })
   assert.equal(renamed.statusCode, 200)
   assert.equal(renamed.json.name, '接口保存的起点')
