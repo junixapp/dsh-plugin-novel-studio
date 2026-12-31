@@ -4,6 +4,7 @@ import { FakeLlm, makeService, seedBook, readZipEntries, request } from './helpe
 import { NovelStudioService } from '../lib/service.js'
 import { createNovelStudioHandler } from '../lib/http.js'
 import { buildContentPrompt } from '../lib/prompts.js'
+import { buildBookArchiveDocuments } from '../lib/book-export.js'
 import { createDocx } from '../lib/docx.js'
 import { registerNovelStudioTool } from '../lib/tool.js'
 
@@ -502,6 +503,42 @@ test('PDF, Word, and Markdown exports use each chapter current prose rather than
   await assert.rejects(noOffice.service.exportChapters({ bookId: created.id, chapterIds: [chapter.id], format: 'pdf' }), error => error.code === 'pdf_unavailable')
 })
 
+test('archive file names use actual volume and chapter order without duplicating existing ordinals', () => {
+  const book = { id: 'book1', title: '档案之书' }
+  const archive = buildBookArchiveDocuments({
+    book,
+    volumes: [
+      { id: 'v1', bookId: book.id, title: '第一卷', order: 1 },
+      { id: 'v2', bookId: book.id, title: '风起卷', order: 2 },
+      { id: 'v3', bookId: book.id, title: '第二卷', order: 3 },
+    ],
+    chapters: [
+      { id: 'c1', bookId: book.id, volumeId: 'v1', title: '第一章', order: 1, proseContent: '' },
+      { id: 'c2', bookId: book.id, volumeId: 'v2', title: '雾起', order: 2, proseContent: '' },
+      { id: 'c3', bookId: book.id, volumeId: 'v3', title: '第二章 回声', order: 4, proseContent: '' },
+    ],
+    versions: [],
+    characters: [],
+    relationships: [],
+    storylines: [],
+    worldEntries: [],
+  })
+  assert.deepEqual(archive.directories, [
+    ['档案之书'],
+    ['档案之书', '第1卷'],
+    ['档案之书', '第2卷 风起卷'],
+    ['档案之书', '第3卷'],
+  ])
+  const chapterPaths = archive.documents
+    .filter(document => document.path.length === 3)
+    .map(document => document.path.join('/'))
+  assert.deepEqual(chapterPaths, [
+    '档案之书/第1卷/第1章-当前正文',
+    '档案之书/第2卷 风起卷/第2章 雾起-当前正文',
+    '档案之书/第3卷/第4章 回声-当前正文',
+  ])
+})
+
 test('whole-book archives follow book, volume, and version structure and include dossier documents', async () => {
   const { service, office } = makeService()
   const seeded = await seedBook(service)
@@ -521,7 +558,7 @@ test('whole-book archives follow book, volume, and version structure and include
   assert.equal(markdown.documentCount, 8)
   assert.deepEqual(markdown.skipped, [])
   const markdownEntries = readZipEntries(markdown.bytes)
-  for (const directory of ['雾海纪事/', '雾海纪事/第一卷/', '雾海纪事/第二卷/', '雾海纪事/第三卷 空白/']) {
+  for (const directory of ['雾海纪事/', '雾海纪事/第1卷/', '雾海纪事/第2卷/', '雾海纪事/第3卷 空白/']) {
     assert.ok(markdownEntries.has(directory), 'missing volume directory ' + directory)
   }
   for (const name of ['世界观', '人物', '故事线']) {
@@ -544,15 +581,15 @@ test('whole-book archives follow book, volume, and version structure and include
   assert.match(storylines, /寻找姐姐/u)
   assert.match(storylines, /关键节拍/u)
 
-  const firstVolume = '雾海纪事/第一卷/'
-  const secondVolumeDir = '雾海纪事/第二卷/'
-  assert.match(markdownEntries.get(firstVolume + '雾起-当前正文.md').toString('utf8'), /^# 雾起-当前正文/u)
-  assert.match(markdownEntries.get(firstVolume + '雾起-当前正文.md').toString('utf8'), /当前正文二/u)
-  assert.match(markdownEntries.get(firstVolume + '雾起-版本 1.md').toString('utf8'), /当前正文一/u)
-  assert.match(markdownEntries.get(firstVolume + '雾起-版本 2.md').toString('utf8'), /手工第一版/u)
-  assert.ok(markdownEntries.has(secondVolumeDir + '潮声-版本 1.md'), 'chapter matching its saved version should use the version title')
-  assert.equal(markdownEntries.has(secondVolumeDir + '潮声-当前正文.md'), false, 'duplicate current-prose documents should not be added')
-  assert.match(markdownEntries.get(secondVolumeDir + '空白章-当前正文.md').toString('utf8'), /^# 空白章-当前正文/u)
+  const firstVolume = '雾海纪事/第1卷/'
+  const secondVolumeDir = '雾海纪事/第2卷/'
+  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-当前正文.md').toString('utf8'), /^# 第1章 雾起-当前正文/u)
+  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-当前正文.md').toString('utf8'), /当前正文二/u)
+  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-版本 1.md').toString('utf8'), /当前正文一/u)
+  assert.match(markdownEntries.get(firstVolume + '第1章 雾起-版本 2.md').toString('utf8'), /手工第一版/u)
+  assert.ok(markdownEntries.has(secondVolumeDir + '第2章 潮声-版本 1.md'), 'chapter matching its saved version should use the numbered version title')
+  assert.equal(markdownEntries.has(secondVolumeDir + '第2章 潮声-当前正文.md'), false, 'duplicate current-prose documents should not be added')
+  assert.match(markdownEntries.get(secondVolumeDir + '第3章 空白章-当前正文.md').toString('utf8'), /^# 第3章 空白章-当前正文/u)
   for (const name of markdownEntries.keys()) assert.equal(name.endsWith('.docx') || name.endsWith('.pdf'), false)
 
   const docx = await service.exportBook({ bookId: seeded.book.id, format: 'docx' })
@@ -560,13 +597,13 @@ test('whole-book archives follow book, volume, and version structure and include
   assert.equal(docx.count, 5)
   assert.equal(docx.documentCount, 8)
   const docxEntries = readZipEntries(docx.bytes)
-  assert.ok(docxEntries.has('雾海纪事/第一卷/雾起-当前正文.docx'))
+  assert.ok(docxEntries.has('雾海纪事/第1卷/第1章 雾起-当前正文.docx'))
   const worldDocx = readZipEntries(docxEntries.get('雾海纪事/世界观.docx')).get('word/document.xml').toString('utf8')
   assert.match(worldDocx, /世界观/u)
   assert.match(worldDocx, /潮汐契约/u)
   assert.doesNotMatch(worldDocx, /旧档/u)
-  const chapterDocx = readZipEntries(docxEntries.get('雾海纪事/第一卷/雾起-当前正文.docx')).get('word/document.xml').toString('utf8')
-  assert.match(chapterDocx, /雾起-当前正文/u)
+  const chapterDocx = readZipEntries(docxEntries.get('雾海纪事/第1卷/第1章 雾起-当前正文.docx')).get('word/document.xml').toString('utf8')
+  assert.match(chapterDocx, /第1章 雾起-当前正文/u)
   assert.match(chapterDocx, /当前正文二/u)
   assert.doesNotMatch(chapterDocx, /当前正文一/u)
 
@@ -577,7 +614,7 @@ test('whole-book archives follow book, volume, and version structure and include
   assert.equal(office.requests.length - beforePdf, 8, 'every archive document should be converted to PDF')
   const pdfEntries = readZipEntries(pdf.bytes)
   assert.ok(pdfEntries.has('雾海纪事/人物.pdf'))
-  assert.ok(pdfEntries.has('雾海纪事/第二卷/潮声-版本 1.pdf'))
+  assert.ok(pdfEntries.has('雾海纪事/第2卷/第2章 潮声-版本 1.pdf'))
   for (const name of pdfEntries.keys()) {
     if (name.endsWith('/')) continue
     assert.ok(name.endsWith('.pdf'), 'PDF archive should contain only PDF documents')
@@ -775,9 +812,9 @@ test('HTTP API is owner-only and exposes current prose plus version rename and d
   assert.ok(archiveEntries.has('接口之书/世界观.md'))
   assert.ok(archiveEntries.has('接口之书/人物.md'))
   assert.ok(archiveEntries.has('接口之书/故事线.md'))
-  assert.ok(archiveEntries.has('接口之书/第一卷/'))
-  assert.ok(archiveEntries.has('接口之书/接口风起卷/'))
-  assert.ok([...archiveEntries.keys()].some(name => name.endsWith('/接口第一章-当前正文.md')))
+  assert.ok(archiveEntries.has('接口之书/第1卷/'))
+  assert.ok(archiveEntries.has('接口之书/第2卷 接口风起卷/'))
+  assert.ok([...archiveEntries.keys()].some(name => name.endsWith('/第1章 接口第一章-当前正文.md')))
   const backupResponse = await request(handler, { url: '/api/novel-studio/backup' })
   assert.equal(backupResponse.statusCode, 200)
   assert.equal(backupResponse.json.format, 'novel-studio-backup')

@@ -964,11 +964,11 @@ window.__ModuleLoader__.load({
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-version-excerpt { display: block; margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.ns-version-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 0; border-radius: 16px; background: var(--ns-surface); }
+.ns-version-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 0; border-radius: 16px; background: var(--ns-surface); }
 .ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
 .ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
-.ns-chapter-versions .ns-ai-panel { flex: none; width: 100%; max-width: none; margin: 12px 0 0; padding: 14px; border-radius: 16px; }
+.ns-chapter-versions .ns-ai-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
 .ns-chapter-versions .ns-ai-prompt { min-height: 226px; }
 .ns-chapter-versions .ns-ai-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
 .ns-chapter-versions .ns-ai-target { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
@@ -1083,7 +1083,8 @@ window.__ModuleLoader__.load({
   .ns-scroll-chapter { overflow-y: auto; }
   .ns-chapter-layout { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
-  .ns-chapter-versions .ns-version-pane { max-height: 620px; }
+  .ns-chapter-versions .ns-version-pane { flex: none; max-height: 360px; }
+  .ns-chapter-versions .ns-ai-panel { flex: none; }
   .ns-brand-tagline { max-width: 250px; }
 }
 @media (max-width: 820px) {
@@ -1597,6 +1598,9 @@ window.__ModuleLoader__.load({
       const latestChapter = data.chapters
         .filter(item => item.bookId === book.id && !item.archived)
         .slice().sort((a, b) => b.order - a.order || b.createdAt.localeCompare(a.createdAt))[0] || null;
+      const latestChapterVersionCount = latestChapter
+        ? data.chapterVersions.filter(version => version.chapterId === latestChapter.id).length
+        : 0;
       const portals = [
         { key: "world", label: t("tabs.world"), desc: t("dash.portalWorld"), count: metrics.worldEntries, action: () => onNavigate("world") },
         { key: "storylines", label: t("tabs.storylines"), desc: t("dash.portalStorylines"), count: metrics.storylines, action: () => onNavigate("storylines") },
@@ -1604,7 +1608,7 @@ window.__ModuleLoader__.load({
         {
           key: "chapters", label: t("dash.latestChapter"),
           desc: latestChapter ? t("chapters.numberTitle", { n: latestChapter.order, title: latestChapter.title }) : t("dash.latestChapterEmpty"),
-          count: null, detail: null,
+          count: null, detail: latestChapter ? t("chapters.versionCount", { count: latestChapterVersionCount }) : null,
           action: () => latestChapter ? onOpenChapter(latestChapter.id) : onNavigate("chapters"),
         },
       ];
@@ -2638,8 +2642,8 @@ window.__ModuleLoader__.load({
                       versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
                       versions.length === 0
                         ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
-                        : h("div", { className: "ns-version-list" }, versions.map(versionCard))),
-                    aiPanel())) : null),
+                        : h("div", { className: "ns-version-list" }, versions.map(versionCard)))),
+                  aiPanel()) : null),
           null),
         versionDialog ? h(Modal, {
           title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),
