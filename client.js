@@ -797,6 +797,10 @@ window.__ModuleLoader__.load({
 .ns-btn-ghost:hover:not(:disabled) { background: var(--ns-surface-2); color: var(--ns-text); }
 .ns-btn-ghost.ns-btn-danger-text { color: var(--ns-danger); }
 .ns-btn-ghost.ns-btn-danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-danger) 10%, transparent); color: var(--ns-danger); }
+.ns-book-delete.ns-btn-danger-text,
+.ns-version-actions .ns-btn-danger-text { background: color-mix(in srgb, var(--ns-danger) 12%, var(--ns-surface)); color: var(--ns-danger); }
+.ns-book-delete.ns-btn-danger-text:hover:not(:disabled),
+.ns-version-actions .ns-btn-danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-danger) 20%, var(--ns-surface)); color: var(--ns-danger); }
 .ns-btn-sm { min-height: 29px; padding: 0 9px; border-radius: 8px; font-size: 12px; gap: 5px; }
 .ns-btn-icon { width: 31px; height: 31px; min-height: 31px; padding: 0; }
 .ns-btn-icon.ns-btn-sm { width: 27px; height: 27px; min-height: 27px; }
@@ -1014,7 +1018,7 @@ window.__ModuleLoader__.load({
 .ns-editor-actions { position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; opacity: 0.45; transition: opacity 160ms ease; }
 .ns-editor-actions:hover, .ns-editor-actions:focus-within, .ns-editor-actions-open { opacity: 1; }
 .ns-editor-actions .ns-btn { backdrop-filter: blur(3px); }
-.ns-editor-actions .ns-btn.ns-editor-actions-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
+.ns-editor-actions .ns-btn.ns-editor-actions-btn { width: 24px; height: 24px; min-height: 24px; padding: 0; }
 .ns-editor-menu-panel { position: absolute; right: 12px; top: calc(100% + 2px); z-index: 5; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
@@ -2836,14 +2840,14 @@ window.__ModuleLoader__.load({
                         className: "ns-editor-actions" + (editorActionsOpen ? " ns-editor-actions-open" : ""),
                         ref: editorActionsRef,
                       },
-                        h(Button, {
-                          size: "sm", icon: "more", className: "ns-editor-actions-btn",
+                        h(IconButton, {
+                          label: t("chapters.editorActions"), icon: "more", size: "sm", className: "ns-editor-actions-btn",
                           "aria-haspopup": "menu", "aria-expanded": editorActionsOpen,
                           "aria-controls": "ns-editor-actions-menu",
                           disabled: !canUseEditorActions,
                           title: editorActionsTitle || t("chapters.editorActions"),
                           onClick: toggleEditorActions,
-                        }, t("chapters.editorActions")),
+                        }),
                         editorActionsMenu())),
                     autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
                       h("span", { className: "ns-error-text" },
