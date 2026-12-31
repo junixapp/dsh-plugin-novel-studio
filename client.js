@@ -232,6 +232,8 @@ window.__ModuleLoader__.load({
       "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
       "toast.firstVersionSaved": ["已自动保存，并创建版本 {v}。", "Auto-saved and created version {v}."],
+      "toast.markdownCleared": ["已清除 Markdown 格式。", "Markdown formatting cleared."],
+      "toast.markdownNone": ["当前正文没有可清除的 Markdown 格式。", "No Markdown formatting was found in the current prose."],
 
       "books.title": ["书架", "Bookshelf"],
       "books.new": ["新建书籍", "New book"],
@@ -363,6 +365,10 @@ window.__ModuleLoader__.load({
       "chapters.saveVersionEmpty": ["正文为空，无法保存新版本。", "Empty prose cannot be saved as a version."],
       "chapters.saveVersionSame": ["当前正文与最新版本一致，无需重复保存。", "Current prose already matches the latest version."],
       "chapters.saveVersionPreview": ["正在预览版本，请先选中正文再保存新版本。", "You are previewing a version. Select Prose before saving a new version."],
+      "chapters.saveVersionConfirm": ["是否将当前正文内容备份为一个版本？", "Back up the current prose as a new version?"],
+      "chapters.editorActions": ["操作", "Actions"],
+      "chapters.clearMarkdown": ["清除Markdown格式", "Clear Markdown formatting"],
+      "chapters.editorActionsPreview": ["正在预览版本，请先选中正文再操作。", "You are previewing a version. Select Prose before using editor actions."],
       "chapters.viewVersion": ["查看版本", "View version"],
       "chapters.versionPreview": ["版本预览", "Version preview"],
       "chapters.versionMatchesProse": ["和正文一致", "Matches prose"],
@@ -604,6 +610,39 @@ window.__ModuleLoader__.load({
         .trim();
       const number = t("chapters.volumeNumber", { n: order });
       return name ? number + " " + name : number;
+    }
+
+    function stripMarkdownFormatting(source) {
+      const original = String(source || "").replace(/\r\n?/gu, "\n");
+      if (!original) return "";
+
+      const text = original.split("\n").map(line => {
+        let next = line.replace(/^[ \t]*(?:>[ \t]?)+/u, "");
+        if (/^[ \t]*(?:```+|~~~+)[^\n]*$/u.test(next)) return "";
+        if (/^[ \t]*(?:[-*_][ \t]*){3,}$/u.test(next)) return "";
+        if (/^[ \t]*=+[ \t]*$/u.test(next)) return "";
+        if (/^[ \t]*\[[^\]]+\]:[ \t]*\S+.*$/u.test(next)) return "";
+        next = next.replace(/^[ \t]*#{1,6}(?:[ \t]+|(?=[^#\d])|$)/u, "");
+        next = next.replace(/[ \t]+#+[ \t]*$/u, "");
+        next = next.replace(/^[ \t]*(?:[-*+]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?/u, "");
+        return next;
+      }).join("\n")
+        .replace(/!\[([^\]]*)\]\([^)]*\)/gu, "$1")
+        .replace(/\[([^\]]+)\]\([^)]*\)/gu, "$1")
+        .replace(/\[([^\]]+)\]\[[^\]]*\]/gu, "$1")
+        .replace(/<((?:https?|mailto):[^>]+)>/giu, "$1")
+        .replace(/`+([^`\n]*?)`+/gu, "$1")
+        .replace(/\*\*\*([^*\n]+?)\*\*\*/gu, "$1")
+        .replace(/\*\*([^*\n]+?)\*\*/gu, "$1")
+        .replace(/(^|[^A-Za-z0-9])__([^_\n]+?)__(?![A-Za-z0-9])/gu, "$1$2")
+        .replace(/(^|[^A-Za-z0-9])\*([^*\n]+?)\*(?![A-Za-z0-9])/gu, "$1$2")
+        .replace(/(^|[^A-Za-z0-9])_([^_\n]+?)_(?![A-Za-z0-9])/gu, "$1$2")
+        .replace(/~~([^~\n]+?)~~/gu, "$1")
+        .replace(/==([^=\n]+?)==/gu, "$1")
+        .replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/gu, "$1")
+        .replace(/[ \t]+$/gmu, "");
+
+      return text.replace(/\n{3,}/gu, "\n\n").replace(/^\n+|\n+$/gu, "");
     }
 
     function excerpt(text, max) {
@@ -973,10 +1012,11 @@ window.__ModuleLoader__.load({
 .ns-save-state-error { color: var(--ns-danger); }
 .ns-preview-state { position: absolute; top: 10px; left: 12px; z-index: 3; display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; pointer-events: none; }
 .ns-editor-count { position: absolute; top: 10px; right: 12px; z-index: 3; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-muted); font-size: 11px; line-height: 1.6; font-variant-numeric: tabular-nums; pointer-events: none; }
-.ns-editor-save { position: absolute; right: 0; bottom: 0; z-index: 3; padding: 12px; opacity: 0.45; transition: opacity 160ms ease; }
-.ns-editor-save:hover, .ns-editor-save:focus-within { opacity: 1; }
-.ns-editor-save .ns-btn { backdrop-filter: blur(3px); }
-.ns-editor-save .ns-btn.ns-editor-save-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
+.ns-editor-actions { position: absolute; right: 0; bottom: 0; z-index: 4; padding: 12px; opacity: 0.45; transition: opacity 160ms ease; }
+.ns-editor-actions:hover, .ns-editor-actions:focus-within, .ns-editor-actions-open { opacity: 1; }
+.ns-editor-actions .ns-btn { backdrop-filter: blur(3px); }
+.ns-editor-actions .ns-btn.ns-editor-actions-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
+.ns-editor-menu-panel { position: absolute; right: 12px; bottom: calc(100% + 2px); z-index: 5; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
 .ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
@@ -991,11 +1031,13 @@ window.__ModuleLoader__.load({
 .ns-version-card-select { display: flex; flex-direction: column; width: 100%; padding: 8px 9px; border: 0; border-radius: inherit; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 .ns-version-card-select:disabled { cursor: not-allowed; opacity: 0.62; }
 .ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 96px; }
-.ns-version-card-prose .ns-version-card-top { padding-right: 0; }
+.ns-version-card-prose .ns-version-card-top { padding-right: 36px; }
 .ns-version-name { margin: 0; min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 600; color: var(--ns-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 7px; }
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
-.ns-version-excerpt { display: block; margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-version-excerpt-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 2px; }
+.ns-version-excerpt { min-width: 0; flex: 1; margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-version-words { flex: none; color: var(--ns-muted); font-size: 11px; font-weight: 500; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ns-version-match { display: inline-flex; align-self: flex-start; align-items: center; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .ns-version-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 0; border-radius: 16px; background: var(--ns-surface); }
@@ -1175,9 +1217,9 @@ window.__ModuleLoader__.load({
         children === undefined || children === null || children === false ? null : children);
     }
 
-    function IconButton({ label, icon, size = "md", ...rest }) {
+    function IconButton({ label, icon, size = "md", title, ...rest }) {
       return h(Button, {
-        ...rest, icon, size, "aria-label": label, title: label,
+        ...rest, icon, size, "aria-label": label, title: title || label,
         className: "ns-btn-icon" + (rest.className ? " " + rest.className : ""),
       });
     }
@@ -1942,6 +1984,7 @@ window.__ModuleLoader__.load({
       const [showArchived, setShowArchived] = useState(false);
       const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
       const [chapterMenuPosition, setChapterMenuPosition] = useState(null);
+      const [editorActionsOpen, setEditorActionsOpen] = useState(false);
       const [focus, setFocus] = useState("");
       const [targetWords, setTargetWords] = useState(2500);
       const [pending, setPending] = useState(null);
@@ -1965,6 +2008,7 @@ window.__ModuleLoader__.load({
       const chapterMenuRef = useRef(null);
       const chapterMenuTriggerRef = useRef(null);
       const chapterSideRef = useRef(null);
+      const editorActionsRef = useRef(null);
       const latestProseRef = useRef({ chapterId: null, archived: false });
 
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
@@ -2007,6 +2051,23 @@ window.__ModuleLoader__.load({
       }, [chapterMenuOpen]);
 
       useEffect(() => {
+        if (!editorActionsOpen) return undefined;
+        const closeOnOutside = event => {
+          if (editorActionsRef.current && editorActionsRef.current.contains(event.target)) return;
+          setEditorActionsOpen(false);
+        };
+        const closeOnEscape = event => {
+          if (event.key === "Escape") setEditorActionsOpen(false);
+        };
+        window.document.addEventListener("pointerdown", closeOnOutside);
+        window.document.addEventListener("keydown", closeOnEscape);
+        return () => {
+          window.document.removeEventListener("pointerdown", closeOnOutside);
+          window.document.removeEventListener("keydown", closeOnEscape);
+        };
+      }, [editorActionsOpen]);
+
+      useEffect(() => {
         if (selectedId && chaptersAll.some(item => item.id === selectedId)) return;
         const next = chaptersAll.find(item => !item.archived) || chaptersAll[0];
         setSelectedId(next ? next.id : null);
@@ -2026,6 +2087,7 @@ window.__ModuleLoader__.load({
         setVersionBusy(false);
         setVersionDialog(null);
         setChapterMenuOpen(false);
+        setEditorActionsOpen(false);
       }, [selectedKey]);
 
       useEffect(() => {
@@ -2105,8 +2167,13 @@ window.__ModuleLoader__.load({
         ? ""
         : (autoSaving || dirtyProse) ? autoBlockText
           : runningJob ? t("chapters.generatingContent") : "";
-      const canSaveVersion = !archived && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !versionDialog && !volumeDialog
-        && !selectedVersion && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
+      const canSaveProseVersion = !archived && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !selectedVersion
+        && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
+      const canSaveVersion = canSaveProseVersion && !versionDialog && !volumeDialog;
+      const canUseEditorActions = !archived && !editorBusy && !previewingVersion;
+      const editorActionsTitle = archived
+        ? t("chapters.archivedBanner")
+        : previewingVersion ? t("chapters.editorActionsPreview") : undefined;
       const canGenerate = !!(models && models.available && chosenModel && !archived && !editorBusy && !autoSaving && !dirtyProse);
       const generationTitle = archived
         ? t("chapters.archivedBanner")
@@ -2145,6 +2212,7 @@ window.__ModuleLoader__.load({
       const versionDialogName = versionDialogVersion
         ? (versionDialogVersion.name || t("chapters.defaultVersionName", { n: versionDialogVersion.versionNo }))
         : "";
+      const versionDialogBusy = versionBusy || (versionDialog && versionDialog.kind === "save" && savingVersion);
 
       useEffect(() => {
         selectedIdRef.current = selectedKey;
@@ -2154,6 +2222,11 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         setSelectedVersionId(null);
       }, [selectedKey]);
+
+      useEffect(() => {
+        if (!editorActionsOpen) return;
+        if (archived || previewingVersion || editorBusy) setEditorActionsOpen(false);
+      }, [editorActionsOpen, archived, previewingVersion, editorBusy]);
 
       useEffect(() => {
         if (!selected) return;
@@ -2271,7 +2344,7 @@ window.__ModuleLoader__.load({
       }
 
       async function saveProseVersion() {
-        if (!selected || !canSaveVersion) return;
+        if (!selected || !canSaveProseVersion) return;
         const chapterId = selected.id;
         const content = proseValue;
         setSavingVersion(true);
@@ -2291,12 +2364,38 @@ window.__ModuleLoader__.load({
           }
           notifyDataChanged();
           await refresh(true);
+          if (mountedRef.current) {
+            setVersionDialog(current => current && current.kind === "save" ? null : current);
+          }
           notify(t("toast.versionSaved", { v: result.version.versionNo }), "success");
         } catch (error) {
           notify(errorText(t, error), "error");
         } finally {
           if (mountedRef.current) setSavingVersion(false);
         }
+      }
+
+      function requestSaveVersion() {
+        if (!canSaveVersion) return;
+        setEditorActionsOpen(false);
+        setVersionDialog({ kind: "save" });
+      }
+
+      function toggleEditorActions() {
+        if (!canUseEditorActions) return;
+        setEditorActionsOpen(open => !open);
+      }
+
+      function clearMarkdownFormattingFromProse() {
+        if (!selected || !canUseEditorActions) return;
+        setEditorActionsOpen(false);
+        const cleaned = stripMarkdownFormatting(displayText);
+        if (cleaned === displayText) {
+          notify(t("toast.markdownNone"), "success");
+          return;
+        }
+        editProse(cleaned);
+        notify(t("toast.markdownCleared"), "success");
       }
 
       async function applyUseVersion(version) {
@@ -2475,7 +2574,13 @@ window.__ModuleLoader__.load({
           },
             h("span", { className: "ns-version-card-top" },
               h("span", { className: "ns-version-name" }, t("chapters.prose"))),
-            h("span", { className: "ns-version-excerpt", title: excerpt(proseValue, 160) }, excerpt(proseValue, 160) || t("chapters.noProse"))));
+            h("span", { className: "ns-version-excerpt", title: excerpt(proseValue, 160) }, excerpt(proseValue, 160) || t("chapters.noProse"))),
+          h("div", { className: "ns-version-actions ns-version-prose-actions" },
+            h(IconButton, {
+              label: t("chapters.saveVersion"), icon: "save", size: "sm", tone: "primary",
+              disabled: !canSaveVersion, title: saveVersionTitle || t("chapters.saveVersion"),
+              onClick: requestSaveVersion,
+            })));
       }
 
       function versionCard(version) {
@@ -2494,7 +2599,9 @@ window.__ModuleLoader__.load({
           },
             h("span", { className: "ns-version-card-top" },
               h("span", { className: "ns-version-name", title: displayName }, displayName)),
-            h("span", { className: "ns-version-excerpt", title: excerpt(version.content, 160) }, excerpt(version.content, 160)),
+            h("span", { className: "ns-version-excerpt-row" },
+              h("span", { className: "ns-version-excerpt", title: excerpt(version.content, 160) }, excerpt(version.content, 160)),
+              h("span", { className: "ns-version-words" }, t("common.words", { count: countChars(version.content) }))),
             matchesProse ? h("span", { className: "ns-version-match" }, t("chapters.versionMatchesProse")) : null),
           h("div", { className: "ns-version-actions" },
             h(IconButton, {
@@ -2607,6 +2714,19 @@ window.__ModuleLoader__.load({
           }, h(Icon, { name: "download", size: 15 }), exporting === "md" ? t("chapters.exporting") : t("chapters.exportMarkdown")));
       }
 
+      function editorActionsMenu() {
+        if (!editorActionsOpen) return null;
+        return h("div", {
+          id: "ns-editor-actions-menu", className: "ns-editor-menu-panel", role: "menu",
+          "aria-label": t("chapters.editorActions"),
+        },
+          h("button", {
+            type: "button", role: "menuitem", className: "ns-menu-item",
+            disabled: !canUseEditorActions,
+            onClick: clearMarkdownFormattingFromProse,
+          }, t("chapters.clearMarkdown")));
+      }
+
       function aiPanel() {
         const contextText = t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines });
         return h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
@@ -2695,12 +2815,19 @@ window.__ModuleLoader__.load({
                         readOnly: previewingVersion,
                         onChange: event => editProse(event.target.value),
                       }),
-                      h("div", { className: "ns-editor-save" },
+                      h("div", {
+                        className: "ns-editor-actions" + (editorActionsOpen ? " ns-editor-actions-open" : ""),
+                        ref: editorActionsRef,
+                      },
                         h(Button, {
-                          size: "sm", tone: "primary", icon: "save", className: "ns-editor-save-btn",
-                          onClick: () => void saveProseVersion(),
-                          disabled: !canSaveVersion, title: saveVersionTitle,
-                        }, savingVersion ? t("common.saving") : t("chapters.saveVersion")))),
+                          size: "sm", icon: "more", className: "ns-editor-actions-btn",
+                          "aria-haspopup": "menu", "aria-expanded": editorActionsOpen,
+                          "aria-controls": "ns-editor-actions-menu",
+                          disabled: !canUseEditorActions,
+                          title: editorActionsTitle || t("chapters.editorActions"),
+                          onClick: toggleEditorActions,
+                        }, t("chapters.editorActions")),
+                        editorActionsMenu())),
                     autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
                       h("span", { className: "ns-error-text" },
                         autoForSelected.error
@@ -2727,20 +2854,24 @@ window.__ModuleLoader__.load({
                   aiPanel()) : null),
           null),
         versionDialog ? h(Modal, {
-          title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),
-          icon: versionDialog.kind === "rename" ? "edit" : versionDialog.kind === "delete" ? "trash" : "check",
-          t, narrow: true, busy: versionBusy,
-          onClose: () => { if (!versionBusy) setVersionDialog(null); },
+          title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : versionDialog.kind === "save" ? t("chapters.saveVersion") : t("chapters.useVersion"),
+          icon: versionDialog.kind === "rename" ? "edit" : versionDialog.kind === "delete" ? "trash" : versionDialog.kind === "save" ? "save" : "check",
+          t, narrow: true, busy: versionDialogBusy,
+          onClose: () => { if (!versionDialogBusy) setVersionDialog(null); },
           footer: versionDialog.kind === "rename" ? [
-            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionDialogBusy) setVersionDialog(null); }, disabled: versionDialogBusy }, t("common.cancel")),
             h(Button, { key: "save", tone: "primary", onClick: () => void renameVersion(), disabled: versionBusy || !renameValue.trim() },
               versionBusy ? t("common.saving") : t("common.save")),
           ] : versionDialog.kind === "delete" ? [
-            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionDialogBusy) setVersionDialog(null); }, disabled: versionDialogBusy }, t("common.cancel")),
             h(Button, { key: "delete", tone: "danger", onClick: () => void deleteVersion(), disabled: versionBusy },
               versionBusy ? t("common.saving") : t("chapters.deleteVersionConfirmAction")),
+          ] : versionDialog.kind === "save" ? [
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionDialogBusy) setVersionDialog(null); }, disabled: versionDialogBusy }, t("common.cancel")),
+            h(Button, { key: "save", tone: "primary", onClick: () => void saveProseVersion(), disabled: versionDialogBusy },
+              savingVersion ? t("common.saving") : t("chapters.saveVersion")),
           ] : [
-            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy, "data-autofocus": "true" }, t("common.cancel")),
+            h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionDialogBusy) setVersionDialog(null); }, disabled: versionDialogBusy, "data-autofocus": "true" }, t("common.cancel")),
             h(Button, { key: "use", tone: "primary", onClick: () => void applyUseVersion(versionDialog.version), disabled: versionBusy },
               versionBusy ? t("common.saving") : t("chapters.useVersionConfirmAction")),
           ],
@@ -2756,8 +2887,10 @@ window.__ModuleLoader__.load({
                     onChange: event => setRenameValue(event.target.value),
                     onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); void renameVersion(); } },
                   })))
-            : h("p", { className: "ns-modal-body-copy" },
-                t(versionDialog.kind === "delete" ? "chapters.deleteVersionConfirm" : "chapters.useVersionConfirm", { name: versionDialogName }))) : null,
+            : versionDialog.kind === "save"
+              ? h("p", { className: "ns-modal-body-copy" }, t("chapters.saveVersionConfirm"))
+              : h("p", { className: "ns-modal-body-copy" },
+                  t(versionDialog.kind === "delete" ? "chapters.deleteVersionConfirm" : "chapters.useVersionConfirm", { name: versionDialogName }))) : null,
         volumeDialog ? h(Modal, {
           title: t(volumeDialog.kind === "create" ? "chapters.addVolume" : "chapters.renameVolume"),
           icon: "volume", t, narrow: true, busy: volumeBusy,

@@ -380,12 +380,18 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.doesNotMatch(chapters, /ns-work-toolbar|ns-work-actions/)
   assert.match(chapters, /className: "ns-version-card-top"/)
   assert.match(chapters, /className: "ns-version-excerpt"/)
+  assert.match(chapters, /className: "ns-version-excerpt-row"/)
+  assert.match(chapters, /className: "ns-version-words" \}, t\("common\.words", \{ count: countChars\(version\.content\) \}\)\)/)
   assert.match(chapters, /h\("div", \{ className: "ns-version-list" \}, proseCard\(\), versions\.map\(versionCard\)\)/)
   assert.match(chapters, /h\("span", \{ className: "ns-version-match" \}, t\("chapters\.versionMatchesProse"\)\)/)
   const proseCardStart = chapters.indexOf('function proseCard()')
   const proseCard = chapters.slice(proseCardStart, chapters.indexOf('function versionCard(', proseCardStart))
   assert.match(proseCard, /h\("span", \{ className: "ns-version-name" \}, t\("chapters\.prose"\)\)/)
   assert.match(proseCard, /onClick: \(\) => selectVersionPreview\(null\)/)
+  assert.match(proseCard, /className: "ns-version-actions ns-version-prose-actions"/)
+  assert.match(proseCard, /label: t\("chapters\.saveVersion"\), icon: "save", size: "sm", tone: "primary"/)
+  assert.match(proseCard, /disabled: !canSaveVersion, title: saveVersionTitle \|\| t\("chapters\.saveVersion"\)/)
+  assert.match(proseCard, /onClick: requestSaveVersion/)
   assert.doesNotMatch(chapters, /ns-version-(?:head|heading|title|meta|details|preview)\b/)
   const versionCardStart = chapters.indexOf('function versionCard(')
   const versionCard = chapters.slice(versionCardStart, chapters.indexOf('function toggleVolume(', versionCardStart))
@@ -399,6 +405,17 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.match(chapters, /function selectVersionPreview\(versionId\)/)
   assert.match(chapters, /if \(version\.content === proseValue\) \{\s*notify\(t\("chapters\.versionMatchesProseToast"\), "success"\);/)
   assert.match(chapters, /setVersionDialog\(\{ kind: "use", version \}\);/)
+  assert.match(chapters, /const canSaveProseVersion = !archived/)
+  assert.match(chapters, /const canSaveVersion = canSaveProseVersion && !versionDialog && !volumeDialog;/)
+  assert.match(chapters, /function requestSaveVersion\(\)/)
+  assert.match(chapters, /setVersionDialog\(\{ kind: "save" \}\);/)
+  assert.match(chapters, /versionDialog\.kind === "save"/)
+  assert.match(chapters, /t\("chapters\.saveVersionConfirm"\)/)
+  assert.match(chapters, /function clearMarkdownFormattingFromProse\(\)/)
+  assert.match(chapters, /const cleaned = stripMarkdownFormatting\(displayText\);/)
+  assert.match(chapters, /editProse\(cleaned\);/)
+  assert.match(chapters, /setEditorActionsOpen\(false\);/)
+  assert.match(chapters, /setVersionDialog\(current => current && current\.kind === "save" \? null : current\);/)
   assert.match(chapters, /if \(mountedRef\.current && selectedIdRef\.current === chapterId\) \{\s*setSelectedVersionId\(null\);/)
   assert.match(versionCard, /label: t\("chapters\.renameVersion"\), icon: "edit", size: "sm",/)
   assert.match(versionCard, /label: t\("chapters\.deleteVersion"\), icon: "trash", size: "sm",/)
@@ -440,9 +457,15 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.doesNotMatch(chapters, /chapters\.autoSaveNote/)
   assert.match(chapters, /className: "ns-save-state ns-save-state-" \+ saveState/)
   assert.match(chapters, /className: "ns-editor-count"/)
-  assert.match(chapters, /className: "ns-editor-save"/)
-  assert.match(chapters, /className: "ns-editor-save-btn"/)
-  assert.match(chapters, /className: "ns-prose-paper"[\s\S]*?saveStateIcon,[\s\S]*?className: "ns-editor-count"[\s\S]*?className: "ns-editor-save"/)
+  assert.doesNotMatch(chapters, /ns-editor-save\b|ns-editor-save-btn/)
+  assert.match(chapters, /className: "ns-editor-actions" \+ \(editorActionsOpen \? " ns-editor-actions-open" : ""\)/)
+  assert.match(chapters, /className: "ns-editor-actions-btn"/)
+  assert.match(chapters, /"aria-haspopup": "menu", "aria-expanded": editorActionsOpen/)
+  assert.match(chapters, /onClick: toggleEditorActions/)
+  assert.match(chapters, /className: "ns-editor-menu-panel", role: "menu"/)
+  assert.match(chapters, /onClick: clearMarkdownFormattingFromProse/)
+  assert.match(chapters, /t\("chapters\.clearMarkdown"\)/)
+  assert.match(chapters, /className: "ns-prose-paper"[\s\S]*?saveStateIcon,[\s\S]*?className: "ns-editor-count"[\s\S]*?className: "ns-editor-actions"/)
   assert.match(chapters, /previewingVersion\s*\?\s*h\("span", \{ className: "ns-preview-state", role: "status" \}, t\("chapters\.versionPreview"\)\)\s*:\s*saveStateIcon/)
   assert.match(chapters, /countChars\(displayText\)/)
   assert.match(chapters, /"aria-label": t\("chapters\.prose"\), value: displayText/)
@@ -497,12 +520,17 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.match(source, /\.ns-save-state \{[^}]*position: absolute; top: 10px; left: 12px;[^}]*color: var\(--ns-success\);/)
   assert.match(source, /\.ns-preview-state \{[^}]*position: absolute; top: 10px; left: 12px;[^}]*color: var\(--ns-accent\);/)
   assert.match(source, /\.ns-editor-count \{[^}]*position: absolute; top: 10px; right: 12px;/)
-  assert.match(source, /\.ns-editor-save \{[^}]*position: absolute; right: 0; bottom: 0;[^}]*opacity: 0\.45;/)
-  assert.match(source, /\.ns-editor-save:hover, \.ns-editor-save:focus-within \{ opacity: 1; \}/)
-  assert.match(source, /\.ns-editor-save \.ns-btn\.ns-editor-save-btn \{ min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; \}/)
+  assert.doesNotMatch(source, /\.ns-editor-save\b/)
+  assert.match(source, /\.ns-editor-actions \{ position: absolute; right: 0; bottom: 0; z-index: 4; padding: 12px; opacity: 0\.45;/)
+  assert.match(source, /\.ns-editor-actions:hover, \.ns-editor-actions:focus-within, \.ns-editor-actions-open \{ opacity: 1; \}/)
+  assert.match(source, /\.ns-editor-actions \.ns-btn\.ns-editor-actions-btn \{ min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; \}/)
+  assert.match(source, /\.ns-editor-menu-panel \{[^}]*position: absolute;[^}]*right: 12px;[^}]*bottom: calc\(100% \+ 2px\);[^}]*z-index: 5;/)
   assert.match(source, /\.ns-version-card-top \{[^}]*display: flex;[^}]*align-items: center;/)
   assert.match(source, /\.ns-version-card-top \{[^}]*padding-right: 96px;/)
-  assert.match(source, /\.ns-version-excerpt \{[^}]*white-space: nowrap; overflow: hidden; text-overflow: ellipsis;/)
+  assert.match(source, /\.ns-version-card-prose \.ns-version-card-top \{ padding-right: 36px; \}/)
+  assert.match(source, /\.ns-version-excerpt-row \{[^}]*display: flex;[^}]*align-items: baseline;[^}]*gap: 6px;/)
+  assert.match(source, /\.ns-version-excerpt \{[^}]*min-width: 0;[^}]*flex: 1;[^}]*white-space: nowrap; overflow: hidden; text-overflow: ellipsis;/)
+  assert.match(source, /\.ns-version-words \{[^}]*flex: none;[^}]*font-variant-numeric: tabular-nums;/)
   assert.match(source, /\.ns-version-match \{[^}]*display: inline-flex;[^}]*background: color-mix\(in srgb, var\(--ns-accent-soft\) 78%, var\(--ns-surface\)\);/)
   assert.match(source, /\.ns-version-actions \{ position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 7px; \}/)
   assert.match(source, /\.ns-chapter-item-wrap \{ position: relative; \}/)
@@ -618,7 +646,7 @@ test('export page supports PDF, Word, Markdown, and the structured whole-book ar
   assert.equal('export.pdfHint' in strings, false)
 })
 
-test('chapter copy explains the first-version exception and explicit version replacement', () => {
+test('chapter copy explains version saving, replacement, and editor actions', () => {
   const strings = stringsFrom(source)
   for (const key of ['chapters.selectDesc']) {
     assert.match(strings[key][0], /版本 1/u, `${key} zh should explain version 1`)
@@ -645,10 +673,105 @@ test('chapter copy explains the first-version exception and explicit version rep
   assert.equal(strings['chapters.versionMatchesProseToast'][0], '该版本和正文一致，无需替换')
   assert.equal(strings['chapters.useVersionConfirm'][0], '确定要使用此版本替换正文内容吗？若想恢复之前正文内容，可先把正文内容保存为新版本。')
   assert.equal(strings['chapters.useVersionConfirm'][1], 'Replace the current prose with this version? If you may want to restore the previous prose, save it as a new version first.')
+  assert.equal(strings['chapters.saveVersionConfirm'][0], '是否将当前正文内容备份为一个版本？')
+  assert.equal(strings['chapters.saveVersionConfirm'][1], 'Back up the current prose as a new version?')
+  assert.equal(strings['chapters.editorActions'][0], '操作')
+  assert.equal(strings['chapters.editorActions'][1], 'Actions')
+  assert.equal(strings['chapters.clearMarkdown'][0], '清除Markdown格式')
+  assert.equal(strings['chapters.clearMarkdown'][1], 'Clear Markdown formatting')
+  assert.equal(strings['chapters.editorActionsPreview'][0], '正在预览版本，请先选中正文再操作。')
+  assert.equal(strings['toast.markdownCleared'][0], '已清除 Markdown 格式。')
+  assert.equal(strings['toast.markdownNone'][0], '当前正文没有可清除的 Markdown 格式。')
   assert.ok(strings['toast.firstVersionSaved'])
   const start = source.indexOf('function Chapters(')
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
   assert.doesNotMatch(chapters, /h\(PageHead, \{[\s\S]*?t\("chapters\.title"\)/)
   assert.doesNotMatch(chapters, /ns-ai-head|ns-ai-title|chapters\.generationTitle|chapters\.generationSubtitle/)
   assert.match(chapters, /placeholder: t\("chapters\.focusPlaceholder"\) \+ "\\n" \+ contextText/)
+})
+
+test('editor Markdown cleanup strips common syntax and preserves plain prose', () => {
+  const start = source.indexOf('function stripMarkdownFormatting(')
+  const end = source.indexOf('function excerpt(', start)
+  assert.ok(start > 0 && end > start)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext(source.slice(start, end) + '\nglobalThis.__stripMarkdownFormatting = stripMarkdownFormatting;', sandbox)
+  const strip = sandbox.__stripMarkdownFormatting
+  const input = [
+    '# 第一章 雾起',
+    '',
+    '这是**加粗**、*斜体*、__下划线加粗__、_强调_和~~删除~~，以及`行内代码`。',
+    '',
+    '> 引用一句。',
+    '> - 引用列表',
+    '',
+    '- 无序项目',
+    '* 星号项目',
+    '1. 有序项目',
+    '- [x] 已完成任务',
+    '',
+    '[链接文字](https://example.com/path) 和 ![图片说明](image.png)',
+    '',
+    '```js',
+    'const x = 1;',
+    '```',
+    '',
+    '---',
+    '',
+    '[ref]: https://example.com',
+  ].join('\n')
+  assert.equal(strip(input), [
+    '第一章 雾起',
+    '',
+    '这是加粗、斜体、下划线加粗、强调和删除，以及行内代码。',
+    '',
+    '引用一句。',
+    '引用列表',
+    '',
+    '无序项目',
+    '星号项目',
+    '有序项目',
+    '已完成任务',
+    '',
+    '链接文字 和 图片说明',
+    '',
+    'const x = 1;',
+  ].join('\n'))
+  assert.equal(strip('普通正文，保留 snake_case 与 C:\\Users\\name。'), '普通正文，保留 snake_case 与 C:\\Users\\name。')
+  assert.equal(strip('##标题\n#1 不是标题\n==高亮=='), '标题\n#1 不是标题\n高亮')
+  assert.equal(strip('这是*斜体*文字，2*3*4 保持不变。'), '这是斜体文字，2*3*4 保持不变。')
+  assert.equal(strip('标题\n====\n\n正文'), '标题\n\n正文')
+  assert.equal(strip(''), '')
+})
+
+test('book word totals include only active current prose, not saved versions', () => {
+  const countStart = source.indexOf('function countChars(')
+  const countEnd = source.indexOf('const VOLUME_ORDINAL_PREFIX', countStart)
+  const metricsStart = source.indexOf('function bookMetrics(')
+  const metricsEnd = source.indexOf('function BookShelf(', metricsStart)
+  assert.ok(countStart > 0 && countEnd > countStart && metricsStart > 0 && metricsEnd > metricsStart)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext(
+    source.slice(countStart, countEnd) + '\n' + source.slice(metricsStart, metricsEnd) + '\nglobalThis.__bookMetrics = bookMetrics;',
+    sandbox,
+  )
+  const metrics = sandbox.__bookMetrics({
+    chapters: [
+      { bookId: 'b', archived: false, proseContent: '当前正文。' },
+      { bookId: 'b', archived: true, proseContent: '归档正文。' },
+      { bookId: 'other', archived: false, proseContent: '其他书正文。' },
+    ],
+    chapterVersions: [
+      { bookId: 'b', content: '版本内容不计入字数。' },
+      { bookId: 'b', content: '另一个版本。' },
+    ],
+    characters: [],
+    relationships: [],
+    storylines: [],
+    worldEntries: [],
+  }, 'b')
+  assert.equal(metrics.selectedWords, 5)
+  assert.equal(metrics.contentVersions, 2)
 })
