@@ -3746,7 +3746,7 @@ window.__ModuleLoader__.load({
       return h("div", { className: rootClass, ...themeAttr },
         h("style", null, CSS),
         h("div", { className: "ns-app" },
-          h("header", { className: "ns-chrome" },
+          h("header", { className: "ns-chrome", "data-window-drag": "true" },
             h("div", { className: "ns-chrome-inner" },
               h("div", { className: "ns-topline" },
                 !shelfChrome ? h(BookBreadcrumb, {

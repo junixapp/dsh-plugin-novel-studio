@@ -215,6 +215,16 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
   assert.match(source, /\.ns-scroll-chapter \{ overflow-y: hidden; \}/)
 })
 
+test('plugin navigation bar uses the desktop window drag region for native maximize', () => {
+  const headerStart = source.indexOf('h("header", { className: "ns-chrome", "data-window-drag": "true" }')
+  const headerEnd = source.indexOf('h("div", { className: "ns-scroll"', headerStart)
+  assert.ok(headerStart > 0 && headerEnd > headerStart, 'the plugin header should opt into DSH window dragging')
+  const header = source.slice(headerStart, headerEnd)
+  assert.match(header, /h\("div", \{ className: "ns-top-controls ns-top-controls-compact" \}/)
+  assert.match(header, /className: "ns-theme-option", "aria-pressed": theme === option\.value,\s*onClick: \(\) => changeTheme\(option\.value\),/)
+  assert.match(header, /className: "ns-refresh-compact",\s*onClick: \(\) => refresh\(\)/)
+})
+
 test('bookshelf exposes guarded book deletion with confirmation', () => {
   const strings = stringsFrom(source)
   const appStart = source.indexOf('function NovelStudioPage(')
