@@ -172,6 +172,10 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
 
   assert.equal(strings['theme.host'][0], '跟随系统')
   assert.equal(strings['theme.host'][1], 'Follow system')
+  assert.equal(strings['app.tagline'][0], '写下你的想象')
+  assert.equal(strings['app.tagline'][1], 'Write down your imagination')
+  assert.doesNotMatch(source, /把想象写成一部完整的书/)
+  assert.match(source, /\.ns-brand-title \{[^}]*font-size: 18px;/)
   assert.equal('books.backup' in strings, false)
   assert.equal('books.backupDesc' in strings, false)
   assert.equal('toast.backupStarted' in strings, false)

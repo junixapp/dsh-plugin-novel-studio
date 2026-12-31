@@ -15,7 +15,7 @@ window.__ModuleLoader__.load({
     // BEGIN NOVEL STUDIO STRINGS
     const STRINGS = {
       "app.title": ["小说工坊", "Novel Studio"],
-      "app.tagline": ["把想象写成一部完整的书", "Write the book you imagine"],
+      "app.tagline": ["写下你的想象", "Write down your imagination"],
       "app.navAria": ["页面路径", "Page path"],
       "nav.backToShelf": ["返回书架", "Back to bookshelf"],
       "nav.backToOverview": ["返回总览", "Back to Overview"],
@@ -757,7 +757,7 @@ window.__ModuleLoader__.load({
 .ns-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .ns-brand-mark { width: 38px; height: 38px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
 .ns-brand-text { display: flex; flex-direction: column; min-width: 0; }
-.ns-brand-title { margin: 0; font-family: inherit; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; color: var(--ns-text); }
+.ns-brand-title { margin: 0; font-family: inherit; font-size: 18px; line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; color: var(--ns-text); }
 .ns-brand-tagline { margin-top: 2px; font-size: 11px; color: var(--ns-muted); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
 .ns-top-controls { --ns-top-control-font-size: 11px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 10px 14px; }
 .ns-top-controls-compact { align-items: center; gap: 8px; }
