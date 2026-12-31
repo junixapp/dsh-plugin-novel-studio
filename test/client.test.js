@@ -192,9 +192,14 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
   assert.equal((breadcrumb.match(/, size: 22 \}\)/g) ?? []).length, 3, 'every breadcrumb icon should use the compact size')
   assert.doesNotMatch(breadcrumb, /const (?:compact|iconSize)\b/)
   assert.match(source, /\.ns-breadcrumb-compact \.ns-crumb-link, \.ns-breadcrumb-compact \.ns-crumb-current \{[^}]*font-size: 20px;/)
-  assert.match(source, /--ns-segment-track:/)
+  assert.doesNotMatch(source, /--ns-segment-track:/)
   assert.match(source, /--ns-segment-thumb:/)
-  assert.match(source, /\.ns-theme-switch \{[^}]*height: 24px; gap: 0; padding: 2px; border: 0; border-radius: 8px; background: var\(--ns-segment-track\);/)
+  const solidButtonBackground = /\.ns-btn \{[^}]*background: ([^;]+);/u.exec(source)
+  const themeGroupBackground = /\.ns-theme-switch \{[^}]*background: ([^;]+);/u.exec(source)
+  assert.ok(solidButtonBackground && themeGroupBackground)
+  assert.equal(themeGroupBackground[1], solidButtonBackground[1], 'the whole theme group should share the refresh button background')
+  assert.match(themeGroupBackground[1], /var\(--ns-surface\) 66%, var\(--ns-border\) 34%/)
+  assert.match(source, /\.ns-theme-switch \{[^}]*height: 24px; gap: 0; padding: 2px; border: 0; border-radius: 8px;/)
   assert.match(source, /\.ns-theme-option \{[^}]*border: 0; border-radius: 6px; background: transparent;[^}]*\}/)
   assert.match(source, /\.ns-theme-option\[aria-pressed="true"\] \{[^}]*color: var\(--ns-text\); background: var\(--ns-segment-thumb\);/)
   assert.doesNotMatch(source, /\.ns-theme-option:(?:first|last)-child/)
@@ -232,7 +237,7 @@ test('bookshelf exposes guarded book deletion with confirmation', () => {
   assert.match(modal, /apiRequest\("\/books\/" \+ encodeURIComponent\(book\.id\) \+ "\/delete", \{ method: "POST", body: \{\} \}\)/)
   assert.match(modal, /title: blocked \? t\("books\.deleteBlockedTitle"\) : t\("books\.deleteTitle"\)/)
   assert.match(modal, /t\(blocked \? "books\.deleteBlocked" : "books\.deleteConfirm", \{ title: book\.title, count: chapterCount \}\)/)
-  assert.match(modal, /key: "delete", tone: "danger", icon: "trash", onClick: \(\) => void confirmDelete\(\), disabled: busy/)
+  assert.match(modal, /key: "delete", tone: "danger", onClick: \(\) => void confirmDelete\(\), disabled: busy/)
   assert.equal(strings['books.delete'][0], '删除书籍')
   assert.match(strings['books.deleteConfirm'][0], /无法恢复/u)
   assert.match(strings['books.deleteBlocked'][0], /\{count\}/u)
@@ -266,7 +271,6 @@ test('Bamboo keeps a green paper tone with a deeper, lower-glare palette', () =>
     '--ns-muted: #445646;',
     '--ns-accent: #286044;',
     '--ns-accent-soft: #c7d9bf;',
-    '--ns-segment-track: #c8d5bd;',
     '--ns-segment-thumb: #f0f4e9;',
   ]) {
     assert.ok(paper[1].includes(token), 'Bamboo palette should include ' + token)
@@ -281,6 +285,18 @@ test('modal surfaces use no dividers and lighter field borders', () => {
   assert.match(source, /\.ns-modal \.ns-input, \.ns-modal \.ns-textarea, \.ns-modal \.ns-select \{ border-color: color-mix\(in srgb, var\(--ns-border\) 68%, transparent\); \}/)
   assert.match(source, /\.ns-modal \.ns-input:hover, \.ns-modal \.ns-textarea:hover, \.ns-modal \.ns-select:hover \{ border-color: var\(--ns-border\); \}/)
   assert.match(source, /\.ns-modal \.ns-input:focus, \.ns-modal \.ns-textarea:focus, \.ns-modal \.ns-select:focus \{ border-color: var\(--ns-accent\); \}/)
+  assert.match(source, /\.ns-modal-head \{[^}]*color-mix\(in srgb, var\(--ns-accent\) 5%, transparent\)/)
+  assert.doesNotMatch(source, /\.ns-modal-head \{[^}]*color-mix\(in srgb, var\(--ns-accent\) 15%, transparent\)/)
+  assert.match(source, /\.ns-modal-head \{[^}]*linear-gradient\(135deg, color-mix\(in srgb, var\(--ns-surface\) 30%, var\(--ns-overlay\)\), var\(--ns-overlay\)\); \}/)
+  assert.doesNotMatch(source, /h\(IconButton, \{ label: t\("common\.close"\), icon: "close", size: "sm", onClick: onClose, disabled: busy \}\)/)
+  assert.match(source, /h\(Button, \{ className: "ns-modal-close", tone: "ghost", size: "sm", onClick: onClose, disabled: busy \}, t\("common\.close"\)\)/)
+  assert.match(source, /\.ns-modal-close \{ flex: none; \}/)
+  assert.doesNotMatch(source, /h\(Button, \{ key: "save", tone: "primary", icon:/)
+  assert.doesNotMatch(source, /h\(Button, \{ key: "discard", tone: "primary", icon:/)
+  assert.doesNotMatch(source, /h\(Button, \{ key: "delete", tone: "danger", icon:/)
+  assert.doesNotMatch(source, /h\(Button, \{ key: "use", tone: "primary", icon:/)
+  assert.doesNotMatch(source, /h\(Button, \{\s*key: "save", tone: "primary", icon:/)
+  assert.doesNotMatch(source, /h\(Button, \{\s*key: "delete", tone: "danger", icon:/)
 })
 
 test('buttons use solid backgrounds without borders while selected states keep outlines', () => {
@@ -523,6 +539,46 @@ test('chapter list is grouped into collapsible volumes with sidebar creation and
   assert.match(source, /\{ key: "volumeId", labelKey: "field\.volume", type: "select", required: true/)
 })
 
+test('chapter and volume labels use Arabic ordinals while sorting by stored order', () => {
+  const strings = stringsFrom(source)
+  assert.equal(strings['chapters.chapterNo'][0], '第{n}章')
+  assert.equal(strings['chapters.chapterNo'][1], 'Chapter {n}')
+  assert.equal(strings['chapters.volumeNumber'][0], '第{n}卷')
+  assert.equal(strings['chapters.volumeNumber'][1], 'Volume {n}')
+
+  const helperStart = source.indexOf('const VOLUME_ORDINAL_PREFIX')
+  const helperEnd = source.indexOf('function excerpt(', helperStart)
+  assert.ok(helperStart > 0 && helperEnd > helperStart)
+  const sandbox = {
+    t: (key, values) => strings[key][0].replace('{n}', String(values.n)),
+  }
+  vm.createContext(sandbox)
+  vm.runInContext(source.slice(helperStart, helperEnd) + '\nglobalThis.__volumeDisplayTitle = volumeDisplayTitle;', sandbox)
+  const display = sandbox.__volumeDisplayTitle
+  assert.equal(display({ title: '第一卷', order: 1 }, sandbox.t), '第1卷')
+  assert.equal(display({ title: '第二卷 潮声', order: 2 }, sandbox.t), '第2卷 潮声')
+  assert.equal(display({ title: '第三卷：雾散', order: 3 }, sandbox.t), '第3卷 雾散')
+  assert.equal(display({ title: '第1卷 起雾', order: 1 }, sandbox.t), '第1卷 起雾', 'saving the displayed title should not duplicate the ordinal')
+  assert.equal(display({ title: 'Volume 4 Tides', order: 4 }, sandbox.t), '第4卷 Tides')
+  assert.equal(display({ title: '归途', order: 5 }, sandbox.t), '第5卷 归途')
+  assert.equal(display({ title: '第六卷 旧名', order: 2 }, sandbox.t), '第2卷 旧名', 'the stored order should control the displayed volume number')
+
+  const chaptersStart = source.indexOf('function Chapters(')
+  const chapters = source.slice(chaptersStart, source.indexOf('function ExportPage(', chaptersStart))
+  assert.match(chapters, /const chaptersAll = data\.chapters\.filter\(item => item\.bookId === book\.id\)\s*\.slice\(\)\.sort\(\(a, b\) => a\.order - b\.order \|\| a\.createdAt\.localeCompare\(b\.createdAt\)\);/)
+  assert.match(chapters, /const volumesForBook = \(data\.volumes \|\| \[\]\)\.filter\(item => item\.bookId === book\.id\)\s*\.slice\(\)\.sort\(\(a, b\) => a\.order - b\.order \|\| a\.createdAt\.localeCompare\(b\.createdAt\)\);/)
+  assert.match(chapters, /const volumeGroups = volumesForBook\.map\(volume => \(\{/)
+  assert.match(chapters, /h\("span", \{ className: "ns-chapter-no" \}, t\("chapters\.chapterNo", \{ n: chapter\.order \}\)\)/)
+  assert.match(chapters, /h\("span", \{ className: "ns-volume-title" \}, volumeDisplayTitle\(volume, t\)\)/)
+  assert.match(chapters, /label: t\("chapters\.renameVolume"\) \+ " · " \+ volumeDisplayTitle\(volume, t\), icon: "edit", size: "sm",/)
+  assert.match(chapters, /setVolumeName\(kind === "rename" \? volumeDisplayTitle\(volume, t\) : ""\);/)
+
+  const fieldsStart = source.indexOf('function buildFields(')
+  const fields = source.slice(fieldsStart, source.indexOf('function initialValues(', fieldsStart))
+  assert.match(fields, /const volumes = \(data \? data\.volumes : \[\]\)\.filter\(item => item\.bookId === bookId\)\s*\.slice\(\)\.sort\(\(a, b\) => a\.order - b\.order \|\| a\.createdAt\.localeCompare\(b\.createdAt\)\);/)
+  assert.match(fields, /options: volumes\.map\(item => \(\{ value: item\.id, label: volumeDisplayTitle\(item, t\) \}\)\)/)
+})
+
 test('export page supports PDF, Word, Markdown, and the structured whole-book archive', () => {
   const pageStart = source.indexOf('function ExportPage(')
   const pageEnd = source.indexOf('function NovelStudioPage(', pageStart)
@@ -587,7 +643,8 @@ test('chapter copy explains the first-version exception and explicit version rep
   assert.equal(strings['chapters.context'][1], '{world} world entries · {characters} characters · {relations} relationships · {storylines} storylines')
   assert.equal(strings['chapters.versionMatchesProse'][0], '和正文一致')
   assert.equal(strings['chapters.versionMatchesProseToast'][0], '该版本和正文一致，无需替换')
-  assert.equal(strings['chapters.useVersionConfirm'][0], '确定要使用此版本替换正文内容，替换后正文内容不可恢复，若想恢复之前正文内容，可先把正文内容保存为新版本。')
+  assert.equal(strings['chapters.useVersionConfirm'][0], '确定要使用此版本替换正文内容吗？若想恢复之前正文内容，可先把正文内容保存为新版本。')
+  assert.equal(strings['chapters.useVersionConfirm'][1], 'Replace the current prose with this version? If you may want to restore the previous prose, save it as a new version first.')
   assert.ok(strings['toast.firstVersionSaved'])
   const start = source.indexOf('function Chapters(')
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))

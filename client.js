@@ -315,6 +315,7 @@ window.__ModuleLoader__.load({
       "world.hideDetails": ["收起详细设定", "Hide details"],
 
       "chapters.numberTitle": ["第 {n} 章 · {title}", "Chapter {n} · {title}"],
+      "chapters.chapterNo": ["第{n}章", "Chapter {n}"],
       "chapters.title": ["章节", "Chapters"],
       "chapters.add": ["新建章节", "New chapter"],
       "chapters.moreActions": ["章节操作", "Chapter actions"],
@@ -334,6 +335,7 @@ window.__ModuleLoader__.load({
       "chapters.addVolume": ["新建卷", "New volume"],
       "chapters.volumeNameLabel": ["卷名", "Volume name"],
       "chapters.volumeNamePlaceholder": ["例如：第二卷", "e.g. Volume II"],
+      "chapters.volumeNumber": ["第{n}卷", "Volume {n}"],
       "chapters.renameVolume": ["重命名卷", "Rename volume"],
       "chapters.volumeChapterCount": ["{count} 章", "{count} chapters"],
       "chapters.volumeEmpty": ["本卷还没有章节", "No chapters in this volume yet"],
@@ -371,7 +373,7 @@ window.__ModuleLoader__.load({
       "chapters.renameVersion": ["重命名版本", "Rename version"],
       "chapters.renameVersionHint": ["给这个版本起一个便于回看的名字。", "Give this version a name you can recognize later."],
       "chapters.useVersion": ["使用该版本", "Use this version"],
-      "chapters.useVersionConfirm": ["确定要使用此版本替换正文内容，替换后正文内容不可恢复，若想恢复之前正文内容，可先把正文内容保存为新版本。", "Use this version to replace the current prose? The prose cannot be recovered after replacement. Save it as a new version first if you want to restore it later."],
+      "chapters.useVersionConfirm": ["确定要使用此版本替换正文内容吗？若想恢复之前正文内容，可先把正文内容保存为新版本。", "Replace the current prose with this version? If you may want to restore the previous prose, save it as a new version first."],
       "chapters.useVersionConfirmAction": ["替换当前正文", "Replace current prose"],
       "chapters.deleteVersion": ["删除版本", "Delete version"],
       "chapters.deleteVersionConfirm": ["确定删除“{name}”吗？删除后无法恢复；当前正文不会受到影响。", "Delete “{name}”? This cannot be undone. The current prose is not affected."],
@@ -590,6 +592,20 @@ window.__ModuleLoader__.load({
       return String(text || "").replace(/\s+/gu, "").length;
     }
 
+    const VOLUME_ORDINAL_PREFIX = /^(?:第\s*[0-9零〇一二三四五六七八九十百千万两]+\s*卷|(?:volume|vol\.?)\s*[0-9]+)(?=$|[\s:：·\-—–、])/iu;
+
+    function volumeDisplayTitle(volume, t) {
+      const raw = String(volume && volume.title != null ? volume.title : "").trim();
+      const order = Number(volume && volume.order);
+      if (!Number.isFinite(order) || order <= 0) return raw;
+      const name = raw
+        .replace(VOLUME_ORDINAL_PREFIX, "")
+        .replace(/^[\s:：·\-—–、]+/u, "")
+        .trim();
+      const number = t("chapters.volumeNumber", { n: order });
+      return name ? number + " " + name : number;
+    }
+
     function excerpt(text, max) {
       const value = String(text || "").replace(/\s+/gu, " ").trim();
       return value.length > max ? value.slice(0, max) + "…" : value;
@@ -688,9 +704,9 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .ns-root { --ns-radius: 14px; --ns-page-gutter: clamp(10px, 1.2vw, 16px); --ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: var(--ns-font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
-.ns-root[data-theme="host"] { --ns-bg: var(--dsw-alias-bg-base); --ns-surface: var(--dsw-alias-bg-layer-1); --ns-surface-2: var(--dsw-alias-bg-layer-2); --ns-overlay: var(--dsw-alias-bg-overlay); --ns-border: var(--dsw-alias-border-l1); --ns-border-strong: var(--dsw-alias-border-l2); --ns-border-control: var(--dsw-alias-border-l2); --ns-text: var(--dsw-alias-label-primary); --ns-muted: var(--dsw-alias-label-secondary); --ns-accent: var(--dsw-alias-brand-primary); --ns-success: var(--dsw-alias-state-success-primary); --ns-warn: var(--dsw-alias-state-warn-primary); --ns-danger: var(--dsw-alias-state-error-primary); --ns-idle: var(--dsw-alias-state-idle-primary); --ns-accent-soft: color-mix(in srgb, var(--ns-accent) 13%, var(--ns-surface)); --ns-accent-line: color-mix(in srgb, var(--ns-accent) 42%, var(--ns-border)); --ns-shadow: 0 18px 46px color-mix(in srgb, var(--ns-text) 12%, transparent); --ns-scrim: rgba(0, 0, 0, 0.46); --ns-segment-track: color-mix(in srgb, var(--dsw-alias-label-secondary) 18%, var(--dsw-alias-bg-layer-1)); --ns-segment-thumb: var(--dsw-alias-bg-overlay); }
-.ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #d7e0cb; --ns-surface: #e5ecdb; --ns-surface-2: #cbd7c0; --ns-overlay: #edf2e5; --ns-border: #b9c8ad; --ns-border-strong: #97aa88; --ns-border-control: #5d7656; --ns-text: #19251c; --ns-muted: #445646; --ns-accent: #286044; --ns-accent-soft: #c7d9bf; --ns-accent-line: #7e9a77; --ns-success: #2c5e40; --ns-warn: #76500f; --ns-danger: #91362d; --ns-idle: #7b8e7c; --ns-shadow: 0 18px 46px rgba(22, 46, 30, 0.18); --ns-scrim: rgba(16, 34, 23, 0.44); --ns-segment-track: #c8d5bd; --ns-segment-thumb: #f0f4e9; }
-.ns-root[data-theme="night"] { color-scheme: dark; --ns-bg: #0f141c; --ns-surface: #171f2b; --ns-surface-2: #212b3a; --ns-overlay: #1b2432; --ns-border: #2b3747; --ns-border-strong: #415169; --ns-border-control: #5c6e86; --ns-text: #ede5d8; --ns-muted: #a4a699; --ns-accent: #d5a55f; --ns-accent-soft: #2a251e; --ns-accent-line: #75603f; --ns-success: #84bc97; --ns-warn: #e0b368; --ns-danger: #e28277; --ns-idle: #7d8b9c; --ns-shadow: 0 20px 52px rgba(0, 0, 0, 0.45); --ns-scrim: rgba(0, 0, 0, 0.62); --ns-segment-track: #202a39; --ns-segment-thumb: #3d4b5f; }
+.ns-root[data-theme="host"] { --ns-bg: var(--dsw-alias-bg-base); --ns-surface: var(--dsw-alias-bg-layer-1); --ns-surface-2: var(--dsw-alias-bg-layer-2); --ns-overlay: var(--dsw-alias-bg-overlay); --ns-border: var(--dsw-alias-border-l1); --ns-border-strong: var(--dsw-alias-border-l2); --ns-border-control: var(--dsw-alias-border-l2); --ns-text: var(--dsw-alias-label-primary); --ns-muted: var(--dsw-alias-label-secondary); --ns-accent: var(--dsw-alias-brand-primary); --ns-success: var(--dsw-alias-state-success-primary); --ns-warn: var(--dsw-alias-state-warn-primary); --ns-danger: var(--dsw-alias-state-error-primary); --ns-idle: var(--dsw-alias-state-idle-primary); --ns-accent-soft: color-mix(in srgb, var(--ns-accent) 13%, var(--ns-surface)); --ns-accent-line: color-mix(in srgb, var(--ns-accent) 42%, var(--ns-border)); --ns-shadow: 0 18px 46px color-mix(in srgb, var(--ns-text) 12%, transparent); --ns-scrim: rgba(0, 0, 0, 0.46); --ns-segment-thumb: var(--dsw-alias-bg-overlay); }
+.ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #d7e0cb; --ns-surface: #e5ecdb; --ns-surface-2: #cbd7c0; --ns-overlay: #edf2e5; --ns-border: #b9c8ad; --ns-border-strong: #97aa88; --ns-border-control: #5d7656; --ns-text: #19251c; --ns-muted: #445646; --ns-accent: #286044; --ns-accent-soft: #c7d9bf; --ns-accent-line: #7e9a77; --ns-success: #2c5e40; --ns-warn: #76500f; --ns-danger: #91362d; --ns-idle: #7b8e7c; --ns-shadow: 0 18px 46px rgba(22, 46, 30, 0.18); --ns-scrim: rgba(16, 34, 23, 0.44); --ns-segment-thumb: #f0f4e9; }
+.ns-root[data-theme="night"] { color-scheme: dark; --ns-bg: #0f141c; --ns-surface: #171f2b; --ns-surface-2: #212b3a; --ns-overlay: #1b2432; --ns-border: #2b3747; --ns-border-strong: #415169; --ns-border-control: #5c6e86; --ns-text: #ede5d8; --ns-muted: #a4a699; --ns-accent: #d5a55f; --ns-accent-soft: #2a251e; --ns-accent-line: #75603f; --ns-success: #84bc97; --ns-warn: #e0b368; --ns-danger: #e28277; --ns-idle: #7d8b9c; --ns-shadow: 0 20px 52px rgba(0, 0, 0, 0.45); --ns-scrim: rgba(0, 0, 0, 0.62); --ns-segment-thumb: #3d4b5f; }
 .ns-root *, .ns-root *::before, .ns-root *::after { box-sizing: border-box; }
 .ns-root :where(button, select, input, textarea, summary, a):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
 .ns-root button, .ns-root select, .ns-root input, .ns-root textarea { font: inherit; }
@@ -715,7 +731,7 @@ window.__ModuleLoader__.load({
 .ns-select-wrap-compact > .ns-select { width: auto; }
 .ns-select-caret { position: absolute; right: 10px; top: 50%; display: inline-flex; transform: translateY(-50%); color: var(--ns-muted); pointer-events: none; }
 .ns-select-wrap > .ns-select:disabled + .ns-select-caret { opacity: 0.5; }
-.ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 2px; border: 0; border-radius: 8px; background: var(--ns-segment-track); }
+.ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 2px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--ns-surface) 66%, var(--ns-border) 34%); }
 .ns-theme-option { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 6px; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 8px; cursor: pointer; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
 .ns-top-controls .ns-theme-option { font-size: var(--ns-top-control-font-size); font-weight: 500; }
 .ns-theme-option:hover { color: var(--ns-text); }
@@ -1001,10 +1017,11 @@ window.__ModuleLoader__.load({
 .ns-modal-backdrop { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--ns-scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: ns-fade-in 190ms ease-out both; }
 .ns-modal { width: min(760px, 100%); max-height: min(90vh, 940px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ns-border-strong); background: var(--ns-overlay); color: var(--ns-text); box-shadow: var(--ns-shadow); animation: ns-modal-in 250ms cubic-bezier(0.22, 0.9, 0.28, 1) both; }
 .ns-modal-narrow { width: min(460px, 100%); }
-.ns-modal-head { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px 17px; background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--ns-accent) 15%, transparent), transparent 62%), linear-gradient(135deg, var(--ns-surface), var(--ns-overlay)); }
+.ns-modal-head { flex: none; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 22px 17px; background: radial-gradient(120% 160% at 100% 0%, color-mix(in srgb, var(--ns-accent) 5%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--ns-surface) 30%, var(--ns-overlay)), var(--ns-overlay)); }
 .ns-modal-heading { flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; }
 .ns-modal-icon { flex: none; width: 39px; height: 39px; display: inline-flex; align-items: center; justify-content: center; border-radius: 11px; border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); }
 .ns-modal-title { margin: 0; min-width: 0; font-family: inherit; font-size: 20px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.ns-modal-close { flex: none; }
 .ns-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 19px 22px 0; background: var(--ns-overlay); overscroll-behavior: contain; }
 .ns-modal-body-copy { margin: 0; color: var(--ns-muted); font-size: 13px; line-height: 1.8; }
 .ns-modal-actions { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 14px 22px 18px; }
@@ -1264,7 +1281,7 @@ window.__ModuleLoader__.load({
           h("div", { className: "ns-modal-heading" },
             icon ? h("span", { className: "ns-modal-icon", "aria-hidden": "true" }, h(Icon, { name: icon, size: 19 })) : null,
             h("h2", { className: "ns-modal-title" }, title)),
-          h(IconButton, { label: t("common.close"), icon: "close", size: "sm", onClick: onClose, disabled: busy })),
+          h(Button, { className: "ns-modal-close", tone: "ghost", size: "sm", onClick: onClose, disabled: busy }, t("common.close"))),
         h("div", { className: "ns-modal-body" }, children),
         footer ? h("div", { className: "ns-modal-actions" }, footer) : null));
     }
@@ -1387,7 +1404,7 @@ window.__ModuleLoader__.load({
         title, icon: modalIcon, t, onClose: requestClose, busy: saving || closing, closing,
         footer: [
           h(Button, { key: "cancel", tone: "ghost", onClick: requestClose, disabled: saving || closing }, t("common.cancel")),
-          h(Button, { key: "save", tone: "primary", icon: "save", onClick: submit, disabled: saving || closing }, saving ? t("common.saving") : t("common.save")),
+          h(Button, { key: "save", tone: "primary", onClick: submit, disabled: saving || closing }, saving ? t("common.saving") : t("common.save")),
         ],
       },
         h("div", { className: "ns-form-grid" },
@@ -1416,7 +1433,7 @@ window.__ModuleLoader__.load({
         title: t("modal.unsavedTitle"), icon: "edit", t, narrow: true, onClose: () => setConfirmClose(false), busy: closing, closing,
         footer: [
           h(Button, { key: "keep", tone: "ghost", onClick: () => setConfirmClose(false), disabled: closing, "data-autofocus": "true" }, t("common.cancel")),
-          h(Button, { key: "discard", tone: "primary", icon: "close", onClick: onClose, disabled: closing }, t("modal.unsavedConfirm")),
+          h(Button, { key: "discard", tone: "primary", onClick: onClose, disabled: closing }, t("modal.unsavedConfirm")),
         ],
       }, h("p", { className: "ns-modal-body-copy" }, t("modal.unsavedDesc"))) : null;
       return h(React.Fragment, null, formModal, discardModal);
@@ -1504,7 +1521,7 @@ window.__ModuleLoader__.load({
         .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       return [
         { key: "title", labelKey: "field.chapterTitle", type: "text", required: true, full: true, placeholderKey: "field.chapterTitlePlaceholder" },
-        { key: "volumeId", labelKey: "field.volume", type: "select", required: true, full: true, defaultValue: volumes[0] ? volumes[0].id : "", options: volumes.map(item => ({ value: item.id, label: item.title })) },
+        { key: "volumeId", labelKey: "field.volume", type: "select", required: true, full: true, defaultValue: volumes[0] ? volumes[0].id : "", options: volumes.map(item => ({ value: item.id, label: volumeDisplayTitle(item, t) })) },
         { key: "order", labelKey: "field.order", type: "number", hintKey: "field.orderHint" },
         ...(!isNew ? [archived] : []),
       ];
@@ -2375,7 +2392,7 @@ window.__ModuleLoader__.load({
 
       function openVolumeDialog(kind, volume = null) {
         if (actionsBusy) return;
-        setVolumeName(kind === "rename" ? volume.title : "");
+        setVolumeName(kind === "rename" ? volumeDisplayTitle(volume, t) : "");
         setVolumeDialog({ kind, volume });
       }
 
@@ -2545,7 +2562,7 @@ window.__ModuleLoader__.load({
             onClick: () => void selectChapter(chapter.id),
           },
             h("span", { className: "ns-chapter-item-top" },
-              h("span", { className: "ns-chapter-no" }, chapter.order),
+              h("span", { className: "ns-chapter-no" }, t("chapters.chapterNo", { n: chapter.order })),
               h("span", { className: "ns-chapter-name" }, chapter.title),
               isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
               chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
@@ -2648,10 +2665,10 @@ window.__ModuleLoader__.load({
                             onClick: () => toggleVolume(volume.id),
                           },
                             h("span", { className: "ns-volume-caret" + (isCollapsed ? " ns-volume-caret-collapsed" : "") }, h(Icon, { name: "chevronDown", size: 14 })),
-                            h("span", { className: "ns-volume-title" }, volume.title),
+                            h("span", { className: "ns-volume-title" }, volumeDisplayTitle(volume, t)),
                             h("span", { className: "ns-volume-count" }, t("chapters.volumeChapterCount", { count: volume.chapters.length }))),
                           h(IconButton, {
-                            label: t("chapters.renameVolume") + " · " + volume.title, icon: "edit", size: "sm",
+                            label: t("chapters.renameVolume") + " · " + volumeDisplayTitle(volume, t), icon: "edit", size: "sm",
                             onClick: () => openVolumeDialog("rename", volume), disabled: listLocked,
                           })),
                         !isCollapsed ? h("div", { id: "ns-volume-panel-" + volume.id, className: "ns-volume-chapters" },
@@ -2716,15 +2733,15 @@ window.__ModuleLoader__.load({
           onClose: () => { if (!versionBusy) setVersionDialog(null); },
           footer: versionDialog.kind === "rename" ? [
             h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
-            h(Button, { key: "save", tone: "primary", icon: "save", onClick: () => void renameVersion(), disabled: versionBusy || !renameValue.trim() },
+            h(Button, { key: "save", tone: "primary", onClick: () => void renameVersion(), disabled: versionBusy || !renameValue.trim() },
               versionBusy ? t("common.saving") : t("common.save")),
           ] : versionDialog.kind === "delete" ? [
             h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy }, t("common.cancel")),
-            h(Button, { key: "delete", tone: "danger", icon: "trash", onClick: () => void deleteVersion(), disabled: versionBusy },
+            h(Button, { key: "delete", tone: "danger", onClick: () => void deleteVersion(), disabled: versionBusy },
               versionBusy ? t("common.saving") : t("chapters.deleteVersionConfirmAction")),
           ] : [
             h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!versionBusy) setVersionDialog(null); }, disabled: versionBusy, "data-autofocus": "true" }, t("common.cancel")),
-            h(Button, { key: "use", tone: "primary", icon: "check", onClick: () => void applyUseVersion(versionDialog.version), disabled: versionBusy },
+            h(Button, { key: "use", tone: "primary", onClick: () => void applyUseVersion(versionDialog.version), disabled: versionBusy },
               versionBusy ? t("common.saving") : t("chapters.useVersionConfirmAction")),
           ],
         },
@@ -2748,7 +2765,7 @@ window.__ModuleLoader__.load({
           footer: [
             h(Button, { key: "cancel", tone: "ghost", onClick: () => { if (!volumeBusy) setVolumeDialog(null); }, disabled: volumeBusy }, t("common.cancel")),
             h(Button, {
-              key: "save", tone: "primary", icon: "save", onClick: () => void submitVolume(),
+              key: "save", tone: "primary", onClick: () => void submitVolume(),
               disabled: volumeBusy || !volumeName.trim(),
             }, volumeBusy ? t("common.saving") : t(volumeDialog.kind === "create" ? "chapters.createVolumeAction" : "common.save")),
           ],
@@ -2927,7 +2944,7 @@ window.__ModuleLoader__.load({
         ] : [
           h(Button, { key: "cancel", tone: "ghost", onClick: close, disabled: busy, "data-autofocus": "true" }, t("common.cancel")),
           h(Button, {
-            key: "delete", tone: "danger", icon: "trash", onClick: () => void confirmDelete(), disabled: busy,
+            key: "delete", tone: "danger", onClick: () => void confirmDelete(), disabled: busy,
           }, busy ? t("common.saving") : t("books.deleteAction")),
         ],
       },
