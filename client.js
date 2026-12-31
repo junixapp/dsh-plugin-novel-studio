@@ -678,7 +678,7 @@ window.__ModuleLoader__.load({
     const CSS = `
 .ns-root { --ns-radius: 14px; --ns-page-gutter: clamp(10px, 1.2vw, 16px); --ns-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--ns-text); background: var(--ns-bg); font-family: var(--ns-font-ui); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; transition: background-color 260ms ease, color 260ms ease; }
 .ns-root[data-theme="host"] { --ns-bg: var(--dsw-alias-bg-base); --ns-surface: var(--dsw-alias-bg-layer-1); --ns-surface-2: var(--dsw-alias-bg-layer-2); --ns-overlay: var(--dsw-alias-bg-overlay); --ns-border: var(--dsw-alias-border-l1); --ns-border-strong: var(--dsw-alias-border-l2); --ns-border-control: var(--dsw-alias-border-l2); --ns-text: var(--dsw-alias-label-primary); --ns-muted: var(--dsw-alias-label-secondary); --ns-accent: var(--dsw-alias-brand-primary); --ns-success: var(--dsw-alias-state-success-primary); --ns-warn: var(--dsw-alias-state-warn-primary); --ns-danger: var(--dsw-alias-state-error-primary); --ns-idle: var(--dsw-alias-state-idle-primary); --ns-accent-soft: color-mix(in srgb, var(--ns-accent) 13%, var(--ns-surface)); --ns-accent-line: color-mix(in srgb, var(--ns-accent) 42%, var(--ns-border)); --ns-shadow: 0 18px 46px color-mix(in srgb, var(--ns-text) 12%, transparent); --ns-scrim: rgba(0, 0, 0, 0.46); --ns-segment-track: color-mix(in srgb, var(--dsw-alias-label-secondary) 18%, var(--dsw-alias-bg-layer-1)); --ns-segment-thumb: var(--dsw-alias-bg-overlay); }
-.ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #edf2e4; --ns-surface: #f8faf2; --ns-surface-2: #e2ead6; --ns-overlay: #fcfdf7; --ns-border: #d3dec8; --ns-border-strong: #b6c7a8; --ns-border-control: #6e8769; --ns-text: #1f2e24; --ns-muted: #526453; --ns-accent: #2f6b4f; --ns-accent-soft: #dfece0; --ns-accent-line: #9fbea5; --ns-success: #326a4a; --ns-warn: #7d5612; --ns-danger: #9e3b32; --ns-idle: #8e9f8f; --ns-shadow: 0 18px 46px rgba(27, 54, 36, 0.16); --ns-scrim: rgba(20, 40, 28, 0.38); --ns-segment-track: #dce5d3; --ns-segment-thumb: #fcfdf7; }
+.ns-root[data-theme="paper"] { color-scheme: light; --ns-bg: #d7e0cb; --ns-surface: #e5ecdb; --ns-surface-2: #cbd7c0; --ns-overlay: #edf2e5; --ns-border: #b9c8ad; --ns-border-strong: #97aa88; --ns-border-control: #5d7656; --ns-text: #19251c; --ns-muted: #445646; --ns-accent: #286044; --ns-accent-soft: #c7d9bf; --ns-accent-line: #7e9a77; --ns-success: #2c5e40; --ns-warn: #76500f; --ns-danger: #91362d; --ns-idle: #7b8e7c; --ns-shadow: 0 18px 46px rgba(22, 46, 30, 0.18); --ns-scrim: rgba(16, 34, 23, 0.44); --ns-segment-track: #c8d5bd; --ns-segment-thumb: #f0f4e9; }
 .ns-root[data-theme="night"] { color-scheme: dark; --ns-bg: #0f141c; --ns-surface: #171f2b; --ns-surface-2: #212b3a; --ns-overlay: #1b2432; --ns-border: #2b3747; --ns-border-strong: #415169; --ns-border-control: #5c6e86; --ns-text: #ede5d8; --ns-muted: #a4a699; --ns-accent: #d5a55f; --ns-accent-soft: #2a251e; --ns-accent-line: #75603f; --ns-success: #84bc97; --ns-warn: #e0b368; --ns-danger: #e28277; --ns-idle: #7d8b9c; --ns-shadow: 0 20px 52px rgba(0, 0, 0, 0.45); --ns-scrim: rgba(0, 0, 0, 0.62); --ns-segment-track: #202a39; --ns-segment-thumb: #3d4b5f; }
 .ns-root *, .ns-root *::before, .ns-root *::after { box-sizing: border-box; }
 .ns-root :where(button, select, input, textarea, summary, a):focus-visible { outline: 2px solid var(--ns-accent); outline-offset: 2px; }
@@ -692,7 +692,7 @@ window.__ModuleLoader__.load({
 .ns-brand-text { display: flex; flex-direction: column; min-width: 0; }
 .ns-brand-title { margin: 0; font-family: inherit; font-size: 21px; line-height: 1.2; font-weight: 600; letter-spacing: 0.02em; color: var(--ns-text); }
 .ns-brand-tagline { margin-top: 2px; font-size: 11px; color: var(--ns-muted); letter-spacing: 0.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 330px; }
-.ns-top-controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 10px 14px; }
+.ns-top-controls { --ns-top-control-font-size: 11px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 10px 14px; }
 .ns-top-controls-compact { align-items: center; gap: 8px; }
 .ns-select { width: 100%; min-height: 34px; padding: 6px 28px 6px 10px; color: var(--ns-text); background: var(--ns-surface); border: 1px solid var(--ns-border-control); border-radius: 10px; font-size: 13px; line-height: 1.5; cursor: pointer; transition: background-color 240ms ease, border-color 170ms ease, color 240ms ease, box-shadow 180ms ease; }
 .ns-select:hover:not(:disabled) { border-color: var(--ns-border-strong); }
@@ -706,6 +706,7 @@ window.__ModuleLoader__.load({
 .ns-select-wrap > .ns-select:disabled + .ns-select-caret { opacity: 0.5; }
 .ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 2px; border: 0; border-radius: 8px; background: var(--ns-segment-track); }
 .ns-theme-option { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 6px; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 8px; cursor: pointer; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.ns-top-controls .ns-theme-option { font-size: var(--ns-top-control-font-size); font-weight: 500; }
 .ns-theme-option:hover { color: var(--ns-text); }
 .ns-theme-option[aria-pressed="true"] { color: var(--ns-text); background: var(--ns-segment-thumb); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--ns-text) 22%, transparent), 0 0 0 0.5px color-mix(in srgb, var(--ns-border) 70%, transparent); }
 .ns-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ns-bg); scrollbar-gutter: stable; }
@@ -732,7 +733,7 @@ window.__ModuleLoader__.load({
 .ns-btn-sm { min-height: 29px; padding: 0 9px; border-radius: 8px; font-size: 12px; gap: 5px; }
 .ns-btn-icon { width: 31px; height: 31px; min-height: 31px; padding: 0; }
 .ns-btn-icon.ns-btn-sm { width: 27px; height: 27px; min-height: 27px; }
-.ns-btn.ns-btn-sm.ns-refresh-compact { min-height: 24px; padding: 0 7px; font-size: 11px; gap: 4px; border-radius: 999px; }
+.ns-btn.ns-btn-sm.ns-refresh-compact { min-height: 24px; padding: 0 7px; font-size: var(--ns-top-control-font-size); gap: 4px; border-radius: 999px; }
 .ns-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; font-size: 11px; line-height: 1.55; font-weight: 500; white-space: nowrap; background: var(--ns-surface-2); color: var(--ns-muted); }
 .ns-badge-accent { background: var(--ns-accent-soft); color: var(--ns-accent); border-color: var(--ns-accent-line); }
 .ns-badge-success { background: color-mix(in srgb, var(--ns-success) 14%, var(--ns-surface)); color: var(--ns-success); border-color: color-mix(in srgb, var(--ns-success) 35%, var(--ns-border)); }
@@ -1596,7 +1597,7 @@ window.__ModuleLoader__.load({
         {
           key: "chapters", label: t("dash.latestChapter"),
           desc: latestChapter ? t("chapters.numberTitle", { n: latestChapter.order, title: latestChapter.title }) : t("dash.latestChapterEmpty"),
-          count: metrics.chapters, detail: t("books.statsChapters", { count: metrics.chapters }),
+          count: null, detail: null,
           action: () => latestChapter ? onOpenChapter(latestChapter.id) : onNavigate("chapters"),
         },
       ];
@@ -1628,7 +1629,7 @@ window.__ModuleLoader__.load({
             },
               h("span", { className: "ns-portal-icon" }, h(Icon, { name: portal.key, size: 20 })),
               h("span", { className: "ns-portal-title" }, portal.label),
-              h("span", { className: "ns-portal-count" }, portal.detail || t("dash.stepCount", { count: portal.count })),
+              portal.detail || portal.count !== null ? h("span", { className: "ns-portal-count" }, portal.detail || t("dash.stepCount", { count: portal.count })) : null,
               h("span", { className: "ns-portal-desc" }, portal.desc),
               h("span", { className: "ns-portal-arrow" }, h(Icon, { name: "arrowRight", size: 15 })))))));
     }

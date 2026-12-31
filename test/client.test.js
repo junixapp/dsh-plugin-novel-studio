@@ -130,6 +130,9 @@ test('navigation is shelf-first, then overview with four core portals and no top
   assert.match(dashboard, /onOpenChapter\(latestChapter\.id\)/)
   assert.match(dashboard, /onClick: \(\) => latestChapter \? onOpenChapter\(latestChapter\.id\) : onNavigate\("chapters"\),/)
   assert.match(dashboard, /t\("dash\.exportBook"\)/)
+  assert.match(portals, /count: null, detail: null/)
+  assert.doesNotMatch(portals, /books\.statsChapters/)
+  assert.match(dashboard, /portal\.detail \|\| portal\.count !== null \? h\("span", \{ className: "ns-portal-count"/)
   assert.doesNotMatch(dashboard, /t\("tabs\.relationships"\)/)
   assert.doesNotMatch(dashboard, /dash\.writtenChapters|dash\.proseVersions/)
   assert.doesNotMatch(dashboard, /ns-dash-grid|ns-recent-list|dash\.moreTitle|dash\.moreDesc/)
@@ -189,9 +192,29 @@ test('shelf header is compact, backup is removed, and in-book pages show the pat
   assert.match(source, /\.ns-theme-option\[aria-pressed="true"\] \{[^}]*color: var\(--ns-text\); background: var\(--ns-segment-thumb\);/)
   assert.doesNotMatch(source, /\.ns-theme-option:(?:first|last)-child/)
   assert.doesNotMatch(source, /\.ns-theme-option \{[^}]*min-height:/)
-  assert.match(source, /\.ns-btn\.ns-btn-sm\.ns-refresh-compact \{ min-height: 24px; padding: 0 7px; font-size: 11px; gap: 4px; border-radius: 999px; \}/)
+  assert.match(source, /--ns-top-control-font-size: 11px;/)
+  assert.match(source, /\.ns-top-controls \.ns-theme-option \{ font-size: var\(--ns-top-control-font-size\); font-weight: 500; \}/)
+  assert.match(source, /\.ns-btn\.ns-btn-sm\.ns-refresh-compact \{ min-height: 24px; padding: 0 7px; font-size: var\(--ns-top-control-font-size\); gap: 4px; border-radius: 999px; \}/)
   assert.match(app, /currentBook && activePage === "chapters" \? " ns-scroll-chapter" : ""/)
   assert.match(source, /\.ns-scroll-chapter \{ overflow-y: hidden; \}/)
+})
+
+test('Bamboo keeps a green paper tone with a deeper, lower-glare palette', () => {
+  const paper = /\.ns-root\[data-theme="paper"\] \{([^}]*)\}/u.exec(source)
+  assert.ok(paper)
+  for (const token of [
+    '--ns-bg: #d7e0cb;',
+    '--ns-surface: #e5ecdb;',
+    '--ns-surface-2: #cbd7c0;',
+    '--ns-text: #19251c;',
+    '--ns-muted: #445646;',
+    '--ns-accent: #286044;',
+    '--ns-accent-soft: #c7d9bf;',
+    '--ns-segment-track: #c8d5bd;',
+    '--ns-segment-thumb: #f0f4e9;',
+  ]) {
+    assert.ok(paper[1].includes(token), 'Bamboo palette should include ' + token)
+  }
 })
 
 test('overview uses shorter metric labels and taller stat cards', () => {
