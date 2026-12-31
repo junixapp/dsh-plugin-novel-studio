@@ -398,7 +398,7 @@ test('version comparison stays read-only, locks both side regions, and replaces 
   assert.match(compareView, /className: "ns-compare-view", role: "region", "aria-label": t\("chapters\.compareViewLabel"\),\s*"aria-readonly": "true",/)
   assert.match(compareView, /t\("chapters\.compareTitle", \{ version: compareVersionName \}\)/)
   assert.match(compareView, /t\("chapters\.exitCompare"\)/)
-  assert.doesNotMatch(compareView, /chapters\.editorActions|toggleEditorActions|editorActionsMenu/)
+  assert.doesNotMatch(chapters, /chapters\.editorActions|toggleEditorActions|editorActionsMenu|clearMarkdownFormattingFromProse/)
   assert.match(chapters, /compareMode\s*\?\s*compareView\(\)\s*:\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
 
   assert.match(compareView, /row\.same\s*\? h\("div", \{ className: "ns-compare-line ns-compare-line-same" \}, h\("span", \{ className: "ns-compare-text" \}, renderLineText\(row\.proseLine\)\)\)/)
@@ -634,10 +634,6 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.match(chapters, /setVersionDialog\(\{ kind: "save" \}\);/)
   assert.match(chapters, /versionDialog\.kind === "save"/)
   assert.match(chapters, /t\("chapters\.saveVersionConfirm"\)/)
-  assert.match(chapters, /function clearMarkdownFormattingFromProse\(\)/)
-  assert.match(chapters, /const cleaned = stripMarkdownFormatting\(displayText\);/)
-  assert.match(chapters, /editProse\(cleaned\);/)
-  assert.match(chapters, /setEditorActionsOpen\(false\);/)
   assert.match(chapters, /setVersionDialog\(current => current && current\.kind === "save" \? null : current\);/)
   assert.match(chapters, /if \(mountedRef\.current && selectedIdRef\.current === chapterId\) \{\s*setSelectedVersionId\(null\);/)
   assert.match(versionCard, /h\("span", \{ className: "ns-version-title-group" \},\s*h\("span", \{ className: "ns-version-name", title: displayName \}, displayName\),\s*h\(IconButton, \{\s*label: t\("chapters\.renameVersion"\), icon: "edit", size: "sm",\s*className: "ns-version-title-edit", disabled: versionActionsDisabled,/)
@@ -668,6 +664,10 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.match(chapters, /setSelectedVersionId\(result\.version\.id\)/)
   assert.doesNotMatch(chapters, /generationConfirm|generateConfirm/)
   assert.match(chapters, /async function autoSaveEditor\(chapterId, text, versionId = null\)/)
+  assert.match(chapters, /const targetKey = editorDraftKind\(versionId\);\s*const rawText = text;\s*text = cleanEditorTextForSave\(chapterId, targetKey, text\);/)
+  assert.match(chapters, /setPending\(current => current && current\.targetKey === targetKey && current\.text === rawText/)
+  assert.match(chapters, /const text = cleanEditorTextForSave\(chapterId, kind, draft\.text\);/)
+  assert.match(chapters, /if \(!current \|\| current\.text === text\) writeDraft\(chapterId, kind, null\);/)
   assert.match(chapters, /async function autoSaveOutline\(chapterId, text\)/)
   assert.match(chapters, /apiRequest\("\/chapters\/" \+ encodeURIComponent\(chapterId\) \+ "\/chapter-outline"/)
   assert.match(chapters, /async function autoSaveOutline\(chapterId, text\) \{[\s\S]*?if \(outlinePromiseRef\.current\) return outlinePromiseRef\.current\.promise;/)
@@ -712,16 +712,8 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.match(chapters, /SAVE_INDICATOR_HIDE_DELAY/)
   assert.match(chapters, /mountedRef\.current = false;[\s\S]*?window\.clearTimeout\(saveIndicatorTimerRef\.current\);/)
   assert.doesNotMatch(chapters, /ns-editor-save\b|ns-editor-save-btn/)
-  assert.match(chapters, /className: "ns-editor-actions" \+ \(editorActionsOpen \? " ns-editor-actions-open" : ""\)/)
-  assert.match(chapters, /label: t\("chapters\.editorActions"\), icon: "more", size: "sm", className: "ns-editor-actions-btn"/)
-  assert.match(chapters, /h\(IconButton, \{[\s\S]*?onClick: toggleEditorActions,\s*\}\)/)
-  assert.doesNotMatch(chapters, /\}, t\("chapters\.editorActions"\)\),\s*editorActionsMenu\(\)/)
-  assert.match(chapters, /"aria-haspopup": "menu", "aria-expanded": editorActionsOpen/)
-  assert.match(chapters, /onClick: toggleEditorActions/)
-  assert.match(chapters, /className: "ns-editor-menu-panel", role: "menu"/)
-  assert.match(chapters, /onClick: clearMarkdownFormattingFromProse/)
-  assert.match(chapters, /t\("chapters\.clearMarkdown"\)/)
-  assert.match(chapters, /className: "ns-prose-paper"[\s\S]*?saveIndicatorVisible \? saveStateIcon : null,[\s\S]*?className: "ns-editor-actions"/)
+  assert.doesNotMatch(chapters, /ns-editor-actions|ns-editor-menu-panel|editorActionsOpen|editorActionsRef|canUseEditorActions|editorActionsTitle|toggleEditorActions|clearMarkdownFormattingFromProse/)
+  assert.doesNotMatch(chapters, /chapters\.editorActions|chapters\.clearMarkdown|toast\.markdownCleared|toast\.markdownNone/)
   assert.match(chapters, /h\("div", \{ className: "ns-prose-paper" \},\s*compareMode\s*\?\s*compareView\(\)\s*:\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
   assert.doesNotMatch(chapters, /countChars\(displayText\)/)
   assert.match(chapters, /"aria-label": selectedVersion \? t\("chapters\.editVersionContent"\) : t\("chapters\.prose"\),\s*value: displayText,/)
@@ -778,11 +770,7 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.doesNotMatch(source, /\.ns-preview-state\b/)
   assert.doesNotMatch(source, /\.ns-editor-count\b/)
   assert.doesNotMatch(source, /\.ns-editor-save\b/)
-  assert.match(source, /\.ns-editor-actions \{ position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; \}/)
-  assert.doesNotMatch(source, /\.ns-editor-actions \{[^}]*opacity:/)
-  assert.match(source, /\.ns-editor-actions \.ns-btn\.ns-editor-actions-btn \{ width: 24px; height: 24px; min-height: 24px; padding: 0; background: color-mix\(in srgb, var\(--ns-surface\) 48%, var\(--ns-border\) 52%\); \}/)
-  assert.match(source, /\.ns-editor-actions \.ns-btn\.ns-editor-actions-btn:hover:not\(:disabled\) \{ background: color-mix\(in srgb, var\(--ns-surface\) 34%, var\(--ns-border\) 66%\); \}/)
-  assert.match(source, /\.ns-editor-menu-panel \{[^}]*position: absolute;[^}]*right: 12px;[^}]*top: calc\(100% \+ 2px\);[^}]*z-index: 5;/)
+  assert.doesNotMatch(source, /\.ns-editor-actions\b|\.ns-editor-menu-panel\b/)
   assert.match(source, /\.ns-version-card-top \{[^}]*display: flex;[^}]*align-items: center;/)
   assert.match(source, /\.ns-version-card-top \{[^}]*padding-right: 104px;/)
   assert.match(source, /\.ns-version-card-prose \.ns-version-card-top \{ padding-right: 36px; \}/)
@@ -1009,7 +997,7 @@ test('export page supports PDF, Word, Markdown, and the structured whole-book ar
   assert.equal('export.pdfHint' in strings, false)
 })
 
-test('chapter copy explains version saving, replacement, and editor actions', () => {
+test('chapter copy explains version saving and replacement without editor actions', () => {
   const strings = stringsFrom(source)
   assert.equal(strings['chapters.selectDesc'][0], '每章有一份自动保存的当前正文和若干可手动保存的版本。版本可重命名、删除或重新使用。')
   assert.equal(strings['chapters.selectDesc'][1], 'Each chapter has auto-saved current prose and saved versions. Versions can be renamed, deleted, or used again.')
@@ -1045,17 +1033,14 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   assert.equal(strings['chapters.useVersionConfirm'][1], 'Replace the current prose with this version? If you may want to restore the previous prose, save it as a new version first.')
   assert.equal(strings['chapters.saveVersionConfirm'][0], '是否将当前正文内容备份为一个版本？')
   assert.equal(strings['chapters.saveVersionConfirm'][1], 'Back up the current prose as a new version?')
-  assert.equal(strings['chapters.editorActions'][0], '操作')
-  assert.equal(strings['chapters.editorActions'][1], 'Actions')
-  assert.equal(strings['chapters.clearMarkdown'][0], '清除Markdown格式')
-  assert.equal(strings['chapters.clearMarkdown'][1], 'Clear Markdown formatting')
   assert.equal(strings['chapters.saveVersionSelectProse'][0], '当前选中了一个版本，请先选中正文再保存新版本。')
   assert.equal(strings['chapters.editVersionContent'][0], '编辑版本内容')
-  for (const removed of ['chapters.editorActionsPreview', 'chapters.versionPreview', 'chapters.saveVersionPreview', 'chapters.viewVersion']) {
+  for (const removed of [
+    'chapters.editorActions', 'chapters.clearMarkdown', 'toast.markdownCleared', 'toast.markdownNone',
+    'chapters.editorActionsPreview', 'chapters.versionPreview', 'chapters.saveVersionPreview', 'chapters.viewVersion',
+  ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
   }
-  assert.equal(strings['toast.markdownCleared'][0], '已清除 Markdown 格式。')
-  assert.equal(strings['toast.markdownNone'][0], '当前正文没有可清除的 Markdown 格式。')
   assert.doesNotMatch(source, /firstVersionSaved/u)
   const start = source.indexOf('function Chapters(')
   const chapters = source.slice(start, source.indexOf('function ExportPage(', start))
@@ -1080,7 +1065,7 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   assert.equal(hint(translate, { worldEntries: 2, characters: 3, storylines: 1 }), '2条世界观，3位人物，1条故事线会贯穿全文，告诉我你想怎么写......', 'all positive counts should appear in the requested order')
 })
 
-test('editor Markdown cleanup strips common syntax and preserves plain prose', () => {
+test('editor Markdown cleanup strips common syntax, collapses blank lines, and preserves plain prose', () => {
   const start = source.indexOf('function stripMarkdownFormatting(')
   const end = source.indexOf('function chapterGroupsForBook(', start)
   assert.ok(start > 0 && end > start)
@@ -1132,7 +1117,40 @@ test('editor Markdown cleanup strips common syntax and preserves plain prose', (
   assert.equal(strip('##标题\n#1 不是标题\n==高亮=='), '标题\n#1 不是标题\n高亮')
   assert.equal(strip('这是*斜体*文字，2*3*4 保持不变。'), '这是斜体文字，2*3*4 保持不变。')
   assert.equal(strip('标题\n====\n\n正文'), '标题\n\n正文')
+  assert.equal(strip('第一段\n\n\n第二段'), '第一段\n\n第二段')
+  assert.equal(strip('\n\n第一段\n \n\t\n第二段\n\n\n\n'), '第一段\n\n第二段')
+  assert.equal(strip('第一段\n\n第二段'), '第一段\n\n第二段')
   assert.equal(strip(''), '')
+})
+
+test('editor save cleanup refreshes the recovery draft with the normalized text', () => {
+  const stripStart = source.indexOf('function stripMarkdownFormatting(')
+  const helperEnd = source.indexOf('function formatModifiedTime(', stripStart)
+  assert.ok(stripStart > 0 && helperEnd > stripStart)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext([
+    'const drafts = new Map();',
+    'function readDraft(chapterId, kind) { return drafts.get(chapterId + "." + kind) || null; }',
+    'function writeDraft(chapterId, kind, draft) { drafts.set(chapterId + "." + kind, draft); return true; }',
+    source.slice(stripStart, helperEnd),
+    'globalThis.__cleanEditorTextForSave = cleanEditorTextForSave;',
+    'globalThis.__readDraft = readDraft;',
+    'globalThis.__writeDraft = writeDraft;',
+  ].join('\n'), sandbox)
+  const raw = '# 标题\n\n\n第一段**加粗**。\n \n\n第二段。'
+  const cleaned = '标题\n\n第一段加粗。\n\n第二段。'
+  sandbox.__writeDraft('c1', 'content', { text: raw, targetKey: 'content', savedAt: 1 })
+  assert.equal(sandbox.__cleanEditorTextForSave('c1', 'content', raw), cleaned)
+  const saved = sandbox.__readDraft('c1', 'content')
+  assert.equal(saved.text, cleaned)
+  assert.equal(saved.targetKey, 'content')
+  assert.ok(saved.savedAt > 1)
+  assert.equal(sandbox.__cleanEditorTextForSave('c1', 'content', cleaned), cleaned)
+
+  sandbox.__writeDraft('c1', 'version:chv_1', { text: raw, targetKey: 'version:chv_1', savedAt: 3 })
+  assert.equal(sandbox.__cleanEditorTextForSave('c1', 'version:chv_1', raw), cleaned)
+  assert.equal(sandbox.__readDraft('c1', 'version:chv_1').text, cleaned)
 })
 
 test('book word totals include only active current prose, not saved versions', () => {

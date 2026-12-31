@@ -246,8 +246,6 @@ window.__ModuleLoader__.load({
       "toast.volumeCreated": ["已新建卷。", "Volume created."],
       "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
       "toast.versionSaved": ["已保存为版本 v{v}。", "Saved as version v{v}."],
-      "toast.markdownCleared": ["已清除 Markdown 格式。", "Markdown formatting cleared."],
-      "toast.markdownNone": ["当前正文没有可清除的 Markdown 格式。", "No Markdown formatting was found in the current prose."],
 
       "books.title": ["书架", "Bookshelf"],
       "books.new": ["新建书籍", "New book"],
@@ -419,8 +417,6 @@ window.__ModuleLoader__.load({
       "chapters.saveVersionSame": ["当前正文与最新版本一致，无需重复保存。", "Current prose already matches the latest version."],
       "chapters.saveVersionSelectProse": ["当前选中了一个版本，请先选中正文再保存新版本。", "A saved version is selected. Select Prose before saving a new version."],
       "chapters.saveVersionConfirm": ["是否将当前正文内容备份为一个版本？", "Back up the current prose as a new version?"],
-      "chapters.editorActions": ["操作", "Actions"],
-      "chapters.clearMarkdown": ["清除Markdown格式", "Clear Markdown formatting"],
       "chapters.editVersionContent": ["编辑版本内容", "Edit version content"],
       "chapters.versionMatchesProse": ["和正文一致", "Matches prose"],
       "chapters.versionMatchesProseToast": ["该版本和正文一致，无需替换", "This version already matches the prose; no replacement is needed."],
@@ -705,6 +701,16 @@ window.__ModuleLoader__.load({
         .replace(/[ \t]+$/gmu, "");
 
       return text.replace(/\n{3,}/gu, "\n\n").replace(/^\n+|\n+$/gu, "");
+    }
+
+    function cleanEditorTextForSave(chapterId, kind, text) {
+      const cleaned = stripMarkdownFormatting(text);
+      if (cleaned === text) return cleaned;
+      const draft = readDraft(chapterId, kind);
+      if (!draft || draft.text === text) {
+        writeDraft(chapterId, kind, { ...(draft || {}), text: cleaned, targetKey: kind, savedAt: Date.now() });
+      }
+      return cleaned;
     }
 
     function formatModifiedTime(value, locale) {
@@ -1206,11 +1212,6 @@ window.__ModuleLoader__.load({
 .ns-save-state-idle { color: var(--ns-idle); opacity: 0.7; }
 .ns-save-state-saving { color: var(--ns-warn); animation: ns-breathe 1.4s ease-in-out infinite; }
 .ns-save-state-error { color: var(--ns-danger); }
-.ns-editor-actions { position: absolute; right: 0; top: 0; z-index: 4; padding: 12px; }
-.ns-editor-actions .ns-btn { backdrop-filter: blur(3px); }
-.ns-editor-actions .ns-btn.ns-editor-actions-btn { width: 24px; height: 24px; min-height: 24px; padding: 0; background: color-mix(in srgb, var(--ns-surface) 48%, var(--ns-border) 52%); }
-.ns-editor-actions .ns-btn.ns-editor-actions-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 34%, var(--ns-border) 66%); }
-.ns-editor-menu-panel { position: absolute; right: 12px; top: calc(100% + 2px); z-index: 5; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
 .ns-compare-locked { opacity: 0.5; filter: grayscale(0.25); user-select: none; transition: opacity 180ms ease, filter 180ms ease; }
 .ns-compare-locked button, .ns-compare-locked input, .ns-compare-locked textarea, .ns-compare-locked select { cursor: not-allowed; }
 .ns-compare-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
@@ -2392,7 +2393,6 @@ window.__ModuleLoader__.load({
       const [showArchived, setShowArchived] = useState(false);
       const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
       const [chapterMenuPosition, setChapterMenuPosition] = useState(null);
-      const [editorActionsOpen, setEditorActionsOpen] = useState(false);
       const [focus, setFocus] = useState("");
       const [targetWords, setTargetWords] = useState(2500);
       const [referenceVersionId, setReferenceVersionId] = useState("");
@@ -2430,7 +2430,6 @@ window.__ModuleLoader__.load({
       const chapterMenuRef = useRef(null);
       const chapterMenuTriggerRef = useRef(null);
       const chapterSideRef = useRef(null);
-      const editorActionsRef = useRef(null);
       const latestEditorRef = useRef({ chapterId: null, archived: false, kind: "content", versionId: null });
       const latestOutlineRef = useRef({ chapterId: null, archived: false });
 
@@ -2476,23 +2475,6 @@ window.__ModuleLoader__.load({
       }, [chapterMenuOpen]);
 
       useEffect(() => {
-        if (!editorActionsOpen) return undefined;
-        const closeOnOutside = event => {
-          if (editorActionsRef.current && editorActionsRef.current.contains(event.target)) return;
-          setEditorActionsOpen(false);
-        };
-        const closeOnEscape = event => {
-          if (event.key === "Escape") setEditorActionsOpen(false);
-        };
-        window.document.addEventListener("pointerdown", closeOnOutside);
-        window.document.addEventListener("keydown", closeOnEscape);
-        return () => {
-          window.document.removeEventListener("pointerdown", closeOnOutside);
-          window.document.removeEventListener("keydown", closeOnEscape);
-        };
-      }, [editorActionsOpen]);
-
-      useEffect(() => {
         if (selectedId && chaptersAll.some(item => item.id === selectedId)) return;
         const next = chaptersAll.find(item => !item.archived) || chaptersAll[0];
         setSelectedId(next ? next.id : null);
@@ -2524,7 +2506,6 @@ window.__ModuleLoader__.load({
         setVersionBusy(false);
         setVersionDialog(null);
         setChapterMenuOpen(false);
-        setEditorActionsOpen(false);
         if (saveIndicatorTimerRef.current) {
           window.clearTimeout(saveIndicatorTimerRef.current);
           saveIndicatorTimerRef.current = null;
@@ -2583,15 +2564,16 @@ window.__ModuleLoader__.load({
             const kind = latest.kind || editorDraftKind(latest.versionId);
             const draft = readDraft(chapterId, kind);
             if (!draft) return;
+            const text = cleanEditorTextForSave(chapterId, kind, draft.text);
             try {
               const target = latest.versionId
                 ? "/versions/" + encodeURIComponent(latest.versionId) + "/autosave"
                 : "/prose";
               await apiRequest("/chapters/" + encodeURIComponent(chapterId) + target, {
-                method: "POST", body: { content: draft.text },
+                method: "POST", body: { content: text },
               });
               const current = readDraft(chapterId, kind);
-              if (!current || current.text === draft.text) writeDraft(chapterId, kind, null);
+              if (!current || current.text === text) writeDraft(chapterId, kind, null);
               notifyDataChanged();
             } catch (_error) {
               // Keep the local recovery copy; the next mount will retry.
@@ -2701,9 +2683,6 @@ window.__ModuleLoader__.load({
       const canSaveProseVersion = !archived && !compareMode && !autoSaving && !savingVersion && !versionBusy && !volumeBusy && exporting === null && !runningJob && !selectedVersion
         && !!proseValue.trim() && !(latestVersion && latestVersion.content === proseValue);
       const canSaveVersion = canSaveProseVersion && !versionDialog && !volumeDialog;
-      const canUseEditorActions = !archived && !compareMode && !editorBusy;
-      const editorActionsTitle = archived
-        ? t("chapters.archivedBanner") : undefined;
       const canGenerate = !!(models && models.available && chosenModel && !archived && !compareMode && !editorBusy && !autoSaving && !dirtyEditor && !polishUnavailable);
       const generationTitle = archived
         ? t("chapters.archivedBanner")
@@ -2787,11 +2766,6 @@ window.__ModuleLoader__.load({
         if (versions.some(item => item.id === referenceVersionId)) return;
         setReferenceVersionId("");
       }, [referenceVersionId, selectedKey, versions]);
-
-      useEffect(() => {
-        if (!editorActionsOpen) return;
-        if (archived || editorBusy) setEditorActionsOpen(false);
-      }, [editorActionsOpen, archived, editorBusy]);
 
       useEffect(() => {
         if (!saveIndicatorVisible || dirtyEditor || autoSaving) return undefined;
@@ -2949,6 +2923,13 @@ window.__ModuleLoader__.load({
         if (autoSavePromiseRef.current) return autoSavePromiseRef.current.promise;
         if (!chapterId || selectedIdRef.current !== chapterId) return null;
         const targetKey = editorDraftKind(versionId);
+        const rawText = text;
+        text = cleanEditorTextForSave(chapterId, targetKey, text);
+        if (text !== rawText && mountedRef.current && selectedIdRef.current === chapterId && selectedVersionIdRef.current === versionId) {
+          setPending(current => current && current.targetKey === targetKey && current.text === rawText
+            ? { ...current, text, savedAt: Date.now() }
+            : current);
+        }
         if (autoSaveTimerRef.current) {
           window.clearTimeout(autoSaveTimerRef.current);
           autoSaveTimerRef.current = null;
@@ -3043,25 +3024,7 @@ window.__ModuleLoader__.load({
 
       function requestSaveVersion() {
         if (!canSaveVersion) return;
-        setEditorActionsOpen(false);
         setVersionDialog({ kind: "save" });
-      }
-
-      function toggleEditorActions() {
-        if (!canUseEditorActions) return;
-        setEditorActionsOpen(open => !open);
-      }
-
-      function clearMarkdownFormattingFromProse() {
-        if (!selected || !canUseEditorActions) return;
-        setEditorActionsOpen(false);
-        const cleaned = stripMarkdownFormatting(displayText);
-        if (cleaned === displayText) {
-          notify(t("toast.markdownNone"), "success");
-          return;
-        }
-        editProse(cleaned);
-        notify(t("toast.markdownCleared"), "success");
       }
 
       async function applyUseVersion(version) {
@@ -3110,7 +3073,6 @@ window.__ModuleLoader__.load({
         setCompareVersionId(version.id);
         setCompareUndo(null);
         setCompareError("");
-        setEditorActionsOpen(false);
         setChapterMenuOpen(false);
       }
 
@@ -3229,7 +3191,6 @@ window.__ModuleLoader__.load({
         setSelectedVersionId(versionId || null);
         setPending(restored ? { ...restored, targetKey: kind } : null);
         setAutoSaveStatus({ chapterId: selected.id, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
-        setEditorActionsOpen(false);
         if (saveIndicatorTimerRef.current) {
           window.clearTimeout(saveIndicatorTimerRef.current);
           saveIndicatorTimerRef.current = null;
@@ -3340,7 +3301,6 @@ window.__ModuleLoader__.load({
           setSelectedVersionId(result.version.id);
           setPending(null);
           setAutoSaveStatus({ chapterId, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
-          setEditorActionsOpen(false);
         }
       }
 
@@ -3377,7 +3337,6 @@ window.__ModuleLoader__.load({
             setSelectedVersionId(result.version.id);
             setPending(null);
             setAutoSaveStatus({ chapterId, targetKey: kind, status: "idle", savedText: "", failedText: "", error: "" });
-            setEditorActionsOpen(false);
           }
           if (mountedRef.current && selectedIdRef.current === chapterId && typeof onDismissGenerationError === "function") {
             onDismissGenerationError(chapterId);
@@ -3633,19 +3592,6 @@ window.__ModuleLoader__.load({
           }, h(Icon, { name: "download", size: 15 }), exporting === "md" ? t("chapters.exporting") : t("chapters.exportMarkdown")));
       }
 
-      function editorActionsMenu() {
-        if (!editorActionsOpen) return null;
-        return h("div", {
-          id: "ns-editor-actions-menu", className: "ns-editor-menu-panel", role: "menu",
-          "aria-label": t("chapters.editorActions"),
-        },
-          h("button", {
-            type: "button", role: "menuitem", className: "ns-menu-item",
-            disabled: !canUseEditorActions,
-            onClick: clearMarkdownFormattingFromProse,
-          }, t("chapters.clearMarkdown")));
-      }
-
       function aiPanel() {
         const promptHint = chapterPromptHint(t, metrics);
         return h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
@@ -3793,20 +3739,7 @@ window.__ModuleLoader__.load({
                               value: displayText,
                               placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
                               onChange: event => editProse(event.target.value),
-                            }),
-                            h("div", {
-                              className: "ns-editor-actions" + (editorActionsOpen ? " ns-editor-actions-open" : ""),
-                              ref: editorActionsRef,
-                            },
-                              h(IconButton, {
-                                label: t("chapters.editorActions"), icon: "more", size: "sm", className: "ns-editor-actions-btn",
-                                "aria-haspopup": "menu", "aria-expanded": editorActionsOpen,
-                                "aria-controls": "ns-editor-actions-menu",
-                                disabled: !canUseEditorActions,
-                                title: editorActionsTitle || t("chapters.editorActions"),
-                                onClick: toggleEditorActions,
-                              }),
-                              editorActionsMenu()))),
+                            }))),
                     !compareMode && autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
                       h("span", { className: "ns-error-text" },
                         autoForSelected.error
