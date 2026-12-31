@@ -1422,10 +1422,10 @@ window.__ModuleLoader__.load({
 .ns-compare-footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 11px 18px 14px; border-top: 1px solid var(--ns-border); background: color-mix(in srgb, var(--ns-surface-2) 26%, transparent); }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
-.ns-ai-settings { flex: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-.ns-ai-setting { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ns-ai-settings { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 8px 10px; margin-bottom: 10px; }
+.ns-ai-setting { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
 .ns-ai-setting-label { flex: none; color: var(--ns-muted); font-size: 11px; line-height: 1.4; font-weight: 500; white-space: nowrap; }
-.ns-ai-setting .ns-select-wrap { flex: 1 1 auto; width: auto; min-width: 0; }
+.ns-ai-setting .ns-select-wrap { flex: none; width: 100%; min-width: 0; }
 .ns-ai-setting .ns-select { min-height: 32px; padding-top: 4px; padding-bottom: 4px; font-size: 12px; }
 .ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
 .ns-ai-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ns-muted); font-size: 12px; }
