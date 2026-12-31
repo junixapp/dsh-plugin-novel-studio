@@ -227,6 +227,23 @@ test('modal surfaces use no dividers and lighter field borders', () => {
   assert.match(source, /\.ns-modal \.ns-input:focus, \.ns-modal \.ns-textarea:focus, \.ns-modal \.ns-select:focus \{ border-color: var\(--ns-accent\); \}/)
 })
 
+test('buttons use solid backgrounds without borders while selected states keep outlines', () => {
+  assert.match(source, /\.ns-btn \{[^}]*border: 0;[^}]*background: color-mix\(in srgb, var\(--ns-surface\) 82%, var\(--ns-border\) 18%\);/)
+  assert.match(source, /\.ns-btn:hover:not\(:disabled\) \{ background: color-mix\(in srgb, var\(--ns-surface\) 70%, var\(--ns-border\) 30%\); \}/)
+  assert.doesNotMatch(source, /\.ns-btn(?:-primary|-danger|-ghost)?(?::hover:not\(:disabled\))? \{[^}]*border-color:/)
+  assert.match(source, /\.ns-portal \{[^}]*border: 0;[^}]*background: var\(--ns-surface\);/)
+  assert.match(source, /\.ns-filter-pill \{[^}]*border: 1px solid transparent;[^}]*background: var\(--ns-surface-2\);/)
+  assert.match(source, /\.ns-chip \{[^}]*border: 1px solid transparent;[^}]*background: var\(--ns-surface-2\);/)
+  assert.match(source, /\.ns-format-card \{[^}]*border: 1px solid transparent;[^}]*background: var\(--ns-surface-2\);/)
+  assert.match(source, /\.ns-version-card \{[^}]*border: 1px solid transparent;[^}]*background: var\(--ns-surface-2\);/)
+  assert.match(source, /\.ns-chapter-item-selected \{ background: var\(--ns-accent-soft\); border-color: var\(--ns-accent-line\); \}/)
+  assert.match(source, /\.ns-version-card-current \{ border-color: var\(--ns-accent-line\);/)
+  assert.match(source, /\.ns-filter-pill\[aria-pressed="true"\] \{[^}]*border-color: var\(--ns-accent-line\);/)
+  assert.match(source, /\.ns-chip\[aria-pressed="true"\] \{[^}]*border-color: var\(--ns-accent-line\);/)
+  assert.match(source, /\.ns-format-card\[aria-pressed="true"\] \{ border-color: var\(--ns-accent-line\);/)
+  assert.doesNotMatch(source, /0 0 0 0\.5px/)
+})
+
 test('overview uses shorter metric labels and taller stat cards', () => {
   const strings = stringsFrom(source)
   assert.equal(strings['dash.words'][0], '字数')
@@ -288,7 +305,7 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(versionCard, /label: t\("chapters\.renameVersion"\), icon: "edit", size: "sm",/)
   assert.match(versionCard, /label: t\("chapters\.deleteVersion"\), icon: "trash", size: "sm",/)
   assert.doesNotMatch(versionCard, /tone: "ghost"/)
-  assert.match(source, /\.ns-version-card:hover \{ border-color: var\(--ns-border-strong\);/)
+  assert.match(source, /\.ns-version-card:hover \{ border-color: transparent; background: color-mix\(in srgb, var\(--ns-surface-2\) 82%, var\(--ns-text\) 8%\); \}/)
   assert.match(source, /\.ns-version-card-select \{[^}]*border: 0;[^}]*cursor: pointer;/)
   assert.match(source, /\.ns-version-actions \{ position: absolute; top: 8px; right: 9px; z-index: 2;/)
   assert.doesNotMatch(chapters, /大纲|草稿|outlineVersion|selectedOutline/u)
