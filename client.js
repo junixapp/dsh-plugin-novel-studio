@@ -399,10 +399,9 @@ window.__ModuleLoader__.load({
       "chapters.deleteVersion": ["删除版本", "Delete version"],
       "chapters.deleteVersionConfirm": ["确定删除“{name}”吗？删除后无法恢复；当前正文不会受到影响。", "Delete “{name}”? This cannot be undone. The current prose is not affected."],
       "chapters.deleteVersionConfirmAction": ["确认删除", "Delete version"],
-      "chapters.noVersionsTitle": ["暂无版本", "No versions"],
       "chapters.archivedBanner": ["本章已归档。可查看和导出；恢复后才能编辑或生成。", "This chapter is archived. You can read and export it; restore it before editing or generating."],
       "chapters.runningBadge": ["生成中", "Generating"],
-      "chapters.emptyVersions": ["可点击正文的保存图标将正文备份为一个版本", "Use the save icon in the Prose row to back up the current prose as a version"],
+      "chapters.emptyVersions": ["暂无版本，可点击正文的保存图标将正文备份为一个版本。", "No versions. Use the save icon in the Prose row to back up the current prose as a version."],
       "chapters.noProse": ["尚无正文", "No prose yet"],
       "chapters.noProseExport": ["本章还没有正文，暂时无法导出。", "This chapter has no prose to export yet."],
 
@@ -1154,7 +1153,11 @@ window.__ModuleLoader__.load({
 .ns-chapter-versions .ns-ai-controls .ns-btn.ns-ai-generate { width: 100%; background: var(--ns-accent); color: var(--ns-surface); }
 .ns-chapter-versions .ns-ai-controls .ns-btn.ns-ai-generate:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-accent) 86%, var(--ns-text)); color: var(--ns-surface); }
 .ns-chapter-versions .ns-empty { padding: 24px 12px; border-radius: 14px; }
-.ns-chapter-versions .ns-empty.ns-version-empty { margin-top: 20px; border: 0; }
+.ns-chapter-versions .ns-version-pane-body-empty { display: flex; flex-direction: column; }
+.ns-chapter-versions .ns-version-pane-body-empty .ns-version-list { flex: none; }
+.ns-chapter-versions .ns-empty.ns-version-empty { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; margin-top: 20px; padding: 24px 12px; border: 0; border-radius: 14px; background: transparent; text-align: center; }
+.ns-version-empty-content { display: flex; flex-direction: column; align-items: center; max-width: 260px; animation: ns-version-empty-in 520ms ease-out 180ms both; }
+.ns-version-empty-text { margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.8; }
 .ns-chapter-versions .ns-empty-icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 10px; }
 .ns-chapter-versions .ns-empty-title { font-size: 16px; }
 .ns-chapter-versions .ns-empty-desc { margin: 6px 0 14px; font-size: 12px; }
@@ -1245,6 +1248,7 @@ window.__ModuleLoader__.load({
 .ns-modal-closing { animation: ns-modal-out 180ms cubic-bezier(0.4, 0, 1, 1) both; }
 @keyframes ns-slide { 0% { transform: translateX(-105%); } 100% { transform: translateX(290%); } }
 @keyframes ns-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ns-version-empty-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes ns-fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes ns-modal-in { from { opacity: 0; transform: translateY(12px) scale(0.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes ns-modal-out { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(7px) scale(0.985); } }
@@ -1303,6 +1307,9 @@ window.__ModuleLoader__.load({
 @media (prefers-reduced-motion: reduce) {
   .ns-root *, .ns-root *::before, .ns-root *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .ns-version-empty-content { animation: none; }
+}
 `;
 
     function Button({ tone = "default", size = "md", icon, className = "", children, ...rest }) {
@@ -1353,8 +1360,8 @@ window.__ModuleLoader__.load({
           h(Icon, { name: page, size: 22 }), t("tabs." + page)));
     }
 
-    function EmptyState({ icon = "sparkles", title, desc, action, large = false, className = "" }) {
-      return h("div", { className: "ns-empty" + (large ? " ns-empty-large" : "") + (className ? " " + className : "") },
+    function EmptyState({ icon = "sparkles", title, desc, action, large = false }) {
+      return h("div", { className: "ns-empty" + (large ? " ns-empty-large" : "") },
         h("span", { className: "ns-empty-icon" }, h(Icon, { name: icon, size: 25 })),
         h("h3", { className: "ns-empty-title" }, title),
         desc ? h("p", { className: "ns-empty-desc" }, desc) : null,
@@ -3116,11 +3123,14 @@ window.__ModuleLoader__.load({
                   h("div", { className: "ns-version-pane" },
                     h("div", { className: "ns-version-pane-head" },
                       h("h3", { className: "ns-version-pane-title" }, t("chapters.versions"))),
-                    h("div", { className: "ns-version-pane-body" },
+                    h("div", { className: "ns-version-pane-body" + (versions.length === 0 ? " ns-version-pane-body-empty" : "") },
                       versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
                       h("div", { className: "ns-version-list" }, proseCard(), versions.map(versionCard)),
                       versions.length === 0
-                        ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions"), className: "ns-version-empty" })
+                        ? h("div", { className: "ns-empty ns-version-empty" },
+                            h("div", { className: "ns-version-empty-content" },
+                              h("span", { className: "ns-empty-icon", "aria-hidden": "true" }, h(Icon, { name: "history", size: 25 })),
+                              h("p", { className: "ns-version-empty-text" }, t("chapters.emptyVersions"))))
                         : null)),
                   aiPanel()) : null),
           null),

@@ -407,8 +407,13 @@ test('chapter UI keeps prose independent, previews versions, and replaces prose 
   assert.match(chapters, /className: "ns-version-excerpt-row"/)
   assert.match(chapters, /className: "ns-version-words" \}, t\("common\.words", \{ count: countChars\(version\.content\) \}\)\)/)
   assert.match(chapters, /h\("div", \{ className: "ns-version-list" \}, proseCard\(\), versions\.map\(versionCard\)\)/)
-  assert.match(chapters, /versions\.length === 0\s*\? h\(EmptyState, \{ icon: "history", title: t\("chapters\.noVersionsTitle"\), desc: t\("chapters\.emptyVersions"\), className: "ns-version-empty" \}\)/)
-  assert.match(source, /\.ns-chapter-versions \.ns-empty\.ns-version-empty \{ margin-top: 20px; border: 0; \}/)
+  assert.match(chapters, /className: "ns-version-pane-body" \+ \(versions\.length === 0 \? " ns-version-pane-body-empty" : ""\)/)
+  assert.match(chapters, /versions\.length === 0\s*\? h\("div", \{ className: "ns-empty ns-version-empty" \},\s*h\("div", \{ className: "ns-version-empty-content" \},/)
+  assert.match(chapters, /h\("p", \{ className: "ns-version-empty-text" \}, t\("chapters\.emptyVersions"\)\)/)
+  assert.match(source, /\.ns-chapter-versions \.ns-version-pane-body-empty \{ display: flex; flex-direction: column; \}/)
+  assert.match(source, /\.ns-chapter-versions \.ns-empty\.ns-version-empty \{ flex: 1 1 auto; display: flex; align-items: center; justify-content: center; margin-top: 20px; padding: 24px 12px; border: 0; border-radius: 14px; background: transparent; text-align: center; \}/)
+  assert.match(source, /\.ns-version-empty-content \{[^}]*animation: ns-version-empty-in 520ms ease-out 180ms both;/)
+  assert.match(source, /@keyframes ns-version-empty-in \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/)
   assert.match(chapters, /h\("span", \{ className: "ns-version-match" \}, t\("chapters\.versionMatchesProse"\)\)/)
   const proseCardStart = chapters.indexOf('function proseCard()')
   const proseCard = chapters.slice(proseCardStart, chapters.indexOf('function versionCard(', proseCardStart))
@@ -804,7 +809,7 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
     'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
     'chapters.versionModel', 'chapters.versionInstruction', 'chapters.archivedBadge', 'common.details',
     'chapters.generateConfirmTitle', 'chapters.generateConfirm', 'chapters.generateConfirmAction',
-    'toast.firstVersionSaved',
+    'toast.firstVersionSaved', 'chapters.noVersionsTitle',
     'export.pdfHint',
   ]) {
     assert.equal(removed in strings, false, removed + ' should no longer be shipped')
@@ -822,10 +827,8 @@ test('chapter copy explains version saving, replacement, and editor actions', ()
   assert.equal(strings['chapters.prosePlaceholder'][0], '写下你的想象，所有文字会自动保存')
   assert.equal(strings['chapters.versionMatchesProse'][0], '和正文一致')
   assert.equal(strings['chapters.versionMatchesProseToast'][0], '该版本和正文一致，无需替换')
-  assert.equal(strings['chapters.noVersionsTitle'][0], '暂无版本')
-  assert.equal(strings['chapters.noVersionsTitle'][1], 'No versions')
-  assert.equal(strings['chapters.emptyVersions'][0], '可点击正文的保存图标将正文备份为一个版本')
-  assert.equal(strings['chapters.emptyVersions'][1], 'Use the save icon in the Prose row to back up the current prose as a version')
+  assert.equal(strings['chapters.emptyVersions'][0], '暂无版本，可点击正文的保存图标将正文备份为一个版本。')
+  assert.equal(strings['chapters.emptyVersions'][1], 'No versions. Use the save icon in the Prose row to back up the current prose as a version.')
   assert.equal(strings['chapters.useVersionConfirm'][0], '确定要使用此版本替换正文内容吗？若想恢复之前正文内容，可先把正文内容保存为新版本。')
   assert.equal(strings['chapters.useVersionConfirm'][1], 'Replace the current prose with this version? If you may want to restore the previous prose, save it as a new version first.')
   assert.equal(strings['chapters.saveVersionConfirm'][0], '是否将当前正文内容备份为一个版本？')
