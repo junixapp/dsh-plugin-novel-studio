@@ -340,6 +340,10 @@ window.__ModuleLoader__.load({
       "chapters.edit": ["编辑章节", "Edit chapter"],
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
+      "chapters.chapterOutline": ["章节大纲", "Chapter outline"],
+      "chapters.chapterOutlinePlaceholder": ["输入章节的故事大纲", "Enter the chapter outline"],
+      "chapters.versionTabs": ["版本与章节大纲", "Versions and chapter outline"],
+      "chapters.modifiedAt": ["修改于 {time}", "Modified {time}"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
       "chapters.addVolume": ["新建卷", "New volume"],
       "chapters.volumeNameLabel": ["卷名", "Volume name"],
@@ -359,7 +363,7 @@ window.__ModuleLoader__.load({
       "chapters.contextCharacters": ["{count}位人物", "{count} characters"],
       "chapters.contextStorylines": ["{count}条故事线", "{count} storylines"],
       "chapters.focus": ["AI 提示词", "AI prompt"],
-      "chapters.versionsAndPrompt": ["版本与 AI 提示词", "Versions and AI prompt"],
+      "chapters.versionsAndPrompt": ["版本、章节大纲与 AI 提示词", "Versions, chapter outline, and AI prompt"],
       "chapters.focusPlaceholder": ["告诉我你想怎么写......", "Tell me how you want to write it......"],
       "chapters.targetWords": ["目标正文字数", "Target prose length"],
       "chapters.wordsOption": ["{count} 字", "{count} chars"],
@@ -441,7 +445,7 @@ window.__ModuleLoader__.load({
     const WORLD_CATEGORIES = ["geography", "history", "system", "faction", "rule", "culture", "item", "other"];
     const BOOK_ROUTES = new Set(["overview", "characters", "storylines", "world", "chapters", "export"]);
     const LIQUID_WORDS = [1500, 2500, 4000, 6000];
-    const PROSE_AUTOSAVE_DELAY = 1500;
+    const AUTOSAVE_DELAY = 1500;
     const SAVE_INDICATOR_HIDE_DELAY = 1400;
     // Browser-storage failures must not drop a draft while the client lives.
     const FALLBACK_DRAFTS = new Map();
@@ -663,9 +667,18 @@ window.__ModuleLoader__.load({
       return text.replace(/\n{3,}/gu, "\n\n").replace(/^\n+|\n+$/gu, "");
     }
 
-    function excerpt(text, max) {
-      const value = String(text || "").replace(/\s+/gu, " ").trim();
-      return value.length > max ? value.slice(0, max) + "…" : value;
+    function formatModifiedTime(value, locale) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      try {
+        return new Intl.DateTimeFormat(locale === "zh" ? "zh-CN" : "en-US", {
+          year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+        }).format(date);
+      } catch (_error) {
+        return date.toLocaleString();
+      }
     }
 
     function chapterGroupsForBook(data, bookId) {
@@ -1144,15 +1157,26 @@ window.__ModuleLoader__.load({
 .ns-version-title-edit { flex: none; pointer-events: auto; width: 24px; height: 24px; min-height: 24px; }
 .ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 3; display: flex; flex: none; align-items: center; gap: 7px; }
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
-.ns-version-excerpt-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 7px; }
-.ns-version-excerpt { min-width: 0; flex: 1; margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-version-meta-row { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 7px; }
+.ns-version-modified { min-width: 0; flex: 1; color: var(--ns-muted); font-size: 11px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .ns-version-words { flex: none; color: var(--ns-muted); font-size: 11px; font-weight: 500; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ns-version-match { display: inline-flex; align-self: flex-start; align-items: center; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .ns-version-pane { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 0; border-radius: 16px; background: var(--ns-surface); }
-.ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
-.ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
+.ns-version-tabs { flex: none; display: flex; align-items: center; gap: 2px; margin-bottom: 10px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--ns-surface-2) 66%, var(--ns-border) 34%); }
+.ns-version-tab { flex: 1 1 0; min-width: 0; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--ns-muted); font-family: inherit; font-size: 13px; line-height: 1; font-weight: 500; cursor: pointer; transition: background-color 170ms ease, color 170ms ease, box-shadow 170ms ease; }
+.ns-version-tab:hover { color: var(--ns-text); }
+.ns-version-tab[aria-selected="true"] { color: var(--ns-text); background: var(--ns-segment-thumb); font-weight: 600; box-shadow: 0 1px 2px color-mix(in srgb, var(--ns-text) 22%, transparent); }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
+.ns-outline-panel { position: relative; flex: 1 1 auto; min-height: 220px; display: flex; }
+.ns-outline-panel .ns-outline-editor { width: 100%; flex: 1 1 auto; min-height: 220px; resize: none; padding: 12px; border: 1px solid var(--ns-border-control); border-radius: 12px; background: color-mix(in srgb, var(--ns-surface-2) 44%, var(--ns-surface)); color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.75; }
+.ns-outline-panel .ns-outline-editor:hover:not(:disabled) { border-color: var(--ns-border-strong); }
+.ns-outline-panel .ns-outline-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
+.ns-outline-panel .ns-outline-editor::placeholder { color: var(--ns-muted); opacity: 0.74; }
+.ns-outline-panel .ns-outline-editor:disabled { opacity: 0.62; cursor: not-allowed; }
+.ns-outline-status { position: absolute; right: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 8px; background: color-mix(in srgb, var(--ns-surface) 92%, transparent); color: var(--ns-muted); font-size: 11px; line-height: 1.5; box-shadow: 0 2px 8px color-mix(in srgb, var(--ns-text) 10%, transparent); }
+.ns-outline-status:not(.ns-outline-status-error) { pointer-events: none; }
+.ns-outline-status-error { color: var(--ns-danger); }
 .ns-chapter-versions .ns-ai-panel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
 .ns-chapter-versions .ns-ai-prompt { flex: 1 1 0; min-height: 226px; }
 .ns-chapter-versions .ns-ai-actions { flex: none; align-items: center; flex-wrap: nowrap; gap: 12px; margin-top: 12px; }
@@ -2236,7 +2260,7 @@ window.__ModuleLoader__.load({
                     h(Button, { size: "sm", icon: "edit", onClick: () => onEdit(entry) }, t("common.edit")))))));
     }
 
-    function Chapters({ t, data, book, models, modelsLoading, chosenModel, onAddChapter, onEditChapter, refresh, notify, downloadExport, jump, onJumpConsumed, generationJobs, onGenerate, onDismissGenerationError }) {
+    function Chapters({ t, data, book, locale, models, modelsLoading, chosenModel, onAddChapter, onEditChapter, refresh, notify, downloadExport, jump, onJumpConsumed, generationJobs, onGenerate, onDismissGenerationError }) {
       const chaptersAll = data.chapters.filter(item => item.bookId === book.id)
         .slice().sort((a, b) => a.order - b.order || a.createdAt.localeCompare(b.createdAt));
       const archivedCount = chaptersAll.filter(item => item.archived).length;
@@ -2262,6 +2286,9 @@ window.__ModuleLoader__.load({
       const [versionBusy, setVersionBusy] = useState(false);
       const [versionDialog, setVersionDialog] = useState(null);
       const [selectedVersionId, setSelectedVersionId] = useState(null);
+      const [cardTab, setCardTab] = useState("versions");
+      const [outlinePending, setOutlinePending] = useState(null);
+      const [outlineStatus, setOutlineStatus] = useState({ chapterId: null, status: "idle", savedText: "", failedText: "", error: "" });
       const [volumeDialog, setVolumeDialog] = useState(null);
       const [volumeBusy, setVolumeBusy] = useState(false);
       const [volumeName, setVolumeName] = useState("");
@@ -2272,6 +2299,8 @@ window.__ModuleLoader__.load({
 
       const autoSaveTimerRef = useRef(null);
       const autoSavePromiseRef = useRef(null);
+      const outlineTimerRef = useRef(null);
+      const outlinePromiseRef = useRef(null);
       const saveIndicatorTimerRef = useRef(null);
       const mountedRef = useRef(true);
       const selectedIdRef = useRef(null);
@@ -2281,6 +2310,7 @@ window.__ModuleLoader__.load({
       const chapterSideRef = useRef(null);
       const editorActionsRef = useRef(null);
       const latestEditorRef = useRef({ chapterId: null, archived: false, kind: "content", versionId: null });
+      const latestOutlineRef = useRef({ chapterId: null, archived: false });
 
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
       const selected = selectedChapter || null;
@@ -2352,6 +2382,13 @@ window.__ModuleLoader__.load({
         const restored = saved && saved.text !== serverText ? saved : null;
         setPending(restored ? { ...restored, targetKey: "content" } : null);
         if (saved && !restored) writeDraft(selectedKey, "content", null);
+        const savedOutline = readDraft(selectedKey, "outline");
+        const outlineServerText = selected ? String(selected.outline || "") : "";
+        const restoredOutline = savedOutline && savedOutline.text !== outlineServerText ? savedOutline : null;
+        setOutlinePending(restoredOutline);
+        if (savedOutline && !restoredOutline) writeDraft(selectedKey, "outline", null);
+        setOutlineStatus({ chapterId: selectedKey, status: "idle", savedText: "", failedText: "", error: "" });
+        setCardTab("versions");
         setFocus("");
         setTargetWords(2500);
         setAutoSaveStatus({ chapterId: selectedKey, targetKey: "content", status: "idle", savedText: "", failedText: "", error: "" });
@@ -2363,6 +2400,10 @@ window.__ModuleLoader__.load({
         if (saveIndicatorTimerRef.current) {
           window.clearTimeout(saveIndicatorTimerRef.current);
           saveIndicatorTimerRef.current = null;
+        }
+        if (outlineTimerRef.current) {
+          window.clearTimeout(outlineTimerRef.current);
+          outlineTimerRef.current = null;
         }
         setSaveIndicatorVisible(false);
       }, [selectedKey]);
@@ -2396,9 +2437,15 @@ window.__ModuleLoader__.load({
             window.clearTimeout(saveIndicatorTimerRef.current);
             saveIndicatorTimerRef.current = null;
           }
+          if (outlineTimerRef.current) {
+            window.clearTimeout(outlineTimerRef.current);
+            outlineTimerRef.current = null;
+          }
           const pendingJob = autoSavePromiseRef.current;
           const chapterId = selectedIdRef.current;
           const latest = latestEditorRef.current;
+          const outlinePendingJob = outlinePromiseRef.current;
+          const outlineLatest = latestOutlineRef.current;
           void (async () => {
             if (pendingJob) {
               const result = await pendingJob.promise;
@@ -2417,6 +2464,25 @@ window.__ModuleLoader__.load({
               });
               const current = readDraft(chapterId, kind);
               if (!current || current.text === draft.text) writeDraft(chapterId, kind, null);
+              notifyDataChanged();
+            } catch (_error) {
+              // Keep the local recovery copy; the next mount will retry.
+            }
+          })();
+          void (async () => {
+            if (outlinePendingJob) {
+              const result = await outlinePendingJob.promise;
+              if (result === null) return;
+            }
+            if (!chapterId || outlineLatest.chapterId !== chapterId || outlineLatest.archived) return;
+            const draft = readDraft(chapterId, "outline");
+            if (!draft) return;
+            try {
+              await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/chapter-outline", {
+                method: "POST", body: { content: draft.text },
+              });
+              const current = readDraft(chapterId, "outline");
+              if (!current || current.text === draft.text) writeDraft(chapterId, "outline", null);
               notifyDataChanged();
             } catch (_error) {
               // Keep the local recovery copy; the next mount will retry.
@@ -2441,6 +2507,17 @@ window.__ModuleLoader__.load({
       const displayText = pendingDraft ? pendingDraft.text : editorServerText;
       const dirtyEditor = !!pendingDraft && pendingDraft.text !== editorServerText;
       const archived = !!(selected && selected.archived);
+      const outlineText = selected ? String(selected.outline || "") : "";
+      const outlineValue = outlinePending ? outlinePending.text : outlineText;
+      const outlineDirty = !!outlinePending && outlinePending.text !== outlineText;
+      const outlineForSelected = selectedKey && outlineStatus.chapterId === selectedKey ? outlineStatus : null;
+      const outlineSaving = !!outlineForSelected && outlineForSelected.status === "saving";
+      const outlineFailedForPending = !!(outlinePending && outlineForSelected && outlineForSelected.status === "error" && outlineForSelected.failedText === outlinePending.text);
+      const proseUpdatedAt = selected ? String(selected.proseUpdatedAt || selected.updatedAt || selected.createdAt || "") : "";
+      const modifiedTimeLabel = value => {
+        const formatted = formatModifiedTime(value, locale);
+        return formatted ? t("chapters.modifiedAt", { time: formatted }) : "—";
+      };
       const autoForSelected = selectedKey && autoSaveStatus.chapterId === selectedKey && autoSaveStatus.targetKey === draftKind ? autoSaveStatus : null;
       const autoSaving = !!autoForSelected && autoForSelected.status === "saving";
       const autoFailedForPending = !!(pendingDraft && autoForSelected && autoForSelected.status === "error" && autoForSelected.failedText === pendingDraft.text);
@@ -2508,6 +2585,10 @@ window.__ModuleLoader__.load({
       }, [selectedKey, archived, draftKind, selectedVersionId]);
 
       useEffect(() => {
+        latestOutlineRef.current = { chapterId: selectedKey, archived };
+      }, [selectedKey, archived]);
+
+      useEffect(() => {
         selectedVersionIdRef.current = null;
         setSelectedVersionId(null);
       }, [selectedKey]);
@@ -2552,7 +2633,7 @@ window.__ModuleLoader__.load({
         const timer = window.setTimeout(() => {
           autoSaveTimerRef.current = null;
           void autoSaveEditor(selected.id, text, selectedVersion ? selectedVersion.id : null);
-        }, PROSE_AUTOSAVE_DELAY);
+        }, AUTOSAVE_DELAY);
         autoSaveTimerRef.current = timer;
         return () => {
           window.clearTimeout(timer);
@@ -2565,14 +2646,95 @@ window.__ModuleLoader__.load({
       ]);
 
       useEffect(() => {
-        if (!dirtyEditor) return undefined;
+        if (!selected) return;
+        if (outlinePromiseRef.current) return;
+        if (outlinePending && outlinePending.text === outlineText) {
+          writeDraft(selected.id, "outline", null);
+          setOutlinePending(null);
+        }
+      }, [outlinePending, outlineText, selectedKey, outlineStatus]);
+
+      useEffect(() => {
+        if (!selected || archived) return undefined;
+        if (!outlinePending || !outlineDirty) return undefined;
+        if (outlineSaving) return undefined;
+        if (outlineForSelected && outlineForSelected.status === "error" && outlineForSelected.failedText === outlinePending.text) return undefined;
+        if (outlineForSelected && outlineForSelected.status === "saved" && outlineForSelected.savedText === outlinePending.text) return undefined;
+        const text = outlinePending.text;
+        const timer = window.setTimeout(() => {
+          outlineTimerRef.current = null;
+          void autoSaveOutline(selected.id, text);
+        }, AUTOSAVE_DELAY);
+        outlineTimerRef.current = timer;
+        return () => {
+          window.clearTimeout(timer);
+          if (outlineTimerRef.current === timer) outlineTimerRef.current = null;
+        };
+      }, [
+        selectedKey, outlinePending, outlineText, outlineDirty, archived, outlineSaving,
+        outlineForSelected && outlineForSelected.status, outlineForSelected && outlineForSelected.failedText,
+        outlineForSelected && outlineForSelected.savedText,
+      ]);
+
+      useEffect(() => {
+        if (!dirtyEditor && !outlineDirty) return undefined;
         const onBeforeUnload = event => {
           event.preventDefault();
           event.returnValue = "";
         };
         window.addEventListener("beforeunload", onBeforeUnload);
         return () => window.removeEventListener("beforeunload", onBeforeUnload);
-      }, [dirtyEditor]);
+      }, [dirtyEditor, outlineDirty]);
+
+      function editOutline(text) {
+        if (!selected || archived) return;
+        const saveInFlight = !!outlinePromiseRef.current;
+        const next = text === outlineText && !saveInFlight ? null : { text, savedAt: Date.now() };
+        setOutlinePending(next);
+        writeDraft(selected.id, "outline", next);
+        if (outlineForSelected && outlineForSelected.status === "error") {
+          setOutlineStatus({ chapterId: selected.id, status: "idle", savedText: "", failedText: "", error: "" });
+        }
+      }
+
+      async function autoSaveOutline(chapterId, text) {
+        if (outlinePromiseRef.current) return outlinePromiseRef.current.promise;
+        if (!chapterId || selectedIdRef.current !== chapterId) return null;
+        if (outlineTimerRef.current) {
+          window.clearTimeout(outlineTimerRef.current);
+          outlineTimerRef.current = null;
+        }
+        if (mountedRef.current && selectedIdRef.current === chapterId) {
+          setOutlineStatus({ chapterId, status: "saving", savedText: "", failedText: "", error: "" });
+        }
+        let job;
+        job = (async () => {
+          try {
+            const result = await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/chapter-outline", {
+              method: "POST", body: { content: text },
+            });
+            const currentDraft = readDraft(chapterId, "outline");
+            if (!currentDraft || currentDraft.text === text) writeDraft(chapterId, "outline", null);
+            notifyDataChanged();
+            await refresh(true);
+            if (mountedRef.current && selectedIdRef.current === chapterId) {
+              setOutlineStatus({ chapterId, status: "saved", savedText: text, failedText: "", error: "" });
+            }
+            return result;
+          } catch (error) {
+            const message = errorText(t, error);
+            if (mountedRef.current && selectedIdRef.current === chapterId) {
+              setOutlineStatus({ chapterId, status: "error", savedText: "", failedText: text, error: message });
+              notify(message, "error");
+            }
+            return null;
+          } finally {
+            if (outlinePromiseRef.current && outlinePromiseRef.current.promise === job) outlinePromiseRef.current = null;
+          }
+        })();
+        outlinePromiseRef.current = { promise: job, chapterId, text };
+        return job;
+      }
 
       function editProse(text) {
         if (!selected || archived || editorBusy) return;
@@ -2642,6 +2804,11 @@ window.__ModuleLoader__.load({
           const draft = readDraft(leaving, editorDraftKind(leavingVersionId));
           if (draft) {
             await autoSaveEditor(leaving, draft.text, leavingVersionId);
+          }
+          if (outlinePromiseRef.current) await outlinePromiseRef.current.promise;
+          const outlineDraft = readDraft(leaving, "outline");
+          if (outlineDraft) {
+            await autoSaveOutline(leaving, outlineDraft.text);
           }
         }
         if (mountedRef.current) setSelectedId(nextId);
@@ -2907,8 +3074,8 @@ window.__ModuleLoader__.load({
           },
             h("span", { className: "ns-version-card-top" },
               h("span", { className: "ns-version-name" }, t("chapters.prose"))),
-            h("span", { className: "ns-version-excerpt-row" },
-              h("span", { className: "ns-version-excerpt", title: excerpt(proseValue, 160) }, excerpt(proseValue, 160) || t("chapters.noProse")),
+            h("span", { className: "ns-version-meta-row" },
+              h("span", { className: "ns-version-modified" }, modifiedTimeLabel(proseUpdatedAt)),
               h("span", { className: "ns-version-words" }, t("common.words", { count: countChars(proseValue) })))),
           h("div", { className: "ns-version-actions ns-version-prose-actions" },
             h(IconButton, {
@@ -2942,8 +3109,8 @@ window.__ModuleLoader__.load({
                   className: "ns-version-title-edit", disabled: versionActionsDisabled,
                   onClick: () => openVersionDialog("rename", version),
                 }))),
-            h("span", { className: "ns-version-excerpt-row" },
-              h("span", { className: "ns-version-excerpt", title: excerpt(versionContent, 160) }, excerpt(versionContent, 160)),
+            h("span", { className: "ns-version-meta-row" },
+              h("span", { className: "ns-version-modified" }, modifiedTimeLabel(version.updatedAt || version.createdAt)),
               h("span", { className: "ns-version-words" }, t("common.words", { count: countChars(versionContent) }))),
             matchesProse ? h("span", { className: "ns-version-match" }, t("chapters.versionMatchesProse")) : null),
           h("div", { className: "ns-version-actions" },
@@ -3174,17 +3341,52 @@ window.__ModuleLoader__.load({
                     : h(EmptyState, { icon: "chapters", title: t("chapters.select"), desc: t("chapters.selectDesc") }),
                 selected ? h("aside", { className: "ns-chapter-versions", "aria-label": t("chapters.versionsAndPrompt") },
                   h("div", { className: "ns-version-pane" },
-                    h("div", { className: "ns-version-pane-head" },
-                      h("h3", { className: "ns-version-pane-title" }, t("chapters.versions"))),
-                    h("div", { className: "ns-version-pane-body" + (versions.length === 0 ? " ns-version-pane-body-empty" : "") },
-                      versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
-                      h("div", { className: "ns-version-list" }, proseCard(), versions.map(versionCard)),
-                      versions.length === 0
-                        ? h("div", { className: "ns-empty ns-version-empty" },
-                            h("div", { className: "ns-version-empty-content" },
-                              h("span", { className: "ns-empty-icon", "aria-hidden": "true" }, h(Icon, { name: "history", size: 25 })),
-                              h("p", { className: "ns-version-empty-text" }, t("chapters.emptyVersions"))))
-                        : null)),
+                    h("div", { className: "ns-version-tabs", role: "tablist", "aria-label": t("chapters.versionTabs") },
+                      h("button", {
+                        type: "button", role: "tab", id: "ns-version-tab-versions",
+                        className: "ns-version-tab", "aria-selected": cardTab === "versions",
+                        "aria-controls": "ns-version-panel-versions", tabIndex: cardTab === "versions" ? 0 : -1,
+                        onClick: () => setCardTab("versions"),
+                      }, t("chapters.versions")),
+                      h("button", {
+                        type: "button", role: "tab", id: "ns-version-tab-outline",
+                        className: "ns-version-tab", "aria-selected": cardTab === "outline",
+                        "aria-controls": "ns-version-panel-outline", tabIndex: cardTab === "outline" ? 0 : -1,
+                        onClick: () => setCardTab("outline"),
+                      }, t("chapters.chapterOutline"))),
+                    cardTab === "versions"
+                      ? h("div", {
+                          id: "ns-version-panel-versions", role: "tabpanel", "aria-labelledby": "ns-version-tab-versions",
+                          className: "ns-version-pane-body" + (versions.length === 0 ? " ns-version-pane-body-empty" : ""),
+                        },
+                          versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
+                          h("div", { className: "ns-version-list" }, proseCard(), versions.map(versionCard)),
+                          versions.length === 0
+                            ? h("div", { className: "ns-empty ns-version-empty" },
+                                h("div", { className: "ns-version-empty-content" },
+                                  h("span", { className: "ns-empty-icon", "aria-hidden": "true" }, h(Icon, { name: "history", size: 25 })),
+                                  h("p", { className: "ns-version-empty-text" }, t("chapters.emptyVersions"))))
+                            : null)
+                      : h("div", {
+                          id: "ns-version-panel-outline", role: "tabpanel", "aria-labelledby": "ns-version-tab-outline",
+                          className: "ns-outline-panel",
+                        },
+                          h("textarea", {
+                            className: "ns-outline-editor", "aria-label": t("chapters.chapterOutline"),
+                            value: outlineValue, placeholder: t("chapters.chapterOutlinePlaceholder"),
+                            disabled: archived, onChange: event => editOutline(event.target.value),
+                          }),
+                          outlineFailedForPending
+                            ? h("div", { className: "ns-outline-status ns-outline-status-error", role: "alert", title: outlineForSelected.error },
+                                h("span", null, t("chapters.autoSaveFailed")),
+                                h(Button, {
+                                  size: "sm",
+                                  onClick: () => { if (selected && outlinePending) void autoSaveOutline(selected.id, outlinePending.text); },
+                                  disabled: !outlinePending,
+                                }, t("chapters.autoSaveRetry")))
+                            : outlineSaving
+                              ? h("span", { className: "ns-outline-status", role: "status" }, t("chapters.autoSaveSaving"))
+                              : null)),
                   aiPanel()) : null),
           null),
         versionDialog ? h(Modal, {
@@ -3803,7 +4005,7 @@ window.__ModuleLoader__.load({
         });
       } else if (activePage === "chapters") {
         content = h(Chapters, {
-          key: "chapters-" + currentBook.id, t, data, book: currentBook,
+          key: "chapters-" + currentBook.id, t, data, book: currentBook, locale,
           models, modelsLoading, chosenModel: selectedModel,
           onAddChapter: volumeId => openModal("chapter", null, volumeId ? { volumeId } : null), onEditChapter: chapter => openModal("chapter", chapter),
           refresh, notify, downloadExport, jump, onJumpConsumed: () => setJump(null),

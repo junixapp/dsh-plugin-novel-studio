@@ -269,6 +269,59 @@ test('editing a saved version autosaves that version without changing current pr
   await assert.rejects(service.autosaveChapterVersion(cid, first.version.id, { content: '归档后。' }), /已归档/)
 })
 
+test('chapter outline autosaves independently and modification times follow prose and version edits', async () => {
+  const { service, domain } = makeService()
+  const seeded = await seedBook(service)
+  const cid = seeded.chapter1.id
+  let state = await service.listState()
+  let chapter = state.chapters.find(item => item.id === cid)
+  assert.equal(chapter.outline, '', 'new chapters should start with an empty chapter outline')
+  const initialProseUpdatedAt = chapter.proseUpdatedAt
+  assert.ok(initialProseUpdatedAt, 'new chapters should record when their prose was created')
+
+  const renamed = await service.updateChapter(cid, { title: '改标题' })
+  assert.equal(renamed.proseUpdatedAt, initialProseUpdatedAt, 'renaming a chapter must not change the prose modification time')
+
+  const outline = '雾墙边缘的第一次对峙，林雾发现潮汐契约的反噬。'
+  const outlineSaved = await service.autosaveChapterOutline(cid, { content: outline })
+  assert.equal(outlineSaved.chapter.outline, outline)
+  assert.ok([null, ''].includes(outlineSaved.chapter.proseContent), 'saving a chapter outline must not create prose')
+  assert.equal(outlineSaved.chapter.proseUpdatedAt, initialProseUpdatedAt, 'saving a chapter outline must not change the prose modification time')
+  chapter = (await service.listState()).chapters.find(item => item.id === cid)
+  assert.equal(chapter.outline, outline)
+  await assert.rejects(service.autosaveChapterOutline(cid, { content: 1 }), /章节大纲内容不能为空/)
+
+  // Older records derive the two new fields without a destructive migration.
+  const raw = domain.data.get('chapters').get(cid)
+  delete raw.outline
+  delete raw.proseUpdatedAt
+  chapter = (await service.listState()).chapters.find(item => item.id === cid)
+  assert.equal(chapter.outline, '')
+  assert.equal(chapter.proseUpdatedAt, raw.updatedAt)
+
+  const cleared = await service.autosaveChapterOutline(cid, { content: '' })
+  assert.equal(cleared.chapter.outline, '', 'an existing chapter outline can be cleared')
+
+  const prose = await service.autosaveProse(cid, { content: '手写正文。' })
+  assert.notEqual(prose.chapter.proseUpdatedAt, initialProseUpdatedAt, 'saving prose should advance its modification time')
+  assert.equal(prose.chapter.outline, '')
+
+  const saved = await service.saveChapterVersion(cid, { content: '第一版正文。' })
+  const versionUpdatedAt = saved.version.updatedAt
+  const chapterProseUpdatedAt = saved.chapter.proseUpdatedAt
+  const edited = await service.autosaveChapterVersion(cid, saved.version.id, { content: '修订后的第一版正文。' })
+  assert.ok(edited.version.updatedAt > versionUpdatedAt, 'editing a version should advance its modification time')
+  assert.equal(edited.chapter.proseContent, '第一版正文。', 'editing a version must leave prose content unchanged')
+  assert.equal(edited.chapter.proseUpdatedAt, chapterProseUpdatedAt, 'editing a version must leave the prose modification time unchanged')
+
+  const used = await service.selectVersion(cid, 'content', saved.version.id)
+  assert.equal(used.proseContent, '修订后的第一版正文。')
+  assert.ok(used.proseUpdatedAt > chapterProseUpdatedAt, 'using a version as prose should advance the prose modification time')
+
+  await service.updateChapter(cid, { archived: true })
+  await assert.rejects(service.autosaveChapterOutline(cid, { content: '归档后的大纲。' }), /已归档/)
+})
+
 test('older chapter records without proseContent fall back to selected or latest content versions', async () => {
   const { service, domain } = makeService()
   const seeded = await seedBook(service)
@@ -1063,6 +1116,10 @@ test('HTTP API is owner-only and exposes current prose, book, and version deleti
   const secondSave = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/content', body: { content: '接口保存的第二个版本。' } })
   assert.equal(secondSave.statusCode, 200)
   assert.equal(secondSave.json.version.versionNo, 2)
+
+  const outlineResponse = await request(handler, { method: 'POST', url: '/api/novel-studio/chapters/' + chapter.id + '/chapter-outline', body: { content: '接口保存的章节大纲。' } })
+  assert.equal(outlineResponse.statusCode, 200)
+  assert.equal(outlineResponse.json.chapter.outline, '接口保存的章节大纲。')
 
   const versionUrl = '/api/novel-studio/chapters/' + chapter.id + '/versions/' + saveResponse.json.version.id
   const editedVersion = await request(handler, { method: 'POST', url: versionUrl + '/autosave', body: { content: '接口修订的手动版本。' } })
