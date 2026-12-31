@@ -97,7 +97,14 @@ test('prose prompts carry the full active context, current prose, AI prompt, and
   assert.match(prompt.user, /【当前正文】\n林雾站在雾墙前/)
   assert.match(prompt.user, /【AI 提示词】\n让雾更压迫；保留林雾的克制。/)
   assert.match(prompt.user, /目标正文约 3000 字/)
-  assert.doesNotMatch(prompt.user, /本章已选大纲|【当前章节大纲|基于大纲/)
+  assert.match(prompt.user, /【全书结构与章节大纲（卷名、章节索引）】/)
+  assert.match(prompt.user, /第 1 卷\n  第 1 章《雾起》（当前章）/)
+  assert.match(prompt.user, /第 2 章《潮声》\n    章节大纲：（未填写）/)
+  assert.match(prompt.user, /【当前章节大纲】\n（未填写）/)
+  assert.match(prompt.user, /【任务模式】\n生成新正文/)
+  assert.doesNotMatch(prompt.user, /【参考版本：/)
+  assert.equal(prompt.referenceVersion, null)
+  assert.equal(prompt.taskMode, 'generate')
   assert.doesNotMatch(prompt.system, /大纲/u)
   assert.equal(prompt.currentProse, '林雾站在雾墙前，海图在手里发潮。')
   // Removed book fields stay out of model prompts even when an older stored
@@ -126,6 +133,76 @@ test('prose prompts carry the full active context, current prose, AI prompt, and
   const afterLegacyOutline = buildContentPrompt(await service.listState(), seeded.chapter2.id, '', 3000)
   assert.doesNotMatch(afterLegacyOutline.user, /不应进入正文提示词的旧大纲/)
   assert.doesNotMatch(afterLegacyOutline.user, /【已选大纲】|已选大纲：/)
+})
+
+test('prose generation can select a reference version, include full book outlines, and polish current prose', async () => {
+  const llm = new FakeLlm({ respond: () => ({ text: '优化节奏后的完整正文。', finish: 'stop' }) })
+  const { service } = makeService({ llm })
+  const seeded = await seedBook(service)
+  const cid = seeded.chapter1.id
+  const secondVolume = await service.createVolume({ bookId: seeded.book.id, title: '第二卷 风起卷' })
+  await service.updateChapter(seeded.chapter2.id, { volumeId: secondVolume.id })
+  const archivedChapter = await service.createChapter({ bookId: seeded.book.id, title: '旧章', volumeId: seeded.chapter1.volumeId })
+  await service.autosaveChapterOutline(archivedChapter.id, { content: '归档章节大纲不应发送。' })
+  await service.updateChapter(archivedChapter.id, { archived: true })
+  await service.autosaveChapterOutline(cid, { content: '第一章大纲：林雾在雾墙前发现海图。' })
+  await service.autosaveChapterOutline(seeded.chapter2.id, { content: '第二章大纲：潮声揭露姐姐的去向。' })
+  await service.autosaveProse(cid, { content: '当前正文原句。' })
+  const saved = await service.saveChapterVersion(cid, { content: '参考版本全文：定稿里写了雾中的对峙。' })
+  await service.renameChapterVersion(cid, saved.version.id, { name: '定稿' })
+  await service.autosaveProse(cid, { content: '当前正文原句。' })
+
+  let state = await service.listState()
+  const reference = state.chapterVersions.find(item => item.id === saved.version.id)
+  const prompt = buildContentPrompt(state, cid, '按参考版本优化节奏，故事内容不要变化。', 3000, {
+    referenceVersion: reference,
+    taskMode: 'polish',
+  })
+  assert.match(prompt.user, /【全书结构与章节大纲（卷名、章节索引）】/)
+  assert.match(prompt.user, /第 1 卷\n  第 1 章《雾起》（当前章）/)
+  assert.match(prompt.user, /第 2 卷 风起卷\n  第 3 章《潮声》/)
+  assert.match(prompt.user, /章节大纲：\n\s+第二章大纲：潮声揭露姐姐的去向。/)
+  assert.match(prompt.user, /【当前章节】\n第 1 章《雾起》\n所属卷：第 1 卷/)
+  assert.match(prompt.user, /【当前章节大纲】\n第一章大纲：林雾在雾墙前发现海图。/)
+  assert.match(prompt.user, /【当前正文】\n当前正文原句。/)
+  assert.match(prompt.user, /【参考版本：定稿】/)
+  assert.match(prompt.user, /参考版本全文：定稿里写了雾中的对峙。/)
+  assert.match(prompt.user, /【AI 提示词】\n按参考版本优化节奏，故事内容不要变化。/)
+  assert.match(prompt.user, /【任务模式】\n润色\/优化节奏/)
+  assert.match(prompt.system, /尽量保持既有事实、人物行为与关系、事件顺序、情节结果和结尾含义不变/)
+  assert.doesNotMatch(prompt.user, /归档章节大纲不应发送/)
+  assert.equal(prompt.taskMode, 'polish')
+  assert.deepEqual(prompt.referenceVersion, { id: reference.id, name: '定稿', versionNo: reference.versionNo })
+
+  const polished = await service.generateContent(cid, {
+    focus: '按参考版本优化节奏，故事内容不要变化。',
+    taskMode: 'polish',
+    referenceVersionId: reference.id,
+    targetWords: 3000,
+  })
+  assert.equal(polished.version.content, '优化节奏后的完整正文。')
+  assert.equal(polished.chapter.proseContent, '当前正文原句。', 'polish generation must not replace current prose')
+  const lastPrompt = llm.prompts.at(-1).user
+  assert.match(lastPrompt, /【参考版本：定稿】/)
+  assert.match(lastPrompt, /参考版本全文：定稿里写了雾中的对峙。/)
+  assert.match(lastPrompt, /【当前章节大纲】\n第一章大纲：林雾在雾墙前发现海图。/)
+  assert.match(lastPrompt, /第 2 卷 风起卷/)
+  assert.match(lastPrompt, /【任务模式】\n润色\/优化节奏/)
+
+  const normal = await service.generateContent(cid, { focus: '参考定稿重写。', referenceVersionId: reference.id })
+  assert.equal(normal.chapter.proseContent, '当前正文原句。')
+  const normalPrompt = llm.prompts.at(-1).user
+  assert.match(normalPrompt, /【参考版本：定稿】/)
+  assert.match(normalPrompt, /【任务模式】\n生成新正文/)
+
+  const otherVersion = await service.saveChapterVersion(seeded.chapter2.id, { content: '另一章参考版本。' })
+  const promptsBeforeInvalid = llm.prompts.length
+  await assert.rejects(service.generateContent(cid, { referenceVersionId: otherVersion.version.id }), /不属于当前章节/)
+  await assert.rejects(service.generateContent(cid, { referenceVersionId: 'chv_missing' }), error => error.code === 'not_found')
+  await assert.rejects(service.generateContent(cid, { taskMode: 'rewrite' }), /任务模式仅支持/)
+  const emptyChapter = await service.createChapter({ bookId: seeded.book.id, title: '空白章' })
+  await assert.rejects(service.generateContent(emptyChapter.id, { taskMode: 'polish' }), /正文为空，无法润色/)
+  assert.equal(llm.prompts.length, promptsBeforeInvalid, 'invalid reference or task requests must not call the model')
 })
 
 test('prose auto-save updates current prose without creating any version', async () => {
