@@ -145,6 +145,8 @@ window.__ModuleLoader__.load({
       "field.toCharacterId": ["关系终点", "To"],
       "field.order": ["章节序号", "Chapter number"],
       "field.orderHint": ["数字越小越靠前。", "Lower numbers appear first."],
+      "field.volumeOrder": ["卷序号", "Volume number"],
+      "field.volumeOrderHint": ["自动按现有最大卷序号递增，不能修改。", "Automatically increments from the largest existing volume number and cannot be changed."],
       "field.archived": ["归档", "Archive"],
       "field.select": ["请选择…", "Choose…"],
       "field.noCharacters": ["还没有人物，请先到“人物”中添加。", "No characters yet. Add some in Characters first."],
@@ -2022,6 +2024,7 @@ window.__ModuleLoader__.load({
       const nextChapterOrder = (Number.isFinite(selectedChapterOrder)
         ? selectedChapterOrder
         : Math.max(0, ...chaptersAll.map(item => Number(item.order) || 0))) + 1;
+      const nextVolumeOrder = Math.max(0, ...volumesForBook.map(volume => Number(volume.order) || 0)) + 1;
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
       const jobError = job && !job.running && job.error ? job.error : "";
@@ -2927,14 +2930,24 @@ window.__ModuleLoader__.load({
               disabled: volumeBusy || !volumeName.trim(),
             }, volumeBusy ? t("common.saving") : t(volumeDialog.kind === "create" ? "chapters.createVolumeAction" : "common.save")),
           ],
-        }, h("div", { className: "ns-field" },
-          h("label", { className: "ns-field-label", htmlFor: "ns-volume-name" }, t("chapters.volumeNameLabel")),
-          h("input", {
-            id: "ns-volume-name", className: "ns-input", type: "text", maxLength: 120, value: volumeName,
-            placeholder: t("chapters.volumeNamePlaceholder"), disabled: volumeBusy, "data-autofocus": "true",
-            onChange: event => setVolumeName(event.target.value),
-            onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); void submitVolume(); } },
-          }))) : null);
+        }, h(React.Fragment, null,
+          volumeDialog.kind === "create"
+            ? h("div", { className: "ns-field" },
+                h("label", { className: "ns-field-label", htmlFor: "ns-volume-order" }, t("field.volumeOrder")),
+                h("input", {
+                  id: "ns-volume-order", className: "ns-input", type: "number", value: nextVolumeOrder,
+                  readOnly: true, "aria-readonly": "true",
+                }),
+                h("span", { className: "ns-field-hint" }, t("field.volumeOrderHint")))
+            : null,
+          h("div", { className: "ns-field", style: volumeDialog.kind === "create" ? { marginTop: "12px" } : null },
+            h("label", { className: "ns-field-label", htmlFor: "ns-volume-name" }, t("chapters.volumeNameLabel")),
+            h("input", {
+              id: "ns-volume-name", className: "ns-input", type: "text", maxLength: 120, value: volumeName,
+              placeholder: t("chapters.volumeNamePlaceholder"), disabled: volumeBusy, "data-autofocus": "true",
+              onChange: event => setVolumeName(event.target.value),
+              onKeyDown: event => { if (event.key === "Enter") { event.preventDefault(); void submitVolume(); } },
+            })))) : null);
     }
 
     function ExportPage({ t, data, book, notify, downloadExport, downloadBookExport, onGoChapters }) {
