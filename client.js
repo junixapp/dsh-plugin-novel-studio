@@ -716,8 +716,8 @@ window.__ModuleLoader__.load({
 .ns-icon { flex: none; display: block; }
 .ns-serif { font-family: inherit; }
 .ns-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.ns-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--ns-surface) 82%, var(--ns-border) 18%); color: var(--ns-text); font-size: 13px; line-height: 1.4; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 170ms ease, color 170ms ease, transform 110ms ease, box-shadow 170ms ease; }
-.ns-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 70%, var(--ns-border) 30%); }
+.ns-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 13px; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--ns-surface) 66%, var(--ns-border) 34%); color: var(--ns-text); font-size: 13px; line-height: 1.4; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 170ms ease, color 170ms ease, transform 110ms ease, box-shadow 170ms ease; }
+.ns-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 52%, var(--ns-border) 48%); }
 .ns-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
 .ns-btn:disabled { opacity: 0.46; cursor: not-allowed; }
 .ns-btn-primary { background: var(--ns-accent-soft); color: var(--ns-accent); font-weight: 600; }
@@ -867,15 +867,13 @@ window.__ModuleLoader__.load({
 .ns-details[open] summary::before { transform: rotate(90deg); }
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 270px minmax(0, 1fr) minmax(310px, 350px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
+.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 280px minmax(0, 1fr) minmax(320px, 360px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
 .ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
-.ns-chapter-side-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
 .ns-chapter-side-actions { display: flex; flex-wrap: nowrap; gap: 6px; }
 .ns-chapter-side-actions > .ns-btn { flex: 1 1 0; min-width: 0; }
-.ns-chapter-menu { position: relative; flex: none; }
-.ns-chapter-menu-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
+.ns-chapter-menu-panel { position: absolute; top: 0; left: 0; right: auto; z-index: 40; min-width: 176px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--ns-border-strong); border-radius: 12px; background: var(--ns-overlay); box-shadow: var(--ns-shadow); }
 .ns-menu-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 9px; border: 0; border-radius: 8px; background: transparent; color: var(--ns-text); font-family: inherit; font-size: 13px; line-height: 1.5; text-align: left; cursor: pointer; white-space: nowrap; }
 .ns-menu-item:hover:not(:disabled) { background: var(--ns-surface-2); }
 .ns-menu-item:disabled { opacity: 0.46; cursor: not-allowed; }
@@ -891,6 +889,10 @@ window.__ModuleLoader__.load({
 .ns-volume-count { flex: none; color: var(--ns-muted); font-size: 10px; white-space: nowrap; }
 .ns-volume-chapters { display: flex; flex-direction: column; gap: 2px; margin: 0 0 6px 10px; padding-left: 6px; border-left: 1px solid var(--ns-border); }
 .ns-volume-empty { margin: 4px 8px 6px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
+.ns-chapter-item-wrap { position: relative; }
+.ns-chapter-item-wrap-selected .ns-chapter-item { padding-right: 38px; }
+.ns-chapter-item-menu { position: absolute; top: 5px; right: 5px; z-index: 2; display: inline-flex; }
+.ns-chapter-item-menu .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-chapter-item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ns-text); cursor: pointer; }
 .ns-chapter-item:hover:not(:disabled) { background: var(--ns-surface-2); border-color: transparent; }
 .ns-chapter-item:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -956,9 +958,9 @@ window.__ModuleLoader__.load({
 .ns-version-card-current:hover { border-color: var(--ns-accent-line); background: color-mix(in srgb, var(--ns-accent-soft) 58%, var(--ns-surface)); }
 .ns-version-card-select { display: flex; flex-direction: column; width: 100%; padding: 8px 9px; border: 0; border-radius: inherit; background: transparent; color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
 .ns-version-card-select:disabled { cursor: not-allowed; opacity: 0.62; }
-.ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 56px; }
+.ns-version-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; padding-right: 60px; }
 .ns-version-name { margin: 0; min-width: 0; flex: 1; font-size: 13px; line-height: 1.5; font-weight: 600; color: var(--ns-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 2px; }
+.ns-version-actions { position: absolute; top: 8px; right: 9px; z-index: 2; display: flex; flex: none; align-items: center; gap: 7px; }
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-version-excerpt { display: block; margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -1075,13 +1077,13 @@ window.__ModuleLoader__.load({
 @keyframes ns-breathe { 0%, 100% { transform: translateY(0); opacity: 0.8; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes ns-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1260px) {
-  .ns-chapter-layout { grid-template-columns: 250px minmax(0, 1fr) minmax(290px, 330px); }
+  .ns-chapter-layout { grid-template-columns: 260px minmax(0, 1fr) minmax(300px, 340px); }
 }
 @media (max-width: 1020px) {
   .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-scroll-chapter { overflow-y: auto; }
-  .ns-chapter-layout { grid-template-columns: 270px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
+  .ns-chapter-layout { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
   .ns-chapter-versions .ns-version-pane { max-height: 360px; }
   .ns-brand-tagline { max-width: 250px; }
@@ -1894,6 +1896,7 @@ window.__ModuleLoader__.load({
       });
       const [showArchived, setShowArchived] = useState(false);
       const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
+      const [chapterMenuPosition, setChapterMenuPosition] = useState(null);
       const [focus, setFocus] = useState("");
       const [targetWords, setTargetWords] = useState(2500);
       const [pending, setPending] = useState(null);
@@ -1915,6 +1918,8 @@ window.__ModuleLoader__.load({
       const mountedRef = useRef(true);
       const selectedIdRef = useRef(null);
       const chapterMenuRef = useRef(null);
+      const chapterMenuTriggerRef = useRef(null);
+      const chapterSideRef = useRef(null);
       const latestProseRef = useRef({ chapterId: null, archived: false });
 
       const selectedChapter = selectedId ? chaptersAll.find(item => item.id === selectedId) || null : null;
@@ -1937,16 +1942,22 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (!chapterMenuOpen) return undefined;
         const closeOnOutside = event => {
-          if (chapterMenuRef.current && !chapterMenuRef.current.contains(event.target)) setChapterMenuOpen(false);
+          const target = event.target;
+          if (chapterMenuRef.current && chapterMenuRef.current.contains(target)) return;
+          if (chapterMenuTriggerRef.current && chapterMenuTriggerRef.current.contains(target)) return;
+          setChapterMenuOpen(false);
         };
         const closeOnEscape = event => {
           if (event.key === "Escape") setChapterMenuOpen(false);
         };
+        const closeOnScroll = () => setChapterMenuOpen(false);
         window.document.addEventListener("pointerdown", closeOnOutside);
         window.document.addEventListener("keydown", closeOnEscape);
+        window.addEventListener("scroll", closeOnScroll, true);
         return () => {
           window.document.removeEventListener("pointerdown", closeOnOutside);
           window.document.removeEventListener("keydown", closeOnEscape);
+          window.removeEventListener("scroll", closeOnScroll, true);
         };
       }, [chapterMenuOpen]);
 
@@ -2434,25 +2445,88 @@ window.__ModuleLoader__.load({
         });
       }
 
+      function toggleChapterMenu() {
+        if (chapterMenuOpen) {
+          setChapterMenuOpen(false);
+          return;
+        }
+        const trigger = chapterMenuTriggerRef.current;
+        const side = chapterSideRef.current;
+        if (!trigger || !side) return;
+        const triggerRect = trigger.getBoundingClientRect();
+        const sideRect = side.getBoundingClientRect();
+        const panelWidth = 176;
+        const panelHeight = 162;
+        const gap = 6;
+        const maxLeft = Math.max(8, sideRect.width - panelWidth - 8);
+        const left = Math.max(8, Math.min(triggerRect.right - sideRect.left - panelWidth, maxLeft));
+        let top = triggerRect.bottom - sideRect.top + gap;
+        if (top + panelHeight > sideRect.height - 8) top = triggerRect.top - sideRect.top - panelHeight - gap;
+        const maxTop = Math.max(8, sideRect.height - panelHeight - 8);
+        top = Math.max(8, Math.min(top, maxTop));
+        setChapterMenuPosition({ top, left });
+        setChapterMenuOpen(true);
+      }
+
       function chapterItem(chapter) {
         const prose = String(chapter.proseContent || "");
         const versionCount = versionCounts.get(chapter.id) || 0;
         const isSelected = chapter.id === selectedId;
         const isRunning = !!(generationJobs && generationJobs[chapter.id] && generationJobs[chapter.id].running);
-        return h("button", {
-          key: chapter.id, type: "button", disabled: listLocked && !isSelected,
-          className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
-          "aria-current": isSelected ? "true" : undefined,
-          onClick: () => void selectChapter(chapter.id),
+        return h("div", {
+          key: chapter.id,
+          className: "ns-chapter-item-wrap" + (isSelected ? " ns-chapter-item-wrap-selected" : ""),
         },
-          h("span", { className: "ns-chapter-item-top" },
-            h("span", { className: "ns-chapter-no" }, chapter.order),
-            h("span", { className: "ns-chapter-name" }, chapter.title),
-            isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
-            chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
-          h("span", { className: "ns-chapter-meta" },
-            h("span", null, prose.trim() ? t("common.words", { count: countChars(prose) }) : t("chapters.noProse")),
-            " · ", t("chapters.versionCount", { count: versionCount })));
+          h("button", {
+            type: "button", disabled: listLocked && !isSelected,
+            className: "ns-chapter-item" + (isSelected ? " ns-chapter-item-selected" : ""),
+            "aria-current": isSelected ? "true" : undefined,
+            onClick: () => void selectChapter(chapter.id),
+          },
+            h("span", { className: "ns-chapter-item-top" },
+              h("span", { className: "ns-chapter-no" }, chapter.order),
+              h("span", { className: "ns-chapter-name" }, chapter.title),
+              isRunning ? h(Badge, { tone: "accent" }, t("chapters.runningBadge")) : null,
+              chapter.archived ? h(Badge, { tone: "idle" }, t("common.archived")) : null),
+            h("span", { className: "ns-chapter-meta" },
+              h("span", null, prose.trim() ? t("common.words", { count: countChars(prose) }) : t("chapters.noProse")),
+              " · ", t("chapters.versionCount", { count: versionCount }))),
+          isSelected ? h("span", { className: "ns-chapter-item-menu", ref: chapterMenuTriggerRef },
+            h(IconButton, {
+              label: t("chapters.moreActions"), icon: "more", size: "sm",
+              "aria-haspopup": "menu", "aria-expanded": chapterMenuOpen,
+              "aria-controls": "ns-chapter-actions-menu",
+              onClick: toggleChapterMenu,
+            })) : null);
+      }
+
+      function chapterActionsMenu() {
+        if (!chapterMenuOpen || !selected || !chapterMenuPosition) return null;
+        return h("div", {
+          id: "ns-chapter-actions-menu", className: "ns-chapter-menu-panel", role: "menu",
+          "aria-label": t("chapters.moreActions"), ref: chapterMenuRef,
+          style: { top: chapterMenuPosition.top, left: chapterMenuPosition.left, right: "auto" },
+        },
+          h("button", {
+            type: "button", role: "menuitem", className: "ns-menu-item",
+            disabled: actionsBusy,
+            onClick: () => { setChapterMenuOpen(false); onEditChapter(selected); },
+          }, h(Icon, { name: "edit", size: 15 }), t("chapters.edit")),
+          h("button", {
+            type: "button", role: "menuitem", className: "ns-menu-item",
+            disabled: !canExport, title: exportTitle,
+            onClick: () => { setChapterMenuOpen(false); void exportChapter("docx"); },
+          }, h(Icon, { name: "download", size: 15 }), exporting === "docx" ? t("chapters.exporting") : t("chapters.exportWord")),
+          h("button", {
+            type: "button", role: "menuitem", className: "ns-menu-item",
+            disabled: !canExport, title: exportTitle,
+            onClick: () => { setChapterMenuOpen(false); void exportChapter("pdf"); },
+          }, h(Icon, { name: "download", size: 15 }), exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")),
+          h("button", {
+            type: "button", role: "menuitem", className: "ns-menu-item",
+            disabled: !canExport, title: exportTitle,
+            onClick: () => { setChapterMenuOpen(false); void exportChapter("md"); },
+          }, h(Icon, { name: "download", size: 15 }), exporting === "md" ? t("chapters.exporting") : t("chapters.exportMarkdown")));
       }
 
       function aiPanel() {
@@ -2495,41 +2569,9 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         h("div", null,
           h("div", { className: "ns-chapter-layout" },
-                h("aside", { className: "ns-chapter-side" },
+                h("aside", { className: "ns-chapter-side", ref: chapterSideRef },
                   h("div", { className: "ns-chapter-side-head" },
-                    h("div", { className: "ns-chapter-side-title-row" },
-                      h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
-                      h("div", { className: "ns-chapter-menu", ref: chapterMenuRef },
-                        h(IconButton, {
-                          label: t("chapters.moreActions"), icon: "more", size: "sm",
-                          disabled: !selected, "aria-haspopup": "menu", "aria-expanded": chapterMenuOpen,
-                          "aria-controls": "ns-chapter-actions-menu",
-                          onClick: () => setChapterMenuOpen(open => !open),
-                        }),
-                        chapterMenuOpen && selected ? h("div", {
-                          id: "ns-chapter-actions-menu", className: "ns-chapter-menu-panel", role: "menu",
-                          "aria-label": t("chapters.moreActions"),
-                        },
-                          h("button", {
-                            type: "button", role: "menuitem", className: "ns-menu-item",
-                            disabled: actionsBusy,
-                            onClick: () => { setChapterMenuOpen(false); onEditChapter(selected); },
-                          }, h(Icon, { name: "edit", size: 15 }), t("chapters.edit")),
-                          h("button", {
-                            type: "button", role: "menuitem", className: "ns-menu-item",
-                            disabled: !canExport, title: exportTitle,
-                            onClick: () => { setChapterMenuOpen(false); void exportChapter("docx"); },
-                          }, h(Icon, { name: "download", size: 15 }), exporting === "docx" ? t("chapters.exporting") : t("chapters.exportWord")),
-                          h("button", {
-                            type: "button", role: "menuitem", className: "ns-menu-item",
-                            disabled: !canExport, title: exportTitle,
-                            onClick: () => { setChapterMenuOpen(false); void exportChapter("pdf"); },
-                          }, h(Icon, { name: "download", size: 15 }), exporting === "pdf" ? t("chapters.exporting") : t("chapters.exportPdf")),
-                          h("button", {
-                            type: "button", role: "menuitem", className: "ns-menu-item",
-                            disabled: !canExport, title: exportTitle,
-                            onClick: () => { setChapterMenuOpen(false); void exportChapter("md"); },
-                          }, h(Icon, { name: "download", size: 15 }), exporting === "md" ? t("chapters.exporting") : t("chapters.exportMarkdown"))) : null)),
+                    h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
                     h("div", { className: "ns-chapter-side-actions" },
                       h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId), disabled: actionsBusy }, t("chapters.add")),
                       h(Button, { size: "sm", icon: "volume", onClick: () => openVolumeDialog("create"), disabled: actionsBusy }, t("chapters.addVolume")))),
@@ -2557,7 +2599,8 @@ window.__ModuleLoader__.load({
                     })),
                   archivedCount > 0 ? h("div", { className: "ns-chapter-list-foot" },
                     h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, onClick: () => setShowArchived(value => !value) },
-                      showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null),
+                      showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null,
+                  chapterActionsMenu()),
                 selected ? h("section", { className: "ns-chapter-work" },
                   archived ? h("div", { className: "ns-archived-banner" },
                     h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
