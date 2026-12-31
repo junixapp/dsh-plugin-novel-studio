@@ -582,9 +582,12 @@ test('chapter list is grouped into collapsible volumes with sidebar creation and
   assert.match(chapters, /apiRequest\("\/volumes\/" \+ encodeURIComponent\(volumeDialog\.volume\.id\), \{ method: "POST", body: \{ title \} \}\)/)
 
   const asideStart = chapters.indexOf('className: "ns-chapter-side"')
-  const addChapter = chapters.indexOf('onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId)')
+  const addChapter = chapters.indexOf('onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId, nextChapterOrder)')
   const volumeList = chapters.indexOf('className: "ns-volume-list"')
   assert.ok(asideStart > 0 && addChapter > asideStart && volumeList > addChapter, 'new chapter and volume actions should live in the left sidebar above the grouped list')
+  assert.match(chapters, /const selectedChapterOrder = selected && Number\(selected\.order\);/)
+  assert.match(chapters, /const nextChapterOrder = \(Number\.isFinite\(selectedChapterOrder\)\s*\? selectedChapterOrder\s*: Math\.max\(0, \.\.\.chaptersAll\.map\(item => Number\(item\.order\) \|\| 0\)\)\) \+ 1;/)
+  assert.match(source, /onAddChapter: \(volumeId, order\) => openModal\("chapter", null, \{ \.\.\.\(volumeId \? \{ volumeId \} : \{\}\), order \}\)/)
   assert.doesNotMatch(chapters, /h\(PageHead, \{\s*title: t\("chapters\.title"\)/)
   assert.match(source, /\{ key: "volumeId", labelKey: "field\.volume", type: "select", required: true/)
 })

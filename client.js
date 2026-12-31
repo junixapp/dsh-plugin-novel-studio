@@ -2018,6 +2018,10 @@ window.__ModuleLoader__.load({
       const selectedKey = selected ? selected.id : null;
       const defaultVolumeId = volumesForBook[0]?.id || null;
       const selectedVolumeId = selected ? (selected.volumeId || defaultVolumeId) : defaultVolumeId;
+      const selectedChapterOrder = selected && Number(selected.order);
+      const nextChapterOrder = (Number.isFinite(selectedChapterOrder)
+        ? selectedChapterOrder
+        : Math.max(0, ...chaptersAll.map(item => Number(item.order) || 0))) + 1;
       const job = selected && generationJobs ? generationJobs[selected.id] || null : null;
       const runningJob = job && job.running ? job : null;
       const jobError = job && !job.running && job.error ? job.error : "";
@@ -2794,7 +2798,7 @@ window.__ModuleLoader__.load({
                   h("div", { className: "ns-chapter-side-head" },
                     h("h3", { className: "ns-chapter-side-title" }, t("chapters.list")),
                     h("div", { className: "ns-chapter-side-actions" },
-                      h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId), disabled: actionsBusy }, t("chapters.add")),
+                      h(Button, { size: "sm", tone: "primary", icon: "plus", onClick: () => onAddChapter(selectedVolumeId || defaultVolumeId, nextChapterOrder), disabled: actionsBusy }, t("chapters.add")),
                       h(Button, { size: "sm", icon: "volume", onClick: () => openVolumeDialog("create"), disabled: actionsBusy }, t("chapters.addVolume")))),
                   h("div", { className: "ns-volume-list", "aria-label": t("chapters.list") },
                     volumeGroups.map(volume => {
@@ -3482,7 +3486,7 @@ window.__ModuleLoader__.load({
         content = h(Chapters, {
           key: "chapters-" + currentBook.id, t, data, book: currentBook,
           models, modelsLoading, chosenModel: selectedModel,
-          onAddChapter: volumeId => openModal("chapter", null, volumeId ? { volumeId } : null), onEditChapter: chapter => openModal("chapter", chapter),
+          onAddChapter: (volumeId, order) => openModal("chapter", null, { ...(volumeId ? { volumeId } : {}), order }), onEditChapter: chapter => openModal("chapter", chapter),
           refresh, notify, downloadExport, jump, onJumpConsumed: () => setJump(null),
           generationJobs, onGenerate: startGeneration, onDismissGenerationError: dismissGenerationError,
         });
