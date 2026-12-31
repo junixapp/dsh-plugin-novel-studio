@@ -97,7 +97,7 @@ test('client uses the system font stack and world entry form omits the legacy su
   assert.match(worldForm, /\{ key: "details", labelKey: "field\.details"/)
 })
 
-test('navigation is shelf-first, then overview with four core portals and no top tabs', () => {
+test('navigation is shelf-first, then overview with three core portals and no top tabs', () => {
   const appStart = source.indexOf('function NovelStudioPage(')
   const appEnd = source.indexOf('class StudioErrorBoundary', appStart)
   assert.ok(appStart > 0 && appEnd > appStart)
@@ -123,9 +123,11 @@ test('navigation is shelf-first, then overview with four core portals and no top
   const portalsEnd = dashboard.indexOf('];', portalsStart)
   assert.ok(portalsStart > 0 && portalsEnd > portalsStart)
   const portals = dashboard.slice(portalsStart, portalsEnd)
-  const order = [...portals.matchAll(/\{\s*key: "(world|characters|storylines|chapters)"/g)].map(match => match[1])
-  assert.deepEqual(order, ['world', 'characters', 'storylines', 'chapters'])
+  const order = [...portals.matchAll(/\{\s*key: "(world|storylines|chapters)"/g)].map(match => match[1])
+  assert.deepEqual(order, ['world', 'storylines', 'chapters'])
+  assert.doesNotMatch(portals, /key: "characters"|onNavigate\("characters"\)/)
   assert.match(dashboard, /className: "ns-portal-grid"/)
+  assert.match(source, /\.ns-portal-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/)
   assert.match(dashboard, /t\("dash\.latestChapter"\)/)
   assert.match(dashboard, /onOpenChapter\(latestChapter\.id\)/)
   assert.match(dashboard, /onClick: \(\) => latestChapter \? onOpenChapter\(latestChapter\.id\) : onNavigate\("chapters"\),/)
@@ -353,8 +355,10 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /\.ns-editor\.ns-editor-prose \{[^}]*line-height: 1\.9;/)
   assert.doesNotMatch(source, /\.ns-editor\.ns-editor-prose:focus-visible/)
   assert.match(source, /\.ns-prose-paper \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
+  assert.match(source, /\.ns-prose-paper \{[^}]*border: 0;[^}]*background: transparent;[^}]*box-shadow: none;/)
   assert.doesNotMatch(source, /\.ns-prose-paper::before/)
   assert.match(source, /\.ns-ai-panel \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
+  assert.match(source, /\.ns-ai-panel \{[^}]*border: 0;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*max-width: none;[^}]*margin: 0;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-prompt \{ min-height: 226px; \}/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-actions \{ align-items: center; flex-wrap: nowrap; gap: 8px; \}/)
@@ -377,8 +381,10 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /@media \(max-width: 1260px\) \{\s*\.ns-chapter-layout \{ grid-template-columns: 260px minmax\(0, 1fr\) minmax\(300px, 340px\); \}/)
   assert.match(source, /@media \(max-width: 1020px\) \{[\s\S]*?\.ns-scroll-chapter \{ overflow-y: auto; \}[\s\S]*?\.ns-chapter-layout \{ grid-template-columns: 280px minmax\(0, 1fr\); grid-template-areas: "side work" "rail rail"; \}/)
   assert.match(source, /\.ns-chapter-side \{[^}]*height: var\(--ns-chapter-pane-height\);/)
+  assert.match(source, /\.ns-chapter-side \{[^}]*border: 0;/)
   assert.match(source, /\.ns-chapter-work \{[^}]*height: var\(--ns-chapter-pane-height\);/)
   assert.match(source, /\.ns-chapter-versions \{[^}]*position: sticky;[^}]*height: var\(--ns-chapter-pane-height\);/)
+  assert.match(source, /\.ns-version-pane \{[^}]*border: 0;/)
   assert.match(source, /\.ns-editor-wrap \{[^}]*flex: 1 1 auto;[^}]*min-height: 0;/)
   assert.match(source, /\.ns-prose-paper \{[^}]*flex: 1 1 auto;[^}]*min-height: 0;/)
   assert.match(source, /\.ns-save-state \{[^}]*position: absolute; top: 10px; left: 12px;[^}]*color: var\(--ns-success\);/)
@@ -463,7 +469,8 @@ test('chapter copy explains the first-version exception and confirms destructive
   }
   for (const removed of [
     'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
-    'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
+    'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.portalCharacters', 'dash.portalCharactersCount',
+    'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
     'books.backup', 'books.backupDesc', 'toast.backupStarted', 'chapters.versionsHint',
     'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
     'chapters.versionModel', 'chapters.versionInstruction', 'chapters.archivedBadge', 'common.details',

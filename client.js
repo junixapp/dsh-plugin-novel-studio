@@ -256,8 +256,6 @@ window.__ModuleLoader__.load({
       "dash.storylines": ["故事线", "Storylines"],
       "dash.stepCount": ["{count} 项", "{count} entries"],
       "dash.portalWorld": ["世界观、规则与硬性约束", "World, rules, and hard constraints"],
-      "dash.portalCharacters": ["人物档案、关系网络、动机与秘密", "Dossiers, relationship web, motives, and secrets"],
-      "dash.portalCharactersCount": ["{characters} 位人物 · {relations} 条关系", "{characters} characters · {relations} relationships"],
       "dash.portalStorylines": ["主线、支线与伏笔节拍", "Main arcs, subplots, and foreshadowing"],
       "dash.latestChapter": ["最新章节", "Latest chapter"],
       "dash.latestChapterEmpty": ["还没有章节，点击开始写第一章", "No chapters yet. Start your first chapter."],
@@ -790,7 +788,7 @@ window.__ModuleLoader__.load({
 .ns-section-title { margin: 0; font-family: inherit; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ns-section-desc { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-portal-section { margin-top: 18px; }
-.ns-portal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ns-portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .ns-portal { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 178px; padding: 18px; border: 0; border-radius: 17px; background: var(--ns-surface); color: var(--ns-text); text-align: left; cursor: pointer; transition: transform 170ms ease, box-shadow 170ms ease, background-color 240ms ease; }
 .ns-portal:hover { background: var(--ns-surface-2); transform: translateY(-1px); box-shadow: 0 10px 26px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-portal-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
@@ -868,7 +866,7 @@ window.__ModuleLoader__.load({
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 280px minmax(0, 1fr) minmax(320px, 360px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
-.ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
+.ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 0; border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
 .ns-chapter-side-actions { display: flex; flex-wrap: nowrap; gap: 6px; }
@@ -932,7 +930,7 @@ window.__ModuleLoader__.load({
 .ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
-.ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
+.ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 0; border-radius: 15px; background: transparent; box-shadow: none; }
 .ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.9; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-save-state { position: absolute; top: 10px; left: 12px; z-index: 3; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-success); pointer-events: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
@@ -944,7 +942,7 @@ window.__ModuleLoader__.load({
 .ns-editor-save:hover, .ns-editor-save:focus-within { opacity: 1; }
 .ns-editor-save .ns-btn { backdrop-filter: blur(3px); }
 .ns-editor-save .ns-btn.ns-editor-save-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
-.ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
+.ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
 .ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
 .ns-ai-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ns-muted); font-size: 12px; }
@@ -963,7 +961,7 @@ window.__ModuleLoader__.load({
 .ns-version-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
 .ns-version-excerpt { display: block; margin: 2px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ns-chapter-versions { grid-area: rail; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-.ns-version-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); }
+.ns-version-pane { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px; border: 0; border-radius: 16px; background: var(--ns-surface); }
 .ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
 .ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
@@ -1598,7 +1596,6 @@ window.__ModuleLoader__.load({
         .slice().sort((a, b) => b.order - a.order || b.createdAt.localeCompare(a.createdAt))[0] || null;
       const portals = [
         { key: "world", label: t("tabs.world"), desc: t("dash.portalWorld"), count: metrics.worldEntries, action: () => onNavigate("world") },
-        { key: "characters", label: t("tabs.characters"), desc: t("dash.portalCharacters"), count: metrics.characters, detail: t("dash.portalCharactersCount", { characters: metrics.characters, relations: metrics.relationships }), action: () => onNavigate("characters") },
         { key: "storylines", label: t("tabs.storylines"), desc: t("dash.portalStorylines"), count: metrics.storylines, action: () => onNavigate("storylines") },
         {
           key: "chapters", label: t("dash.latestChapter"),
