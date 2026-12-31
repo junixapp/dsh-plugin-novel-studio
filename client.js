@@ -317,7 +317,7 @@ window.__ModuleLoader__.load({
       "chapters.exportPdf": ["导出 PDF", "Export PDF"],
       "chapters.exportMarkdown": ["导出 Markdown", "Export Markdown"],
       "chapters.exporting": ["导出中…", "Exporting…"],
-      "chapters.edit": ["编辑章节", "Edit chapter"],
+      "chapters.edit": ["编辑章节标题", "Edit chapter title"],
       "chapters.prose": ["正文", "Prose"],
       "chapters.versions": ["版本", "Versions"],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
@@ -893,6 +893,8 @@ window.__ModuleLoader__.load({
 .ns-chapter-item-wrap-selected .ns-chapter-item { padding-right: 38px; }
 .ns-chapter-item-menu { position: absolute; top: 5px; right: 5px; z-index: 2; display: inline-flex; }
 .ns-chapter-item-menu .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
+.ns-chapter-item-menu .ns-btn { background: color-mix(in srgb, var(--ns-surface) 55%, transparent); }
+.ns-chapter-item-menu .ns-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ns-surface) 78%, transparent); }
 .ns-chapter-item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ns-text); cursor: pointer; }
 .ns-chapter-item:hover:not(:disabled) { background: var(--ns-surface-2); border-color: transparent; }
 .ns-chapter-item:disabled { cursor: not-allowed; opacity: 0.65; }
@@ -912,7 +914,6 @@ window.__ModuleLoader__.load({
 .ns-gen-context { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 11px; }
 .ns-gen-grid { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 10px; align-items: start; }
 .ns-gen-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ns-gen-label { color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-gen-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .ns-gen-hint { margin: 9px 0 0; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
 .ns-inline-error { margin: 9px 0 0; padding: 9px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--ns-danger) 40%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 9%, var(--ns-surface)); color: var(--ns-danger); font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -944,8 +945,6 @@ window.__ModuleLoader__.load({
 .ns-editor-save .ns-btn { backdrop-filter: blur(3px); }
 .ns-editor-save .ns-btn.ns-editor-save-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
-.ns-ai-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
-.ns-ai-context { margin: 0 0 12px; }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
 .ns-ai-actions { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-top: 12px; }
 .ns-ai-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ns-muted); font-size: 12px; }
@@ -969,14 +968,12 @@ window.__ModuleLoader__.load({
 .ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
 .ns-chapter-versions .ns-ai-panel { flex: none; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
-.ns-chapter-versions .ns-ai-context { margin-bottom: 10px; }
-.ns-chapter-versions .ns-ai-prompt { min-height: 146px; }
+.ns-chapter-versions .ns-ai-prompt { min-height: 226px; }
 .ns-chapter-versions .ns-ai-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
 .ns-chapter-versions .ns-ai-target { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
-.ns-chapter-versions .ns-ai-target .ns-gen-label { flex: none; white-space: nowrap; }
 .ns-chapter-versions .ns-ai-target .ns-select-wrap { width: auto; min-width: 72px; max-width: 118px; flex: 1 1 88px; }
 .ns-chapter-versions .ns-ai-controls { width: auto; flex: 0 0 auto; margin-left: 0; }
-.ns-chapter-versions .ns-ai-controls .ns-btn { width: auto; }
+.ns-chapter-versions .ns-ai-controls .ns-btn { width: auto; padding-left: 33px; padding-right: 33px; }
 .ns-chapter-versions .ns-empty { padding: 24px 12px; border-radius: 14px; }
 .ns-chapter-versions .ns-empty-icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 10px; }
 .ns-chapter-versions .ns-empty-title { font-size: 16px; }
@@ -2530,19 +2527,19 @@ window.__ModuleLoader__.load({
       }
 
       function aiPanel() {
+        const contextText = t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines });
         return h("section", { className: "ns-ai-panel", "aria-label": t("chapters.focus") },
-          h("p", { className: "ns-ai-sub ns-ai-context" }, t("chapters.context", { world: metrics.worldEntries, characters: metrics.characters, relations: metrics.relationships, storylines: metrics.storylines })),
           h("textarea", {
             id: "ns-focus", className: "ns-textarea ns-ai-prompt", rows: 3, value: focus,
             "aria-label": t("chapters.focus"),
-            placeholder: t("chapters.focusPlaceholder"), disabled: archived || !!runningJob,
+            placeholder: t("chapters.focusPlaceholder") + "\n" + contextText, disabled: archived || !!runningJob,
             onChange: event => setFocus(event.target.value),
           }),
           h("div", { className: "ns-ai-actions" },
             h("div", { className: "ns-ai-target" },
-              h("label", { className: "ns-gen-label", htmlFor: "ns-target" }, t("chapters.targetWords")),
               h(NsSelect, {
                 id: "ns-target", value: targetWords, disabled: archived || !!runningJob,
+                "aria-label": t("chapters.targetWords"),
                 onChange: event => setTargetWords(Number(event.target.value)),
               }, LIQUID_WORDS.map(words => h("option", { key: words, value: words }, t("chapters.wordsOption", { count: words }))))),
             h("div", { className: "ns-ai-controls" },
