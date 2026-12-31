@@ -256,6 +256,9 @@ window.__ModuleLoader__.load({
       "dash.storylines": ["故事线", "Storylines"],
       "dash.stepCount": ["{count} 项", "{count} entries"],
       "dash.portalWorld": ["世界观、规则与硬性约束", "World, rules, and hard constraints"],
+      "dash.portalCharactersTitle": ["人物", "Characters"],
+      "dash.portalCharacters": ["人物档案、关系网络、动机与秘密", "Dossiers, relationship web, motives, and secrets"],
+      "dash.portalCharactersCount": ["{characters} 位人物 · {relations} 条关系", "{characters} characters · {relations} relationships"],
       "dash.portalStorylines": ["主线、支线与伏笔节拍", "Main arcs, subplots, and foreshadowing"],
       "dash.latestChapter": ["最新章节", "Latest chapter"],
       "dash.latestChapterEmpty": ["还没有章节，点击开始写第一章", "No chapters yet. Start your first chapter."],
@@ -769,7 +772,7 @@ window.__ModuleLoader__.load({
 .ns-book-logline { color: var(--ns-muted); font-size: 12px; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
 .ns-book-stats { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 10px 18px 0; color: var(--ns-muted); font-size: 11px; }
 .ns-book-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 18px 16px; margin-top: auto; }
-.ns-hero { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 34px); border: 1px solid var(--ns-border); border-radius: 22px; background: radial-gradient(110% 150% at 100% 0%, color-mix(in srgb, var(--ns-accent) 20%, transparent), transparent 58%), linear-gradient(135deg, var(--ns-surface), color-mix(in srgb, var(--ns-accent) 7%, var(--ns-surface))); }
+.ns-hero { position: relative; overflow: hidden; padding: clamp(22px, 3vw, 34px); border: 0; border-radius: 22px; background: radial-gradient(110% 150% at 100% 0%, color-mix(in srgb, var(--ns-accent) 20%, transparent), transparent 58%), linear-gradient(135deg, var(--ns-surface), color-mix(in srgb, var(--ns-accent) 7%, var(--ns-surface))); }
 .ns-hero::after { content: ""; position: absolute; right: -46px; bottom: -70px; width: 230px; height: 230px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ns-accent) 25%, transparent); pointer-events: none; }
 .ns-hero-inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 18px 30px; }
 .ns-hero-copy { min-width: 0; max-width: 720px; }
@@ -780,7 +783,7 @@ window.__ModuleLoader__.load({
 .ns-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .ns-hero-seal { flex: none; width: 76px; height: 76px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--ns-accent); border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-surface) 65%, transparent); transform: rotate(3deg); }
 .ns-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 11px; margin-top: 16px; }
-.ns-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px 18px; min-height: 130px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); text-align: center; }
+.ns-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px 18px; min-height: 130px; border: 0; border-radius: 15px; background: var(--ns-surface); text-align: center; }
 .ns-stat-value { display: block; font-family: inherit; font-size: 25px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ns-stat-label { display: block; margin-top: 3px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-panel { border: 1px solid var(--ns-border); border-radius: 17px; background: var(--ns-surface); padding: 20px; min-width: 0; }
@@ -788,7 +791,7 @@ window.__ModuleLoader__.load({
 .ns-section-title { margin: 0; font-family: inherit; font-size: 17px; line-height: 1.4; font-weight: 600; }
 .ns-section-desc { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-portal-section { margin-top: 18px; }
-.ns-portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ns-portal-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .ns-portal { display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 178px; padding: 18px; border: 0; border-radius: 17px; background: var(--ns-surface); color: var(--ns-text); text-align: left; cursor: pointer; transition: transform 170ms ease, box-shadow 170ms ease, background-color 240ms ease; }
 .ns-portal:hover { background: var(--ns-surface-2); transform: translateY(-1px); box-shadow: 0 10px 26px color-mix(in srgb, var(--ns-text) 7%, transparent); }
 .ns-portal-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; color: var(--ns-accent); background: var(--ns-accent-soft); border: 1px solid var(--ns-accent-line); }
@@ -930,7 +933,7 @@ window.__ModuleLoader__.load({
 .ns-editor { width: 100%; min-height: 390px; resize: vertical; padding: 17px 18px; border: 1px solid var(--ns-border-control); border-radius: 14px; background: var(--ns-surface); color: var(--ns-text); font-family: inherit; font-size: 15px; line-height: 1.95; letter-spacing: 0.01em; white-space: pre-wrap; transition: border-color 160ms ease, box-shadow 180ms ease, background-color 260ms ease, color 260ms ease; }
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
-.ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 0; border-radius: 15px; background: transparent; box-shadow: none; }
+.ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 0; border-radius: 15px; background: var(--ns-surface); box-shadow: none; }
 .ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.9; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-save-state { position: absolute; top: 10px; left: 12px; z-index: 3; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-success); pointer-events: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
@@ -965,7 +968,7 @@ window.__ModuleLoader__.load({
 .ns-version-pane-head { flex: none; display: flex; align-items: center; gap: 7px; margin-bottom: 10px; }
 .ns-version-pane-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ns-version-pane-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 2px; }
-.ns-chapter-versions .ns-ai-panel { flex: none; width: 100%; max-width: none; margin: 0; padding: 14px; border-radius: 16px; }
+.ns-chapter-versions .ns-ai-panel { flex: none; width: 100%; max-width: none; margin: 12px 0 0; padding: 14px; border-radius: 16px; }
 .ns-chapter-versions .ns-ai-prompt { min-height: 226px; }
 .ns-chapter-versions .ns-ai-actions { align-items: center; flex-wrap: nowrap; gap: 8px; }
 .ns-chapter-versions .ns-ai-target { width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; }
@@ -1080,7 +1083,7 @@ window.__ModuleLoader__.load({
   .ns-scroll-chapter { overflow-y: auto; }
   .ns-chapter-layout { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
-  .ns-chapter-versions .ns-version-pane { max-height: 360px; }
+  .ns-chapter-versions .ns-version-pane { max-height: 620px; }
   .ns-brand-tagline { max-width: 250px; }
 }
 @media (max-width: 820px) {
@@ -1597,6 +1600,7 @@ window.__ModuleLoader__.load({
       const portals = [
         { key: "world", label: t("tabs.world"), desc: t("dash.portalWorld"), count: metrics.worldEntries, action: () => onNavigate("world") },
         { key: "storylines", label: t("tabs.storylines"), desc: t("dash.portalStorylines"), count: metrics.storylines, action: () => onNavigate("storylines") },
+        { key: "characters", label: t("dash.portalCharactersTitle"), desc: t("dash.portalCharacters"), count: metrics.characters, detail: t("dash.portalCharactersCount", { characters: metrics.characters, relations: metrics.relationships }), action: () => onNavigate("characters") },
         {
           key: "chapters", label: t("dash.latestChapter"),
           desc: latestChapter ? t("chapters.numberTitle", { n: latestChapter.order, title: latestChapter.title }) : t("dash.latestChapterEmpty"),
@@ -2634,8 +2638,8 @@ window.__ModuleLoader__.load({
                       versionBlockNote ? h("p", { className: "ns-inline-warn", role: "status" }, versionBlockNote) : null,
                       versions.length === 0
                         ? h(EmptyState, { icon: "history", title: t("chapters.noVersionsTitle"), desc: t("chapters.emptyVersions") })
-                        : h("div", { className: "ns-version-list" }, versions.map(versionCard)))),
-                  aiPanel()) : null),
+                        : h("div", { className: "ns-version-list" }, versions.map(versionCard))),
+                    aiPanel())) : null),
           null),
         versionDialog ? h(Modal, {
           title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : t("chapters.useVersion"),

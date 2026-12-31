@@ -97,7 +97,7 @@ test('client uses the system font stack and world entry form omits the legacy su
   assert.match(worldForm, /\{ key: "details", labelKey: "field\.details"/)
 })
 
-test('navigation is shelf-first, then overview with three core portals and no top tabs', () => {
+test('navigation is shelf-first, then overview with four core portals and no top tabs', () => {
   const appStart = source.indexOf('function NovelStudioPage(')
   const appEnd = source.indexOf('class StudioErrorBoundary', appStart)
   assert.ok(appStart > 0 && appEnd > appStart)
@@ -123,11 +123,12 @@ test('navigation is shelf-first, then overview with three core portals and no to
   const portalsEnd = dashboard.indexOf('];', portalsStart)
   assert.ok(portalsStart > 0 && portalsEnd > portalsStart)
   const portals = dashboard.slice(portalsStart, portalsEnd)
-  const order = [...portals.matchAll(/\{\s*key: "(world|storylines|chapters)"/g)].map(match => match[1])
-  assert.deepEqual(order, ['world', 'storylines', 'chapters'])
-  assert.doesNotMatch(portals, /key: "characters"|onNavigate\("characters"\)/)
+  const order = [...portals.matchAll(/\{\s*key: "(world|storylines|characters|chapters)"/g)].map(match => match[1])
+  assert.deepEqual(order, ['world', 'storylines', 'characters', 'chapters'])
+  assert.match(portals, /\{ key: "characters", label: t\("dash\.portalCharactersTitle"\), desc: t\("dash\.portalCharacters"\), count: metrics\.characters, detail: t\("dash\.portalCharactersCount"/)
+  assert.match(portals, /action: \(\) => onNavigate\("characters"\)/)
   assert.match(dashboard, /className: "ns-portal-grid"/)
-  assert.match(source, /\.ns-portal-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/)
+  assert.match(source, /\.ns-portal-grid \{ display: grid; grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/)
   assert.match(dashboard, /t\("dash\.latestChapter"\)/)
   assert.match(dashboard, /onOpenChapter\(latestChapter\.id\)/)
   assert.match(dashboard, /onClick: \(\) => latestChapter \? onOpenChapter\(latestChapter\.id\) : onNavigate\("chapters"\),/)
@@ -246,13 +247,16 @@ test('buttons use solid backgrounds without borders while selected states keep o
   assert.doesNotMatch(source, /0 0 0 0\.5px/)
 })
 
-test('overview uses shorter metric labels and taller stat cards', () => {
+test('overview uses shorter metric labels, borderless cards, and taller stat cards', () => {
   const strings = stringsFrom(source)
   assert.equal(strings['dash.words'][0], '字数')
   assert.equal(strings['dash.words'][1], 'Words')
   assert.equal(strings['dash.worldEntries'][0], '世界观')
   assert.equal(strings['dash.worldEntries'][1], 'World')
   assert.match(source, /\.ns-stat \{[^}]*display: flex; flex-direction: column; align-items: center; justify-content: center;[^}]*min-height: 130px;[^}]*text-align: center;/)
+  for (const selector of ['ns-hero', 'ns-stat', 'ns-portal']) {
+    assert.match(source, new RegExp('\\.' + selector + ' \\{[^}]*border: 0;'), selector + ' should be borderless on the Overview')
+  }
 })
 
 test('character form omits the legacy arc field and character cards use an equal-height grid', () => {
@@ -337,6 +341,7 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.ok(railAt > 0 && rail.includes('className: "ns-version-pane"'), 'versions should sit in the right rail')
   assert.ok(rail.indexOf('versions.map(versionCard)') > rail.indexOf('className: "ns-version-pane-body"'), 'versions should render inside the right pane')
   assert.ok(rail.indexOf('aiPanel()') > rail.indexOf('versions.map(versionCard)'), 'the prompt panel should follow the version list in the right rail')
+  assert.match(rail, /versions\.map\(versionCard\)\)\),\s*aiPanel\(\)\)/, 'the prompt panel should sit inside the same right pane as the version list')
   assert.doesNotMatch(chapters, /ns-work-title|ns-work-heading|ns-work-meta|ns-subtabs|ns-subtab/)
   assert.doesNotMatch(chapters, /h\("span", null, t\("chapters\.versionCount", \{ count: versions\.length \}\)\)/)
   assert.doesNotMatch(chapters, /ns-editor-head|ns-editor-badges|ns-editor-note|ns-prose-actions|autoBadge/)
@@ -355,11 +360,11 @@ test('chapter UI is current prose plus versions, auto-saves current text, and cr
   assert.match(source, /\.ns-editor\.ns-editor-prose \{[^}]*line-height: 1\.9;/)
   assert.doesNotMatch(source, /\.ns-editor\.ns-editor-prose:focus-visible/)
   assert.match(source, /\.ns-prose-paper \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
-  assert.match(source, /\.ns-prose-paper \{[^}]*border: 0;[^}]*background: transparent;[^}]*box-shadow: none;/)
+  assert.match(source, /\.ns-prose-paper \{[^}]*border: 0;[^}]*border-radius: 15px;[^}]*background: var\(--ns-surface\);[^}]*box-shadow: none;/)
   assert.doesNotMatch(source, /\.ns-prose-paper::before/)
   assert.match(source, /\.ns-ai-panel \{[^}]*max-width: 900px;[^}]*margin: 0 auto;/)
   assert.match(source, /\.ns-ai-panel \{[^}]*border: 0;/)
-  assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*max-width: none;[^}]*margin: 0;/)
+  assert.match(source, /\.ns-chapter-versions \.ns-ai-panel \{[^}]*max-width: none;[^}]*margin: 12px 0 0;/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-prompt \{ min-height: 226px; \}/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-actions \{ align-items: center; flex-wrap: nowrap; gap: 8px; \}/)
   assert.match(source, /\.ns-chapter-versions \.ns-ai-target \{ width: auto; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap;/)
@@ -469,7 +474,7 @@ test('chapter copy explains the first-version exception and confirms destructive
   }
   for (const removed of [
     'chapters.subtitle', 'books.safetyTitle', 'books.safetyDesc', 'world.lockTitle', 'world.lockActive', 'world.lockEmpty',
-    'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters', 'dash.portalCharacters', 'dash.portalCharactersCount',
+    'dash.portalsTitle', 'dash.portalsDesc', 'dash.portalChapters',
     'dash.recent', 'dash.moreTitle', 'dash.moreDesc', 'tabs.relationships',
     'books.backup', 'books.backupDesc', 'toast.backupStarted', 'chapters.versionsHint',
     'chapters.autoSaveNote', 'chapters.autoSaveSaved', 'chapters.versionAi', 'chapters.versionAutosave', 'chapters.versionManual',
