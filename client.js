@@ -234,12 +234,10 @@ window.__ModuleLoader__.load({
       "toast.firstVersionSaved": ["已自动保存，并创建版本 {v}。", "Auto-saved and created version {v}."],
 
       "books.title": ["书架", "Bookshelf"],
-      "books.subtitle": ["每本书都是独立的宇宙。书籍永久保留，不提供删除。", "Every book is its own universe. Books are kept permanently and cannot be deleted."],
       "books.new": ["新建书籍", "New book"],
       "books.newHint": ["把下一段故事放进一个新世界。", "Start another story in a new world."],
       "books.enter": ["进入总览", "Open overview"],
       "books.edit": ["编辑书籍", "Edit book"],
-      "books.keep": ["永久保留", "Kept forever"],
       "books.noBooksTitle": ["让第一本书开始存在", "Bring your first book into being"],
       "books.noBooksDesc": ["先建一本书，再逐步添加人物、世界观与章节。这里没有“删除书籍”这个按钮。", "Start with a book, then add characters, a world, and chapters. There is no delete-book button here."],
       "books.count": ["{count} 本书", "{count} books"],
@@ -706,13 +704,14 @@ window.__ModuleLoader__.load({
 .ns-select-wrap-compact > .ns-select { width: auto; }
 .ns-select-caret { position: absolute; right: 10px; top: 50%; display: inline-flex; transform: translateY(-50%); color: var(--ns-muted); pointer-events: none; }
 .ns-select-wrap > .ns-select:disabled + .ns-select-caret { opacity: 0.5; }
-.ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 0; border: 1px solid var(--ns-border-control); border-radius: 7px; background: var(--ns-surface); }
-.ns-theme-option { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 6px; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 8px; cursor: pointer; white-space: nowrap; }
+.ns-theme-switch { display: inline-flex; align-items: center; height: 24px; gap: 0; padding: 0; border: 1px solid var(--ns-border-control); border-radius: 999px; background: var(--ns-surface); }
+.ns-theme-option { display: inline-flex; align-items: center; justify-content: center; height: 100%; border: 0; border-radius: 0; background: transparent; color: var(--ns-muted); font-size: 11px; line-height: 1; padding: 0 8px; cursor: pointer; white-space: nowrap; }
 .ns-theme-option:hover { color: var(--ns-text); background: var(--ns-surface-2); }
 .ns-theme-option[aria-pressed="true"] { color: var(--ns-accent); background: var(--ns-accent-soft); font-weight: 600; }
-.ns-theme-option:first-child { border-radius: 6px 0 0 6px; }
-.ns-theme-option:last-child { border-radius: 0 6px 6px 0; }
+.ns-theme-option:first-child { border-radius: 999px 0 0 999px; }
+.ns-theme-option:last-child { border-radius: 0 999px 999px 0; }
 .ns-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ns-bg); scrollbar-gutter: stable; }
+.ns-scroll-chapter { overflow-y: hidden; }
 .ns-root[data-theme="paper"] .ns-scroll { background-image: radial-gradient(color-mix(in srgb, var(--ns-accent) 5%, transparent) 0.7px, transparent 0.8px); background-size: 7px 7px; }
 .ns-content { width: 100%; max-width: none; margin: 0; padding: 0; }
 .ns-icon { flex: none; display: block; }
@@ -735,7 +734,7 @@ window.__ModuleLoader__.load({
 .ns-btn-sm { min-height: 29px; padding: 0 9px; border-radius: 8px; font-size: 12px; gap: 5px; }
 .ns-btn-icon { width: 31px; height: 31px; min-height: 31px; padding: 0; }
 .ns-btn-icon.ns-btn-sm { width: 27px; height: 27px; min-height: 27px; }
-.ns-btn.ns-btn-sm.ns-refresh-compact { min-height: 24px; padding: 0 7px; font-size: 11px; gap: 4px; }
+.ns-btn.ns-btn-sm.ns-refresh-compact { min-height: 24px; padding: 0 7px; font-size: 11px; gap: 4px; border-radius: 999px; }
 .ns-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; font-size: 11px; line-height: 1.55; font-weight: 500; white-space: nowrap; background: var(--ns-surface-2); color: var(--ns-muted); }
 .ns-badge-accent { background: var(--ns-accent-soft); color: var(--ns-accent); border-color: var(--ns-accent-line); }
 .ns-badge-success { background: color-mix(in srgb, var(--ns-success) 14%, var(--ns-surface)); color: var(--ns-success); border-color: color-mix(in srgb, var(--ns-success) 35%, var(--ns-border)); }
@@ -784,7 +783,7 @@ window.__ModuleLoader__.load({
 .ns-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .ns-hero-seal { flex: none; width: 76px; height: 76px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--ns-accent); border: 1px solid var(--ns-accent-line); background: color-mix(in srgb, var(--ns-surface) 65%, transparent); transform: rotate(3deg); }
 .ns-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 11px; margin-top: 16px; }
-.ns-stat { padding: 20px 16px 18px; min-height: 100px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); }
+.ns-stat { padding: 20px 16px 18px; min-height: 130px; border: 1px solid var(--ns-border); border-radius: 15px; background: var(--ns-surface); }
 .ns-stat-value { display: block; font-family: inherit; font-size: 25px; line-height: 1.25; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ns-stat-label { display: block; margin-top: 3px; color: var(--ns-muted); font-size: 11px; line-height: 1.5; }
 .ns-panel { border: 1px solid var(--ns-border); border-radius: 17px; background: var(--ns-surface); padding: 20px; min-width: 0; }
@@ -866,7 +865,7 @@ window.__ModuleLoader__.load({
 .ns-details[open] summary::before { transform: rotate(90deg); }
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(260px, 300px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
+.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 240px minmax(0, 1fr) minmax(280px, 320px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
 .ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 1px solid var(--ns-border); border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -928,7 +927,7 @@ window.__ModuleLoader__.load({
 .ns-editor:focus { border-color: var(--ns-accent); outline: 2px solid color-mix(in srgb, var(--ns-accent) 32%, transparent); outline-offset: 1px; }
 .ns-editor:disabled { opacity: 0.72; cursor: not-allowed; }
 .ns-prose-paper { position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--ns-border) 88%, transparent); border-radius: 15px; background: linear-gradient(180deg, color-mix(in srgb, var(--ns-surface) 94%, var(--ns-bg)), var(--ns-surface)); box-shadow: 0 18px 42px color-mix(in srgb, var(--ns-text) 7%, transparent); }
-.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 2.05; letter-spacing: 0.015em; }
+.ns-editor.ns-editor-prose { position: relative; z-index: 1; flex: 1 1 auto; width: 100%; height: auto; max-width: none; margin: 0; min-height: 0; resize: none; padding: clamp(38px, 4vw, 52px) clamp(22px, 5vw, 58px) clamp(64px, 7vw, 88px); border: 0; border-radius: 15px; background: transparent; box-shadow: none; font-size: 16px; line-height: 1.9; letter-spacing: 0.015em; }
 .ns-editor.ns-editor-prose:focus { outline: none; box-shadow: none; }
 .ns-save-state { position: absolute; top: 10px; left: 12px; z-index: 3; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--ns-surface) 84%, transparent); color: var(--ns-success); pointer-events: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .ns-save-state-idle { color: var(--ns-idle); opacity: 0.7; }
@@ -938,6 +937,7 @@ window.__ModuleLoader__.load({
 .ns-editor-save { position: absolute; right: 0; bottom: 0; z-index: 3; padding: 12px; opacity: 0.45; transition: opacity 160ms ease; }
 .ns-editor-save:hover, .ns-editor-save:focus-within { opacity: 1; }
 .ns-editor-save .ns-btn { backdrop-filter: blur(3px); }
+.ns-editor-save .ns-btn.ns-editor-save-btn { min-height: 24px; padding: 0 8px; font-size: 11px; gap: 4px; }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 1px solid var(--ns-border); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-sub { margin: 4px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.7; }
 .ns-ai-context { margin: 0 0 12px; }
@@ -1067,12 +1067,13 @@ window.__ModuleLoader__.load({
 @keyframes ns-breathe { 0%, 100% { transform: translateY(0); opacity: 0.8; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes ns-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1260px) {
-  .ns-chapter-layout { grid-template-columns: 200px minmax(0, 1fr) minmax(240px, 280px); }
+  .ns-chapter-layout { grid-template-columns: 220px minmax(0, 1fr) minmax(260px, 300px); }
 }
 @media (max-width: 1020px) {
   .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
-  .ns-chapter-layout { grid-template-columns: 220px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
+  .ns-scroll-chapter { overflow-y: auto; }
+  .ns-chapter-layout { grid-template-columns: 240px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
   .ns-chapter-versions .ns-version-pane { max-height: 360px; }
   .ns-brand-tagline { max-width: 250px; }
@@ -1544,7 +1545,6 @@ window.__ModuleLoader__.load({
       return h("div", null,
         h(PageHead, {
           title: t("books.title"),
-          subtitle: t("books.subtitle"),
           actions: books.length > 0 ? h(Button, { tone: "primary", icon: "plus", onClick: onNewBook }, t("books.new")) : null,
         }),
         books.length === 0
@@ -1565,8 +1565,7 @@ window.__ModuleLoader__.load({
                       h("h3", { className: "ns-book-title" }, book.title),
                       book.genre ? h("span", { className: "ns-book-author" }, book.genre) : null,
                       h("div", { className: "ns-book-badges" },
-                        h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status)),
-                        h(Badge, null, t("books.keep"))))),
+                        h(Badge, { tone: "accent" }, bookStatusLabel(t, book.status))))),
                   h("div", { className: "ns-book-stats" },
                     h("span", null, t("books.statsChapters", { count: metrics.chapters })),
                     h("span", null, t("books.statsWorld", { count: metrics.worldEntries })),
@@ -2564,7 +2563,8 @@ window.__ModuleLoader__.load({
                       }),
                       h("div", { className: "ns-editor-save" },
                         h(Button, {
-                          size: "sm", tone: "primary", icon: "save", onClick: () => void saveProseVersion(),
+                          size: "sm", tone: "primary", icon: "save", className: "ns-editor-save-btn",
+                          onClick: () => void saveProseVersion(),
                           disabled: !canSaveVersion, title: saveVersionTitle,
                         }, savingVersion ? t("common.saving") : t("chapters.saveVersion")))),
                     autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
@@ -3164,7 +3164,7 @@ window.__ModuleLoader__.load({
                     size: "sm", icon: "history", className: "ns-refresh-compact",
                     onClick: () => refresh(), title: t("common.refreshHint"),
                   }, t("common.refresh")))))),
-          h("div", { className: "ns-scroll", ref: scrollRef },
+          h("div", { className: "ns-scroll" + (currentBook && activePage === "chapters" ? " ns-scroll-chapter" : ""), ref: scrollRef },
             h("main", { className: "ns-content" },
               h("div", { key: (currentBook ? currentBook.id : "shelf") + ":" + activePage, className: "ns-page-transition" },
                 content)))),
