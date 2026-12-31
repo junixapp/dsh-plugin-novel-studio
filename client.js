@@ -238,10 +238,6 @@ window.__ModuleLoader__.load({
       "toast.versionUsed": ["已使用该版本替换当前正文。", "Current prose replaced with the selected version."],
       "toast.versionRenamed": ["版本名称已更新。", "Version renamed."],
       "toast.versionDeleted": ["版本已删除。", "Version deleted."],
-      "toast.versionLineCopied": ["已复制版本第 {n} 行。", "Copied version line {n}."],
-      "toast.versionLineCopyFailed": ["复制失败，请手动选择该行内容复制。", "Copy failed. Select the line and copy it manually."],
-      "toast.proseLineReplaced": ["已将正文第 {n} 行替换为版本内容。", "Replaced prose line {n} with the version content."],
-      "toast.proseLineUndone": ["已撤销对正文第 {n} 行的替换。", "Undid the replacement of prose line {n}."],
       "toast.rawAiVersionSaved": ["已将完整原始返回保存为 AI 版本。", "Saved the complete raw response as an AI version."],
       "toast.volumeCreated": ["已新建卷。", "Volume created."],
       "toast.volumeRenamed": ["卷名已更新。", "Volume renamed."],
@@ -350,20 +346,28 @@ window.__ModuleLoader__.load({
       "chapters.modifiedAt": ["修改于 {time}", "Modified {time}"],
       "chapters.compare": ["对比正文", "Compare with prose"],
       "chapters.compareTitle": ["正在对比：正文 ↔ {version}", "Comparing: Prose ↔ {version}"],
-      "chapters.compareViewLabel": ["正文与版本对比（只读）", "Read-only comparison of prose and a version"],
+      "chapters.compareViewLabel": ["正文与版本对比", "Comparison of prose and a version"],
+      "chapters.compareLeftTitle": ["当前正文", "Current prose"],
+      "chapters.compareHint": ["左栏可直接删除差异行；右栏的“左移”会替换或插入对应行。修改只暂存在对比层，不会自动保存或创建版本，点击“保存修改”后才会应用到正文。", "Delete a differing line on the left, or use Move left on a right line to replace or insert the matching line. Changes stay in this overlay without autosaving or creating a version until Save changes is clicked."],
+      "chapters.compareTemporary": ["有未保存的对比修改", "Unsaved comparison changes"],
+      "chapters.compareOptions": ["空白比对选项", "Whitespace comparison options"],
+      "chapters.compareIgnoreTrailing": ["忽略行尾空白", "Ignore trailing whitespace"],
+      "chapters.compareTabsAsSpaces": ["Tab 视为 4 个空格", "Treat tabs as 4 spaces"],
       "chapters.exitCompare": ["退出对比模式", "Exit comparison mode"],
       "chapters.compareLineCounts": ["正文 {prose} 行 · 版本 {version} 行", "Prose: {prose} lines · Version: {version} lines"],
-      "chapters.compareLineCountWarning": ["正文 {prose} 行，版本 {version} 行。当前按相同行号对照，不会对齐新增或删除的行。", "Prose has {prose} lines and the version has {version}. Lines are compared by the same line number; insertions and deletions are not aligned."],
       "chapters.compareEmptyLine": ["（空行）", "(empty line)"],
       "chapters.compareMissingLine": ["（无此行）", "(no line)"],
-      "chapters.copyVersionLine": ["复制版本第 {n} 行", "Copy version line {n}"],
-      "chapters.replaceProseLine": ["替换正文第 {n} 行", "Replace prose line {n}"],
-      "chapters.replaceLineMissing": ["正文没有相同行号，无法替换。", "Prose has no line with the same number, so it cannot be replaced."],
-      "chapters.compareUndoHint": ["已将正文第 {n} 行替换为版本内容", "Prose line {n} was replaced with the version content"],
-      "chapters.undoCompareReplace": ["撤销替换", "Undo replacement"],
+      "chapters.compareUndo": ["撤销（{count}）", "Undo ({count})"],
+      "chapters.compareUndoTitle": ["撤销上一次对比修改，共 {count} 步可撤销", "Undo the last comparison change; {count} steps available"],
+      "chapters.saveCompareChanges": ["保存修改", "Save changes"],
+      "chapters.compareDeleteLeftLine": ["删除左栏第 {n} 行", "Delete left line {n}"],
+      "chapters.compareMoveRightLine": ["将右栏第 {n} 行左移", "Move right line {n} left"],
+      "chapters.compareMoveReplaceHint": ["用右栏此行替换左栏对应行", "Replace the matching left line with this right line"],
+      "chapters.compareMoveInsertHint": ["在左栏对应位置插入此行", "Insert this right line at the matching left position"],
+      "chapters.compareFold": ["{count} 行相同内容已折叠，点击展开", "{count} matching lines are folded. Click to expand"],
+      "chapters.compareFoldRanges": ["左 {left} · 右 {right}", "Left {left} · Right {right}"],
       "chapters.compareWaitSave": ["请等待自动保存完成后再对比。", "Wait for autosave to finish before comparing."],
       "chapters.compareLocked": ["对比模式下已锁定", "Locked during comparison"],
-      "chapters.compareRefreshFailed": ["替换已保存，但刷新对比失败。请刷新后确认最新内容。", "The replacement was saved, but refreshing the comparison failed. Refresh to confirm the latest content."],
       "chapters.versionCount": ["{count} 个版本", "{count} versions"],
       "chapters.addVolume": ["新建卷", "New volume"],
       "chapters.volumeNameLabel": ["卷名", "Volume name"],
@@ -727,35 +731,196 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function textLines(text) {
-      return String(text ?? "").split("\n");
+    function normalizeLineEndings(text) {
+      return String(text ?? "").replace(/\r\n?/gu, "\n");
     }
 
-    async function writeClipboardText(text) {
-      try {
-        if (window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function") {
-          await window.navigator.clipboard.writeText(text);
-          return true;
+    function normalizeCompareLine(text, options = {}) {
+      let value = String(text ?? "");
+      if (options.tabsAsSpaces) value = value.replace(/\t/gu, "    ");
+      if (options.ignoreTrailingWhitespace) value = value.replace(/[ \t]+$/u, "");
+      return value;
+    }
+
+    function myersDiff(left, right, equals = (a, b) => a === b) {
+      const leftLength = left.length;
+      const rightLength = right.length;
+      const maxDepth = leftLength + rightLength;
+      let furthest = new Map([[1, 0]]);
+      const trace = [];
+      const backtrack = depth => {
+        let x = leftLength;
+        let y = rightLength;
+        const operations = [];
+        for (let d = depth; d > 0; d -= 1) {
+          const previous = trace[d];
+          const diagonal = x - y;
+          const down = diagonal === -d
+            || (diagonal !== d && (previous.get(diagonal - 1) ?? -Infinity) < (previous.get(diagonal + 1) ?? -Infinity));
+          const previousDiagonal = down ? diagonal + 1 : diagonal - 1;
+          const previousX = previous.get(previousDiagonal) ?? 0;
+          const previousY = previousX - previousDiagonal;
+          while (x > previousX && y > previousY) {
+            x -= 1;
+            y -= 1;
+            operations.push({ type: "equal", leftIndex: x, rightIndex: y });
+          }
+          if (x === previousX) {
+            y -= 1;
+            operations.push({ type: "insert", leftIndex: x, rightIndex: y });
+          } else {
+            x -= 1;
+            operations.push({ type: "delete", leftIndex: x, rightIndex: null });
+          }
         }
-      } catch (_error) {
-        // Fall back to the legacy selection-based copy path below.
+        while (x > 0 && y > 0) {
+          x -= 1;
+          y -= 1;
+          operations.push({ type: "equal", leftIndex: x, rightIndex: y });
+        }
+        while (x > 0) {
+          x -= 1;
+          operations.push({ type: "delete", leftIndex: x, rightIndex: null });
+        }
+        while (y > 0) {
+          y -= 1;
+          operations.push({ type: "insert", leftIndex: x, rightIndex: y });
+        }
+        return operations.reverse();
+      };
+
+      for (let depth = 0; depth <= maxDepth; depth += 1) {
+        trace.push(new Map(furthest));
+        for (let diagonal = -depth; diagonal <= depth; diagonal += 2) {
+          let x;
+          if (diagonal === -depth
+            || (diagonal !== depth
+              && (furthest.get(diagonal - 1) ?? -Infinity) < (furthest.get(diagonal + 1) ?? -Infinity))) {
+            x = furthest.get(diagonal + 1) ?? 0;
+          } else {
+            x = (furthest.get(diagonal - 1) ?? 0) + 1;
+          }
+          let y = x - diagonal;
+          while (x < leftLength && y < rightLength && equals(left[x], right[y])) {
+            x += 1;
+            y += 1;
+          }
+          furthest.set(diagonal, x);
+          if (x >= leftLength && y >= rightLength) return backtrack(depth);
+        }
       }
-      try {
-        const area = window.document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.top = "-1000px";
-        area.style.opacity = "0";
-        window.document.body.appendChild(area);
-        area.select();
-        area.setSelectionRange(0, area.value.length);
-        const copied = typeof window.document.execCommand === "function" && window.document.execCommand("copy");
-        area.remove();
-        return copied === true;
-      } catch (_error) {
-        return false;
+      return [];
+    }
+
+    function buildInlineDiffSegments(leftText, rightText) {
+      const left = Array.from(leftText);
+      const right = Array.from(rightText);
+      const operations = myersDiff(left, right);
+      const leftSegments = [];
+      const rightSegments = [];
+      const append = (segments, text, changed) => {
+        if (!text) return;
+        const last = segments[segments.length - 1];
+        if (last && last.changed === changed) last.text += text;
+        else segments.push({ text, changed });
+      };
+      operations.forEach(operation => {
+        if (operation.type === "equal") {
+          append(leftSegments, left[operation.leftIndex], false);
+          append(rightSegments, right[operation.rightIndex], false);
+        } else if (operation.type === "delete") {
+          append(leftSegments, left[operation.leftIndex], true);
+        } else {
+          append(rightSegments, right[operation.rightIndex], true);
+        }
+      });
+      return { left: leftSegments, right: rightSegments };
+    }
+
+    function buildCompareRows(leftContent, rightContent, options = {}) {
+      const leftLines = normalizeLineEndings(leftContent).split("\n");
+      const rightLines = normalizeLineEndings(rightContent).split("\n");
+      const leftComparable = leftLines.map(line => normalizeCompareLine(line, options));
+      const rightComparable = rightLines.map(line => normalizeCompareLine(line, options));
+      const operations = myersDiff(leftComparable, rightComparable);
+      const rows = [];
+      const addRow = (kind, left, right, segments) => {
+        const leftText = left ? leftLines[left.leftIndex] : null;
+        const rightText = right ? rightLines[right.rightIndex] : null;
+        rows.push({
+          kind,
+          leftIndex: left ? left.leftIndex : (right ? right.leftIndex : null),
+          rightIndex: right ? right.rightIndex : null,
+          leftNumber: left ? left.leftIndex + 1 : null,
+          rightNumber: right ? right.rightIndex + 1 : null,
+          leftText,
+          rightText,
+          leftDisplay: leftText === null ? null : normalizeCompareLine(leftText, options),
+          rightDisplay: rightText === null ? null : normalizeCompareLine(rightText, options),
+          leftSegments: segments ? segments.left : null,
+          rightSegments: segments ? segments.right : null,
+        });
+      };
+
+      for (let index = 0; index < operations.length;) {
+        if (operations[index].type === "equal") {
+          const operation = operations[index];
+          addRow("equal", operation, operation, null);
+          index += 1;
+          continue;
+        }
+        const deletes = [];
+        const inserts = [];
+        while (index < operations.length && operations[index].type !== "equal") {
+          if (operations[index].type === "delete") deletes.push(operations[index]);
+          else inserts.push(operations[index]);
+          index += 1;
+        }
+        const count = Math.max(deletes.length, inserts.length);
+        for (let pair = 0; pair < count; pair += 1) {
+          const left = deletes[pair] || null;
+          const right = inserts[pair] || null;
+          if (left && right) {
+            addRow("modified", left, right, buildInlineDiffSegments(leftComparable[left.leftIndex], rightComparable[right.rightIndex]));
+          } else if (left) {
+            addRow("delete", left, null, null);
+          } else {
+            addRow("insert", null, right, null);
+          }
+        }
       }
+
+      return { rows, leftCount: leftLines.length, rightCount: rightLines.length };
+    }
+
+    function foldCompareRows(rows, expandedKeys) {
+      const folded = [];
+      for (let index = 0; index < rows.length;) {
+        if (rows[index].kind !== "equal") {
+          folded.push(rows[index]);
+          index += 1;
+          continue;
+        }
+        let end = index + 1;
+        while (end < rows.length && rows[end].kind === "equal") end += 1;
+        const run = rows.slice(index, end);
+        const runKey = "equal:" + run[0].leftNumber + ":" + run[0].rightNumber + ":" + run.length;
+        if (run.length > 3 && !expandedKeys.has(runKey)) {
+          folded.push({
+            kind: "fold",
+            runKey,
+            count: run.length,
+            leftStart: run[0].leftNumber,
+            leftEnd: run[run.length - 1].leftNumber,
+            rightStart: run[0].rightNumber,
+            rightEnd: run[run.length - 1].rightNumber,
+          });
+        } else {
+          run.forEach(row => folded.push({ ...row, runKey, runLength: run.length }));
+        }
+        index = end;
+      }
+      return folded;
     }
 
     function chapterGroupsForBook(data, bookId) {
@@ -1135,7 +1300,7 @@ window.__ModuleLoader__.load({
 .ns-details[open] summary::before { transform: rotate(90deg); }
 .ns-details-body { margin: 9px 0 0; color: var(--ns-muted); font-size: 12px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ns-keywords { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); display: grid; grid-template-columns: 290px minmax(0, 1fr) minmax(330px, 370px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
+.ns-chapter-layout { --ns-chapter-pane-height: calc(100vh - 90px); position: relative; display: grid; grid-template-columns: 290px minmax(0, 1fr) minmax(330px, 370px); grid-template-areas: "side work rail"; gap: 16px; align-items: stretch; }
 .ns-chapter-side { grid-area: side; position: sticky; top: 14px; height: var(--ns-chapter-pane-height); border: 0; border-radius: 16px; background: var(--ns-surface); padding: 14px; display: flex; flex-direction: column; min-height: 0; }
 .ns-chapter-side-head { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 8px; }
 .ns-chapter-side-title { margin: 0; font-family: inherit; font-size: 16px; font-weight: 600; }
@@ -1214,32 +1379,47 @@ window.__ModuleLoader__.load({
 .ns-save-state-error { color: var(--ns-danger); }
 .ns-compare-locked { opacity: 0.5; filter: grayscale(0.25); user-select: none; transition: opacity 180ms ease, filter 180ms ease; }
 .ns-compare-locked button, .ns-compare-locked input, .ns-compare-locked textarea, .ns-compare-locked select { cursor: not-allowed; }
-.ns-compare-view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.ns-compare-topbar { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 10px 18px; }
-.ns-compare-heading { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.ns-compare-title { margin: 0; font-family: inherit; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--ns-text); overflow-wrap: anywhere; }
+.ns-compare-overlay { position: absolute; inset: 0; z-index: 50; display: flex; min-width: 0; min-height: 0; overflow: hidden; border-radius: 18px; background: color-mix(in srgb, var(--ns-bg) 84%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.ns-compare-panel { width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--ns-border-strong); border-radius: 18px; background: color-mix(in srgb, var(--ns-surface) 92%, transparent); box-shadow: var(--ns-shadow); }
+.ns-compare-topbar { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 18px 10px; }
+.ns-compare-heading { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ns-compare-title { margin: 0; font-family: inherit; font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--ns-text); overflow-wrap: anywhere; }
 .ns-compare-meta { margin: 0; color: var(--ns-muted); font-size: 12px; line-height: 1.6; }
-.ns-compare-topbar .ns-compare-exit { flex: none; }
-.ns-compare-warning { margin: 0 16px 10px 18px; }
-.ns-compare-error { margin: 0 16px 10px 18px; }
-.ns-compare-undo { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px 10px 18px; padding: 8px 11px; border: 1px solid var(--ns-accent-line); border-radius: 10px; background: color-mix(in srgb, var(--ns-accent-soft) 64%, var(--ns-surface)); color: var(--ns-text); font-size: 12px; line-height: 1.6; }
-.ns-compare-undo-text { min-width: 0; }
-.ns-compare-undo .ns-btn { flex: none; }
-.ns-compare-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 12px 18px 8px; display: flex; flex-direction: column; gap: 6px; scrollbar-gutter: stable; }
-.ns-compare-item { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: start; }
-.ns-compare-line-number { padding-top: 9px; text-align: right; color: var(--ns-muted); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; user-select: none; }
-.ns-compare-line { min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 3px 8px; padding: 8px 10px; border-radius: 9px; font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
-.ns-compare-line-same { color: var(--ns-muted); background: color-mix(in srgb, var(--ns-surface-2) 38%, transparent); opacity: 0.55; }
-.ns-compare-pair { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.ns-compare-line-prose { border-left: 3px solid color-mix(in srgb, var(--ns-danger) 55%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 8%, var(--ns-surface)); }
-.ns-compare-line-version { border-left: 3px solid var(--ns-accent); background: color-mix(in srgb, var(--ns-accent-soft) 74%, var(--ns-surface)); }
-.ns-compare-label { flex: none; max-width: 45%; color: var(--ns-muted); font-size: 11px; line-height: 2; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ns-compare-line-version .ns-compare-label { color: var(--ns-accent); }
-.ns-compare-text { flex: 1 1 140px; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ns-compare-hint { margin: 4px 0 0; max-width: 80ch; color: var(--ns-muted); font-size: 11px; line-height: 1.7; }
+.ns-compare-options { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 4px; }
+.ns-compare-option { display: inline-flex; align-items: center; gap: 5px; color: var(--ns-muted); font-size: 11px; line-height: 1.7; cursor: pointer; user-select: none; }
+.ns-compare-option input { margin: 0; accent-color: var(--ns-accent); }
+.ns-compare-dirty { align-self: flex-start; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--ns-accent-soft) 78%, var(--ns-surface)); color: var(--ns-accent); font-size: 11px; line-height: 1.6; font-weight: 600; }
+.ns-compare-undo-btn { flex: none; }
+.ns-compare-columns { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 14px 7px; }
+.ns-compare-column-title { min-width: 0; padding: 0 10px; color: var(--ns-muted); font-size: 11px; line-height: 1.6; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-compare-column-title:last-child { color: var(--ns-accent); }
+.ns-compare-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 14px 12px; display: flex; flex-direction: column; gap: 4px; scrollbar-gutter: stable; overscroll-behavior: contain; }
+.ns-compare-row { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.ns-compare-cell { min-width: 0; display: grid; align-items: start; gap: 6px; padding: 6px 8px; border: 1px solid transparent; border-radius: 9px; background: color-mix(in srgb, var(--ns-surface-2) 26%, transparent); font-size: 13px; line-height: 1.75; }
+.ns-compare-cell-left { grid-template-columns: 32px minmax(0, 1fr) 27px; }
+.ns-compare-cell-right { grid-template-columns: 27px 32px minmax(0, 1fr); }
+.ns-compare-line-number { padding-top: 2px; text-align: right; color: var(--ns-muted); font-size: 11px; line-height: 1.7; font-variant-numeric: tabular-nums; user-select: none; }
+.ns-compare-text { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ns-compare-text-missing { color: var(--ns-muted); font-style: italic; }
+.ns-compare-cell-same { color: var(--ns-muted); background: color-mix(in srgb, var(--ns-surface-2) 30%, transparent); opacity: 0.55; }
+.ns-compare-cell-delete[data-side="left"], .ns-compare-cell-modified[data-side="left"] { border-color: color-mix(in srgb, var(--ns-danger) 32%, var(--ns-border)); background: color-mix(in srgb, var(--ns-danger) 8%, var(--ns-surface)); }
+.ns-compare-cell-insert[data-side="right"], .ns-compare-cell-modified[data-side="right"] { border-color: color-mix(in srgb, var(--ns-accent) 36%, var(--ns-border)); background: color-mix(in srgb, var(--ns-accent-soft) 62%, var(--ns-surface)); }
+.ns-compare-inline { border-radius: 3px; }
+.ns-compare-cell-left .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-danger) 28%, transparent); color: color-mix(in srgb, var(--ns-danger) 78%, var(--ns-text)); }
+.ns-compare-cell-right .ns-compare-inline-changed { background: color-mix(in srgb, var(--ns-accent) 28%, transparent); color: color-mix(in srgb, var(--ns-accent) 82%, var(--ns-text)); }
 .ns-compare-empty-text { color: var(--ns-muted); font-style: italic; opacity: 0.8; }
-.ns-compare-line-actions { flex: none; display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.ns-compare-line-actions .ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; }
-.ns-compare-line-actions .ns-btn.ns-compare-replace { min-height: 24px; padding: 0 8px; font-size: 11px; }
+.ns-compare-action-slot, .ns-compare-action { align-self: start; justify-self: center; width: 27px; min-height: 27px; display: inline-flex; align-items: center; justify-content: center; }
+.ns-compare-action.ns-btn.ns-btn-icon.ns-btn-sm { width: 24px; height: 24px; min-height: 24px; padding: 0; }
+.ns-btn.ns-compare-action-delete { color: var(--ns-danger); background: color-mix(in srgb, var(--ns-danger) 12%, var(--ns-surface)); }
+.ns-btn.ns-compare-action-delete:hover:not(:disabled) { color: var(--ns-danger); background: color-mix(in srgb, var(--ns-danger) 20%, var(--ns-surface)); }
+.ns-btn.ns-compare-action-move { color: var(--ns-accent); background: var(--ns-accent-soft); }
+.ns-btn.ns-compare-action-move:hover:not(:disabled) { color: var(--ns-accent); background: color-mix(in srgb, var(--ns-accent) 20%, var(--ns-surface)); }
+.ns-compare-fold-row { flex: none; display: flex; }
+.ns-compare-fold { width: 100%; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; padding: 7px 12px; border: 1px dashed var(--ns-border); border-radius: 9px; background: color-mix(in srgb, var(--ns-surface-2) 30%, transparent); color: var(--ns-muted); font-size: 12px; line-height: 1.6; text-align: center; cursor: pointer; }
+.ns-compare-fold:hover { border-color: var(--ns-border-strong); background: var(--ns-surface-2); color: var(--ns-text); }
+.ns-compare-fold-ranges { color: var(--ns-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.ns-compare-footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 11px 18px 14px; border-top: 1px solid var(--ns-border); background: color-mix(in srgb, var(--ns-surface-2) 26%, transparent); }
 .ns-ai-panel { position: relative; overflow: hidden; width: 100%; max-width: 900px; margin: 0 auto; padding: 18px; border: 0; border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ns-accent) 11%, transparent), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--ns-surface-2) 38%, var(--ns-surface)), var(--ns-surface)); }
 .ns-ai-prompt { min-height: 112px; resize: vertical; font-size: 13px; line-height: 1.8; }
 .ns-ai-settings { flex: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
@@ -1415,6 +1595,7 @@ window.__ModuleLoader__.load({
   .ns-portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ns-export-grid { grid-template-columns: minmax(0, 1fr); }
   .ns-scroll-chapter { overflow-y: auto; }
+  .ns-compare-overlay { position: fixed; inset: 12px; z-index: 100; }
   .ns-chapter-layout { grid-template-columns: 290px minmax(0, 1fr); grid-template-areas: "side work" "rail rail"; }
   .ns-chapter-versions { position: static; height: auto; max-height: none; }
   .ns-chapter-versions .ns-version-pane { flex: none; max-height: 360px; }
@@ -2408,9 +2589,11 @@ window.__ModuleLoader__.load({
       const [outlinePending, setOutlinePending] = useState(null);
       const [outlineStatus, setOutlineStatus] = useState({ chapterId: null, status: "idle", savedText: "", failedText: "", error: "" });
       const [compareVersionId, setCompareVersionId] = useState(null);
-      const [compareBusy, setCompareBusy] = useState(false);
-      const [compareUndo, setCompareUndo] = useState(null);
-      const [compareError, setCompareError] = useState("");
+      const [compareWorkingText, setCompareWorkingText] = useState("");
+      const [compareHistory, setCompareHistory] = useState([]);
+      const [compareExpanded, setCompareExpanded] = useState(() => new Set());
+      const [compareIgnoreTrailing, setCompareIgnoreTrailing] = useState(false);
+      const [compareTabsAsSpaces, setCompareTabsAsSpaces] = useState(false);
       const [volumeDialog, setVolumeDialog] = useState(null);
       const [volumeBusy, setVolumeBusy] = useState(false);
       const [volumeName, setVolumeName] = useState("");
@@ -2430,6 +2613,8 @@ window.__ModuleLoader__.load({
       const chapterMenuRef = useRef(null);
       const chapterMenuTriggerRef = useRef(null);
       const chapterSideRef = useRef(null);
+      const compareWorkingRef = useRef("");
+      const compareHistoryRef = useRef([]);
       const latestEditorRef = useRef({ chapterId: null, archived: false, kind: "content", versionId: null });
       const latestOutlineRef = useRef({ chapterId: null, archived: false });
 
@@ -2494,10 +2679,7 @@ window.__ModuleLoader__.load({
         if (savedOutline && !restoredOutline) writeDraft(selectedKey, "outline", null);
         setOutlineStatus({ chapterId: selectedKey, status: "idle", savedText: "", failedText: "", error: "" });
         setCardTab("versions");
-        setCompareVersionId(null);
-        setCompareBusy(false);
-        setCompareUndo(null);
-        setCompareError("");
+        resetCompareSession();
         setFocus("");
         setTargetWords(2500);
         setReferenceVersionId("");
@@ -2640,27 +2822,17 @@ window.__ModuleLoader__.load({
           : defaultName;
       };
       const compareData = useMemo(() => {
-        if (!compareVersion || !selected) return { rows: [], proseCount: 0, versionCount: 0, mismatch: false };
-        const proseLines = textLines(proseText);
-        const versionLines = textLines(compareVersion.content);
-        const count = Math.max(proseLines.length, versionLines.length);
-        const rows = Array.from({ length: count }, (_, index) => {
-          const proseLine = index < proseLines.length ? proseLines[index] : null;
-          const versionLine = index < versionLines.length ? versionLines[index] : null;
-          return {
-            lineNumber: index + 1,
-            proseLine,
-            versionLine,
-            same: proseLine !== null && versionLine !== null && proseLine === versionLine,
-          };
+        if (!compareVersion || !selected) return { rows: [], leftCount: 0, rightCount: 0 };
+        return buildCompareRows(compareWorkingText, compareVersion.content, {
+          ignoreTrailingWhitespace: compareIgnoreTrailing,
+          tabsAsSpaces: compareTabsAsSpaces,
         });
-        return {
-          rows,
-          proseCount: proseLines.length,
-          versionCount: versionLines.length,
-          mismatch: proseLines.length !== versionLines.length,
-        };
-      }, [compareVersion, proseText, selected]);
+      }, [compareVersion, compareWorkingText, selected, compareIgnoreTrailing, compareTabsAsSpaces]);
+      const compareVisibleRows = useMemo(
+        () => foldCompareRows(compareData.rows, compareExpanded),
+        [compareData.rows, compareExpanded],
+      );
+      const compareDirty = compareMode && compareWorkingText !== normalizeLineEndings(proseText);
       const modelOptions = (models && models.models) || [];
       const selectedModelToken = chosenModel ? modelToken(chosenModel) : "";
       const modelSelectValue = modelOptions.some(item => modelToken(item) === selectedModelToken) ? selectedModelToken : "";
@@ -2675,7 +2847,7 @@ window.__ModuleLoader__.load({
       const actionsBusy = editorBusy || autoSaving;
       const listLocked = autoSaving || savingVersion || versionBusy || volumeBusy || exporting !== null || !!versionDialog || !!volumeDialog || compareMode;
       const versionActionsDisabled = archived || autoSaving || dirtyEditor || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog || compareMode;
-      const compareEntryDisabled = compareMode || compareBusy || autoSaving || dirtyEditor || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
+      const compareEntryDisabled = compareMode || autoSaving || dirtyEditor || savingVersion || versionBusy || volumeBusy || exporting !== null || !!runningJob || !!versionDialog || !!volumeDialog;
       const compareEntryTitle = dirtyEditor || autoSaving ? t("chapters.compareWaitSave") : t("chapters.compare");
       const versionBlockNote = archived
         ? ""
@@ -2745,21 +2917,8 @@ window.__ModuleLoader__.load({
       useEffect(() => {
         if (!compareVersionId) return;
         if (selected && compareVersion) return;
-        setCompareVersionId(null);
-        setCompareBusy(false);
-        setCompareUndo(null);
-        setCompareError("");
+        resetCompareSession();
       }, [compareVersionId, compareVersion, selected]);
-
-      useEffect(() => {
-        if (!compareUndo) return;
-        if (!selected || compareUndo.chapterId !== selected.id) {
-          setCompareUndo(null);
-          return;
-        }
-        const lines = textLines(proseText);
-        if (lines[compareUndo.lineNumber - 1] !== compareUndo.replacementLine) setCompareUndo(null);
-      }, [compareUndo, selected, proseText]);
 
       useEffect(() => {
         if (!referenceVersionId) return;
@@ -3067,113 +3226,102 @@ window.__ModuleLoader__.load({
         setVersionDialog({ kind: "use", version });
       }
 
+      function resetCompareSession() {
+        compareWorkingRef.current = "";
+        compareHistoryRef.current = [];
+        setCompareVersionId(null);
+        setCompareWorkingText("");
+        setCompareHistory([]);
+        setCompareExpanded(new Set());
+        setCompareIgnoreTrailing(false);
+        setCompareTabsAsSpaces(false);
+      }
+
       function enterCompare(version) {
-        if (!selected || !version || compareEntryDisabled || compareBusy) return;
+        if (!selected || !version || compareEntryDisabled) return;
         if (version.chapterId !== selected.id || !versions.some(item => item.id === version.id)) return;
+        compareWorkingRef.current = normalizeLineEndings(proseText);
+        compareHistoryRef.current = [];
+        setCompareWorkingText(compareWorkingRef.current);
+        setCompareHistory([]);
+        setCompareExpanded(new Set());
         setCompareVersionId(version.id);
-        setCompareUndo(null);
-        setCompareError("");
         setChapterMenuOpen(false);
       }
 
       function exitCompare() {
-        if (compareBusy) return;
-        setCompareVersionId(null);
-        setCompareUndo(null);
-        setCompareError("");
+        resetCompareSession();
       }
 
-      async function copyCompareLine(lineNumber, line) {
-        const copied = await writeClipboardText(String(line ?? ""));
-        if (copied) notify(t("toast.versionLineCopied", { n: lineNumber }), "success");
-        else notify(t("toast.versionLineCopyFailed"), "error");
+      function applyCompareWorkingText(nextText) {
+        if (!compareMode || archived || nextText === compareWorkingRef.current) return;
+        compareHistoryRef.current = [...compareHistoryRef.current, compareWorkingRef.current];
+        compareWorkingRef.current = nextText;
+        setCompareWorkingText(nextText);
+        setCompareHistory(compareHistoryRef.current);
       }
 
-      async function replaceCompareLine(row) {
-        if (!selected || !compareVersion || archived || compareBusy) return;
-        if (row.same || row.proseLine === null || row.versionLine === null) return;
-        const chapterId = selected.id;
-        const versionId = compareVersion.id;
-        const versionUpdatedAt = compareVersion.updatedAt;
-        setCompareBusy(true);
-        setCompareError("");
-        try {
-          await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/replace-prose-line", {
-            method: "POST",
-            body: {
-              lineNumber: row.lineNumber,
-              expectedLine: row.proseLine,
-              replacementLine: row.versionLine,
-              expectedProseUpdatedAt: proseUpdatedAt,
-              sourceVersionId: versionId,
-              expectedVersionUpdatedAt: versionUpdatedAt,
-            },
-          });
-          notifyDataChanged();
-          const refreshed = await refresh(true);
-          if (!mountedRef.current || selectedIdRef.current !== chapterId) return;
-          if (!refreshed) {
-            const message = t("chapters.compareRefreshFailed");
-            setCompareError(message);
-            notify(message, "error");
-            return;
-          }
-          setCompareUndo({
-            chapterId,
-            lineNumber: row.lineNumber,
-            previousLine: row.proseLine,
-            replacementLine: row.versionLine,
-          });
-          notify(t("toast.proseLineReplaced", { n: row.lineNumber }), "success");
-        } catch (error) {
-          if (mountedRef.current && selectedIdRef.current === chapterId) {
-            const message = errorText(t, error);
-            setCompareError(message);
-            notify(message, "error");
-            if (error.code === "conflict" || error.code === "not_found") await refresh(true);
-          }
-        } finally {
-          if (mountedRef.current) setCompareBusy(false);
+      function deleteCompareLeftLine(row) {
+        if (!compareMode || archived || !row) return;
+        if (row.kind !== "delete" && row.kind !== "modified") return;
+        const lines = compareWorkingRef.current.split("\n");
+        if (!Number.isInteger(row.leftIndex) || lines[row.leftIndex] !== row.leftText) return;
+        const next = lines.slice();
+        next.splice(row.leftIndex, 1);
+        applyCompareWorkingText(next.join("\n"));
+      }
+
+      function moveCompareRightLine(row) {
+        if (!compareMode || archived || !row || row.rightText === null) return;
+        if (row.kind !== "insert" && row.kind !== "modified") return;
+        const lines = compareWorkingRef.current.split("\n");
+        const next = lines.slice();
+        if (row.kind === "modified") {
+          if (!Number.isInteger(row.leftIndex) || lines[row.leftIndex] !== row.leftText) return;
+          next[row.leftIndex] = row.rightText;
+        } else {
+          if (!Number.isInteger(row.leftIndex) || row.leftIndex < 0 || row.leftIndex > lines.length) return;
+          next.splice(row.leftIndex, 0, row.rightText);
         }
+        applyCompareWorkingText(next.join("\n"));
       }
 
-      async function undoCompareLine() {
-        if (!selected || !compareUndo || archived || compareBusy) return;
-        const undo = compareUndo;
+      function undoCompareChange() {
+        if (!compareMode || archived || !compareHistoryRef.current.length) return;
+        const history = compareHistoryRef.current;
+        const previous = history[history.length - 1];
+        compareHistoryRef.current = history.slice(0, -1);
+        compareWorkingRef.current = previous;
+        setCompareHistory(compareHistoryRef.current);
+        setCompareWorkingText(previous);
+      }
+
+      function expandCompareRun(runKey) {
+        if (!compareMode || !runKey) return;
+        setCompareExpanded(previous => {
+          if (previous.has(runKey)) return previous;
+          const next = new Set(previous);
+          next.add(runKey);
+          return next;
+        });
+      }
+
+      function saveCompareChanges() {
+        if (!selected || !compareMode || archived) return;
         const chapterId = selected.id;
-        setCompareBusy(true);
-        setCompareError("");
-        try {
-          await apiRequest("/chapters/" + encodeURIComponent(chapterId) + "/replace-prose-line", {
-            method: "POST",
-            body: {
-              lineNumber: undo.lineNumber,
-              expectedLine: undo.replacementLine,
-              replacementLine: undo.previousLine,
-              expectedProseUpdatedAt: proseUpdatedAt,
-            },
-          });
-          notifyDataChanged();
-          const refreshed = await refresh(true);
-          if (!mountedRef.current || selectedIdRef.current !== chapterId) return;
-          if (!refreshed) {
-            const message = t("chapters.compareRefreshFailed");
-            setCompareError(message);
-            notify(message, "error");
-            return;
-          }
-          setCompareUndo(null);
-          notify(t("toast.proseLineUndone", { n: undo.lineNumber }), "success");
-        } catch (error) {
-          if (mountedRef.current && selectedIdRef.current === chapterId) {
-            const message = errorText(t, error);
-            setCompareError(message);
-            notify(message, "error");
-            if (error.code === "conflict" || error.code === "not_found") await refresh(true);
-          }
-        } finally {
-          if (mountedRef.current) setCompareBusy(false);
+        const nextText = compareWorkingRef.current;
+        const changed = nextText !== normalizeLineEndings(proseText);
+        resetCompareSession();
+        if (!changed) return;
+        if (selectedVersionIdRef.current !== null) {
+          selectedVersionIdRef.current = null;
+          setSelectedVersionId(null);
         }
+        const next = { text: nextText, targetKey: "content", savedAt: Date.now() };
+        setPending(next);
+        writeDraft(chapterId, "content", next);
+        setAutoSaveStatus({ chapterId, targetKey: "content", status: "idle", savedText: "", failedText: "", error: "" });
+        void autoSaveEditor(chapterId, nextText, null);
       }
 
       function selectVersionForEditing(versionId) {
@@ -3434,71 +3582,127 @@ window.__ModuleLoader__.load({
             })));
       }
 
-      function compareView() {
-        const renderLineText = (line, missing = false) => {
-          if (line === null) return h("span", { className: "ns-compare-empty-text" }, t(missing ? "chapters.compareMissingLine" : "chapters.compareEmptyLine"));
-          if (line === "") return h("span", { className: "ns-compare-empty-text" }, t("chapters.compareEmptyLine"));
-          return line;
+      function compareOverlay() {
+        if (!compareMode) return null;
+        const renderContent = (segments, text) => {
+          if (text === null) return h("span", { className: "ns-compare-empty-text" }, t("chapters.compareMissingLine"));
+          if (text === "") return h("span", { className: "ns-compare-empty-text" }, t("chapters.compareEmptyLine"));
+          if (!segments) return text;
+          return segments.map((segment, index) => h(segment.changed ? "mark" : "span", {
+            key: index,
+            className: segment.changed ? "ns-compare-inline ns-compare-inline-changed" : "ns-compare-inline",
+          }, segment.text));
         };
+        const rangeLabel = (start, end) => start === end ? String(start) : start + "–" + end;
+        const renderCell = (row, side) => {
+          const isLeft = side === "left";
+          const text = isLeft ? row.leftDisplay : row.rightDisplay;
+          const segments = row.kind === "modified" ? (isLeft ? row.leftSegments : row.rightSegments) : null;
+          const lineNumber = isLeft ? row.leftNumber : row.rightNumber;
+          const missing = text === null;
+          const canDelete = isLeft && (row.kind === "delete" || row.kind === "modified");
+          const canMove = !isLeft && (row.kind === "insert" || row.kind === "modified");
+          let action = h("span", { className: "ns-compare-action-slot", "aria-hidden": "true" });
+          if (canDelete) {
+            action = h(IconButton, {
+              label: t("chapters.compareDeleteLeftLine", { n: row.leftNumber }),
+              icon: "trash", size: "sm", className: "ns-compare-action ns-compare-action-delete",
+              disabled: archived, onClick: () => deleteCompareLeftLine(row),
+            });
+          } else if (canMove) {
+            action = h(IconButton, {
+              label: t("chapters.compareMoveRightLine", { n: row.rightNumber }),
+              icon: "arrowLeft", size: "sm", className: "ns-compare-action ns-compare-action-move",
+              title: t(row.kind === "modified" ? "chapters.compareMoveReplaceHint" : "chapters.compareMoveInsertHint"),
+              disabled: archived, onClick: () => moveCompareRightLine(row),
+            });
+          }
+          const numbered = h("span", { className: "ns-compare-line-number" }, lineNumber === null ? "" : String(lineNumber));
+          const content = h("div", { className: "ns-compare-text" + (missing ? " ns-compare-text-missing" : "") },
+            renderContent(segments, text));
+          const cellClass = "ns-compare-cell ns-compare-cell-" + side + " ns-compare-cell-" + row.kind
+            + (row.kind === "equal" ? " ns-compare-cell-same" : "");
+          return h("div", {
+            className: cellClass,
+            "data-side": side,
+            "data-line-number": lineNumber === null ? "" : String(lineNumber),
+          },
+            isLeft
+              ? h(React.Fragment, null, numbered, content, action)
+              : h(React.Fragment, null, action, numbered, content));
+        };
+
         return h("div", {
-          className: "ns-compare-view", role: "region", "aria-label": t("chapters.compareViewLabel"),
-          "aria-readonly": "true",
+          className: "ns-compare-overlay", role: "dialog", "aria-modal": "true",
+          "aria-label": t("chapters.compareViewLabel"),
         },
-          h("div", { className: "ns-compare-topbar" },
-            h("div", { className: "ns-compare-heading" },
-              h("h3", { className: "ns-compare-title" }, t("chapters.compareTitle", { version: compareVersionName })),
-              h("p", { className: "ns-compare-meta" }, t("chapters.compareLineCounts", { prose: compareData.proseCount, version: compareData.versionCount }))),
-            h(Button, {
-              size: "sm", icon: "arrowLeft", className: "ns-compare-exit",
-              disabled: compareBusy, onClick: exitCompare,
-            }, t("chapters.exitCompare"))),
-          compareData.mismatch
-            ? h("div", { className: "ns-inline-warn ns-compare-warning", role: "status" },
-                t("chapters.compareLineCountWarning", { prose: compareData.proseCount, version: compareData.versionCount }))
-            : null,
-          compareError
-            ? h("div", { className: "ns-error-row ns-compare-error", role: "alert" }, h("span", { className: "ns-error-text" }, compareError))
-            : null,
-          compareUndo
-            ? h("div", { className: "ns-compare-undo" },
-                h("span", { className: "ns-compare-undo-text", role: "status" },
-                  t("chapters.compareUndoHint", { n: compareUndo.lineNumber })),
-                h(Button, {
-                  size: "sm", icon: "history", disabled: archived || compareBusy,
-                  onClick: () => void undoCompareLine(),
-                }, t("chapters.undoCompareReplace")))
-            : null,
-          h("div", { className: "ns-compare-scroll", tabIndex: 0, "aria-label": t("chapters.compareViewLabel") },
-            compareData.rows.map(row => h("div", {
-              key: row.lineNumber,
-              className: "ns-compare-item " + (row.same ? "ns-compare-item-same" : "ns-compare-item-diff"),
-              "data-line-number": row.lineNumber,
-            },
-              h("span", { className: "ns-compare-line-number" }, row.lineNumber),
-              row.same
-                ? h("div", { className: "ns-compare-line ns-compare-line-same" }, h("span", { className: "ns-compare-text" }, renderLineText(row.proseLine)))
-                : h("div", { className: "ns-compare-pair" },
-                    h("div", { className: "ns-compare-line ns-compare-line-prose" },
-                      h("span", { className: "ns-compare-label" }, t("chapters.prose")),
-                      h("span", { className: "ns-compare-text" }, renderLineText(row.proseLine, true))),
-                    h("div", { className: "ns-compare-line ns-compare-line-version" },
-                      h("span", { className: "ns-compare-label", title: compareVersionName }, compareVersionName),
-                      h("span", { className: "ns-compare-text" }, renderLineText(row.versionLine, true)),
-                      row.versionLine !== null
-                        ? h("span", { className: "ns-compare-line-actions" },
-                            h(IconButton, {
-                              label: t("chapters.copyVersionLine", { n: row.lineNumber }), icon: "copy", size: "sm",
-                              onClick: () => void copyCompareLine(row.lineNumber, row.versionLine),
-                            }),
-                            h(Button, {
-                              size: "sm", icon: "replace", className: "ns-compare-replace",
-                              disabled: archived || compareBusy || row.proseLine === null,
-                              title: archived
-                                ? t("chapters.archivedBanner")
-                                : row.proseLine === null ? t("chapters.replaceLineMissing") : undefined,
-                              onClick: () => void replaceCompareLine(row),
-                            }, t("chapters.replaceProseLine", { n: row.lineNumber })))
-                        : null))))));
+          h("div", { className: "ns-compare-panel" },
+            h("div", { className: "ns-compare-topbar" },
+              h("div", { className: "ns-compare-heading" },
+                h("h3", { className: "ns-compare-title" }, t("chapters.compareTitle", { version: compareVersionName })),
+                h("p", { className: "ns-compare-meta" },
+                  t("chapters.compareLineCounts", { prose: compareData.leftCount, version: compareData.rightCount })),
+                h("p", { className: "ns-compare-hint" }, t("chapters.compareHint")),
+                h("div", { className: "ns-compare-options", role: "group", "aria-label": t("chapters.compareOptions") },
+                  h("label", { className: "ns-compare-option" },
+                    h("input", {
+                      type: "checkbox", checked: compareIgnoreTrailing,
+                      onChange: event => setCompareIgnoreTrailing(event.target.checked),
+                    }),
+                    h("span", null, t("chapters.compareIgnoreTrailing"))),
+                  h("label", { className: "ns-compare-option" },
+                    h("input", {
+                      type: "checkbox", checked: compareTabsAsSpaces,
+                      onChange: event => setCompareTabsAsSpaces(event.target.checked),
+                    }),
+                    h("span", null, t("chapters.compareTabsAsSpaces")))),
+                compareDirty ? h("span", { className: "ns-compare-dirty", role: "status" }, t("chapters.compareTemporary")) : null),
+              h(Button, {
+                size: "sm", icon: "history", className: "ns-compare-undo-btn",
+                disabled: archived || compareHistory.length === 0,
+                title: t("chapters.compareUndoTitle", { count: compareHistory.length }),
+                onClick: undoCompareChange,
+              }, t("chapters.compareUndo", { count: compareHistory.length }))),
+            h("div", { className: "ns-compare-columns" },
+              h("span", { className: "ns-compare-column-title" }, t("chapters.compareLeftTitle")),
+              h("span", { className: "ns-compare-column-title", title: compareVersionName }, compareVersionName)),
+            h("div", {
+              className: "ns-compare-scroll", tabIndex: 0, "aria-label": t("chapters.compareViewLabel"),
+            }, compareVisibleRows.map(row => {
+              if (row.kind === "fold") {
+                return h("div", { key: "fold:" + row.runKey, className: "ns-compare-fold-row" },
+                  h("button", {
+                    type: "button", className: "ns-compare-fold",
+                    "aria-label": t("chapters.compareFold", { count: row.count }),
+                    "aria-expanded": "false", "data-run-key": row.runKey,
+                    onClick: () => expandCompareRun(row.runKey),
+                  },
+                    h(Icon, { name: "chevronDown", size: 14 }),
+                    h("span", null, t("chapters.compareFold", { count: row.count })),
+                    h("span", { className: "ns-compare-fold-ranges" },
+                      t("chapters.compareFoldRanges", {
+                        left: rangeLabel(row.leftStart, row.leftEnd),
+                        right: rangeLabel(row.rightStart, row.rightEnd),
+                      }))));
+              }
+              const rowKey = row.kind + ":" + row.leftIndex + ":" + row.rightIndex + ":" + (row.runKey || "");
+              return h("div", {
+                key: rowKey,
+                className: "ns-compare-row ns-compare-row-" + row.kind,
+                "data-compare-kind": row.kind,
+                "data-left-number": row.leftNumber === null ? "" : String(row.leftNumber),
+                "data-right-number": row.rightNumber === null ? "" : String(row.rightNumber),
+              }, renderCell(row, "left"), renderCell(row, "right"));
+            })),
+            h("div", { className: "ns-compare-footer" },
+              h(Button, {
+                size: "sm", icon: "arrowLeft", className: "ns-compare-exit", onClick: exitCompare,
+              }, t("chapters.exitCompare")),
+              h(Button, {
+                size: "sm", tone: "primary", icon: "save", className: "ns-compare-save",
+                disabled: archived, title: archived ? t("chapters.archivedBanner") : undefined,
+                onClick: saveCompareChanges,
+              }, t("chapters.saveCompareChanges")))));
       }
 
       function toggleVolume(volumeId) {
@@ -3724,22 +3928,25 @@ window.__ModuleLoader__.load({
                     h(Button, { size: "sm", tone: "ghost", icon: "archive", "aria-pressed": showArchived, disabled: compareMode, onClick: () => setShowArchived(value => !value) },
                       showArchived ? t("common.hideArchived") : t("common.showArchived", { count: archivedCount }))) : null,
                   chapterActionsMenu()),
-                selected ? h("section", { className: "ns-chapter-work" },
+                selected ? h("section", {
+                  className: "ns-chapter-work" + (compareMode ? " ns-compare-locked" : ""),
+                  inert: compareMode ? "" : undefined,
+                  "aria-disabled": compareMode ? "true" : undefined,
+                  title: compareMode ? t("chapters.compareLocked") : undefined,
+                },
                   archived ? h("div", { className: "ns-archived-banner" },
                     h(Icon, { name: "archive", size: 15 }), t("chapters.archivedBanner")) : null,
                   h("div", { className: "ns-editor-wrap" },
                     h("div", { className: "ns-prose-paper" },
-                      compareMode
-                        ? compareView()
-                        : h(React.Fragment, null,
-                            saveIndicatorVisible ? saveStateIcon : null,
-                            h("textarea", {
-                              className: "ns-editor ns-editor-prose",
-                              "aria-label": selectedVersion ? t("chapters.editVersionContent") : t("chapters.prose"),
-                              value: displayText,
-                              placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
-                              onChange: event => editProse(event.target.value),
-                            }))),
+                      h(React.Fragment, null,
+                        saveIndicatorVisible ? saveStateIcon : null,
+                        h("textarea", {
+                          className: "ns-editor ns-editor-prose",
+                          "aria-label": selectedVersion ? t("chapters.editVersionContent") : t("chapters.prose"),
+                          value: displayText,
+                          placeholder: t("chapters.prosePlaceholder"), disabled: archived || editorBusy,
+                          onChange: event => editProse(event.target.value),
+                        }))),
                     !compareMode && autoFailedForPending ? h("div", { className: "ns-error-row ns-prose-error", role: "alert" },
                       h("span", { className: "ns-error-text" },
                         autoForSelected.error
@@ -3809,7 +4016,8 @@ window.__ModuleLoader__.load({
                             : outlineSaving
                               ? h("span", { className: "ns-outline-status", role: "status" }, t("chapters.autoSaveSaving"))
                               : null)),
-                  aiPanel()) : null),
+                  aiPanel()) : null,
+                compareMode ? compareOverlay() : null),
           null),
         versionDialog ? h(Modal, {
           title: versionDialog.kind === "rename" ? t("chapters.renameVersion") : versionDialog.kind === "delete" ? t("chapters.deleteVersion") : versionDialog.kind === "save" ? t("chapters.saveVersion") : t("chapters.useVersion"),

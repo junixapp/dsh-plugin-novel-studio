@@ -368,62 +368,94 @@ test('create buttons are data-gated: page header with data and empty state witho
   assert.doesNotMatch(source, /actions: h\(Button, \{ tone: "primary", icon: "plus"/)
 })
 
-test('version comparison stays read-only, locks both side regions, and replaces only the chosen line', () => {
+test('version comparison uses Myers alignment, folds matching runs, and edits only a temporary overlay', () => {
   const start = source.indexOf('function Chapters(')
   const end = source.indexOf('function ExportPage(', start)
   assert.ok(start > 0 && end > start)
   const chapters = source.slice(start, end)
-  const compareStart = chapters.indexOf('function compareView()')
+  const compareStart = chapters.indexOf('function compareOverlay()')
   const compareEnd = chapters.indexOf('function toggleVolume(', compareStart)
   assert.ok(compareStart > 0 && compareEnd > compareStart)
-  const compareView = chapters.slice(compareStart, compareEnd)
+  const compareOverlay = chapters.slice(compareStart, compareEnd)
   const versionCardStart = chapters.indexOf('function versionCard(')
-  const versionCard = chapters.slice(versionCardStart, chapters.indexOf('function compareView(', versionCardStart))
+  const versionCard = chapters.slice(versionCardStart, chapters.indexOf('function compareOverlay(', versionCardStart))
 
   assert.match(versionCard, /label: t\("chapters\.compare"\), icon: "compare", size: "sm",\s*disabled: compareEntryDisabled, title: compareEntryTitle,\s*onClick: \(\) => enterCompare\(version\),/)
   assert.match(chapters, /const \[compareVersionId, setCompareVersionId\] = useState\(null\);/)
-  assert.match(chapters, /const \[compareBusy, setCompareBusy\] = useState\(false\);/)
-  assert.match(chapters, /const \[compareUndo, setCompareUndo\] = useState\(null\);/)
-  assert.match(chapters, /function enterCompare\(version\) \{[\s\S]*?if \(version\.chapterId !== selected\.id \|\| !versions\.some\(item => item\.id === version\.id\)\) return;/)
-  assert.match(chapters, /function exitCompare\(\) \{[\s\S]*?setCompareVersionId\(null\);[\s\S]*?setCompareUndo\(null\);/)
+  assert.match(chapters, /const \[compareWorkingText, setCompareWorkingText\] = useState\(""\);/)
+  assert.match(chapters, /const \[compareHistory, setCompareHistory\] = useState\(\[\]\);/)
+  assert.match(chapters, /const \[compareExpanded, setCompareExpanded\] = useState\(\(\) => new Set\(\)\);/)
+  assert.match(chapters, /const \[compareIgnoreTrailing, setCompareIgnoreTrailing\] = useState\(false\);/)
+  assert.match(chapters, /const \[compareTabsAsSpaces, setCompareTabsAsSpaces\] = useState\(false\);/)
+  assert.match(chapters, /const compareWorkingRef = useRef\(""\);/)
+  assert.match(chapters, /const compareHistoryRef = useRef\(\[\]\);/)
+  assert.doesNotMatch(chapters, /compareBusy|const \[compareUndo|setCompareUndo|compareError\b/)
+  assert.doesNotMatch(chapters, /replace-prose-line|replaceCompareLine|copyCompareLine|undoCompareLine/)
 
-  // Fixed-index comparison: line N is always compared with line N, with no
-  // insertion/deletion realignment and no external diff algorithm.
-  assert.match(chapters, /const compareData = useMemo\(\(\) => \{[\s\S]*?const proseLines = textLines\(proseText\);[\s\S]*?const versionLines = textLines\(compareVersion\.content\);[\s\S]*?const rows = Array\.from\(\{ length: count \}, \(_, index\) => \{[\s\S]*?const proseLine = index < proseLines\.length \? proseLines\[index\] : null;[\s\S]*?const versionLine = index < versionLines\.length \? versionLines\[index\] : null;/)
-  assert.match(chapters, /same: proseLine !== null && versionLine !== null && proseLine === versionLine,/)
-  assert.match(chapters, /mismatch: proseLines\.length !== versionLines\.length,/)
-  assert.doesNotMatch(chapters, /diff-match-patch|myers|lcs/iu)
-  assert.match(compareView, /compareData\.mismatch\s*\? h\("div", \{ className: "ns-inline-warn ns-compare-warning", role: "status" \},\s*t\("chapters\.compareLineCountWarning"/)
+  // Myers is the alignment source. Each side keeps its own native line
+  // numbers, and inline character segments are built only for modified rows.
+  assert.match(chapters, /const compareData = useMemo\(\(\) => \{[\s\S]*?return buildCompareRows\(compareWorkingText, compareVersion\.content, \{[\s\S]*?ignoreTrailingWhitespace: compareIgnoreTrailing,[\s\S]*?tabsAsSpaces: compareTabsAsSpaces,[\s\S]*?\}\);[\s\S]*?\}, \[compareVersion, compareWorkingText, selected, compareIgnoreTrailing, compareTabsAsSpaces\]\);/)
+  assert.match(chapters, /const compareVisibleRows = useMemo\([\s\S]*?foldCompareRows\(compareData\.rows, compareExpanded\)/)
+  assert.match(chapters, /const compareDirty = compareMode && compareWorkingText !== normalizeLineEndings\(proseText\);/)
+  assert.doesNotMatch(chapters, /const rows = Array\.from\(\{ length: count \}/)
+  assert.doesNotMatch(chapters, /mismatch: proseLines\.length !== versionLines\.length/)
+  assert.match(chapters, /function enterCompare\(version\) \{[\s\S]*?if \(version\.chapterId !== selected\.id \|\| !versions\.some\(item => item\.id === version\.id\)\) return;[\s\S]*?compareWorkingRef\.current = normalizeLineEndings\(proseText\);/)
+  assert.match(chapters, /function applyCompareWorkingText\(nextText\) \{[\s\S]*?compareHistoryRef\.current = \[\.\.\.compareHistoryRef\.current, compareWorkingRef\.current\];[\s\S]*?setCompareHistory\(compareHistoryRef\.current\);/)
+  assert.match(chapters, /function deleteCompareLeftLine\(row\) \{[\s\S]*?next\.splice\(row\.leftIndex, 1\);[\s\S]*?applyCompareWorkingText\(next\.join\("\\n"\)\);/)
+  assert.match(chapters, /function moveCompareRightLine\(row\) \{[\s\S]*?next\[row\.leftIndex\] = row\.rightText;[\s\S]*?next\.splice\(row\.leftIndex, 0, row\.rightText\);[\s\S]*?applyCompareWorkingText\(next\.join\("\\n"\)\);/)
+  assert.match(chapters, /function undoCompareChange\(\) \{[\s\S]*?const previous = history\[history\.length - 1\];[\s\S]*?setCompareWorkingText\(previous\);/)
+  assert.match(chapters, /function expandCompareRun\(runKey\) \{[\s\S]*?const next = new Set\(previous\);[\s\S]*?next\.add\(runKey\);/)
 
-  assert.match(compareView, /className: "ns-compare-view", role: "region", "aria-label": t\("chapters\.compareViewLabel"\),\s*"aria-readonly": "true",/)
-  assert.match(compareView, /t\("chapters\.compareTitle", \{ version: compareVersionName \}\)/)
-  assert.match(compareView, /t\("chapters\.exitCompare"\)/)
+  // Compare edits are temporary state. Only Save commits the left result to
+  // current prose through the normal prose autosave path; it creates no version.
+  const applyStart = chapters.indexOf('function applyCompareWorkingText(')
+  const applyEnd = chapters.indexOf('function saveCompareChanges(', applyStart)
+  const temporaryEdits = chapters.slice(applyStart, applyEnd)
+  assert.ok(applyStart > 0 && applyEnd > applyStart)
+  assert.doesNotMatch(temporaryEdits, /apiRequest|writeDraft|setPending|autoSaveEditor|notifyDataChanged/)
+  assert.match(chapters, /function saveCompareChanges\(\) \{[\s\S]*?setPending\(next\);[\s\S]*?writeDraft\(chapterId, "content", next\);[\s\S]*?void autoSaveEditor\(chapterId, nextText, null\);/)
+  assert.match(chapters, /function resetCompareSession\(\) \{[\s\S]*?compareWorkingRef\.current = "";[\s\S]*?compareHistoryRef\.current = \[\];[\s\S]*?setCompareWorkingText\(""\);[\s\S]*?setCompareHistory\(\[\]\);[\s\S]*?setCompareExpanded\(new Set\(\)\);[\s\S]*?setCompareIgnoreTrailing\(false\);[\s\S]*?setCompareTabsAsSpaces\(false\);/)
+
+  assert.match(compareOverlay, /className: "ns-compare-overlay", role: "dialog", "aria-modal": "true",/)
+  assert.match(compareOverlay, /className: "ns-compare-panel"/)
+  assert.match(compareOverlay, /t\("chapters\.compareTitle", \{ version: compareVersionName \}\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareLineCounts", \{ prose: compareData\.leftCount, version: compareData\.rightCount \}\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareHint"\)/)
+  assert.match(compareOverlay, /className: "ns-compare-options", role: "group", "aria-label": t\("chapters\.compareOptions"\)/)
+  assert.match(compareOverlay, /checked: compareIgnoreTrailing,\s*onChange: event => setCompareIgnoreTrailing\(event\.target\.checked\),/)
+  assert.match(compareOverlay, /checked: compareTabsAsSpaces,\s*onChange: event => setCompareTabsAsSpaces\(event\.target\.checked\),/)
+  assert.match(compareOverlay, /t\("chapters\.compareIgnoreTrailing"\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareTabsAsSpaces"\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareLeftTitle"\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareUndo", \{ count: compareHistory\.length \}\)/)
+  assert.match(compareOverlay, /onClick: undoCompareChange/)
+  assert.match(compareOverlay, /className: "ns-compare-scroll", tabIndex: 0/)
+  assert.match(compareOverlay, /compareVisibleRows\.map\(row => \{/)
+  assert.match(compareOverlay, /row\.kind === "fold"/)
+  assert.match(compareOverlay, /t\("chapters\.compareFold", \{ count: row\.count \}\)/)
+  assert.match(compareOverlay, /onClick: \(\) => expandCompareRun\(row\.runKey\)/)
+  assert.match(compareOverlay, /h\(segment\.changed \? "mark" : "span",/)
+  assert.match(compareOverlay, /t\("chapters\.compareDeleteLeftLine", \{ n: row\.leftNumber \}\)/)
+  assert.match(compareOverlay, /onClick: \(\) => deleteCompareLeftLine\(row\)/)
+  assert.match(compareOverlay, /t\("chapters\.compareMoveRightLine", \{ n: row\.rightNumber \}\)/)
+  assert.match(compareOverlay, /t\(row\.kind === "modified" \? "chapters\.compareMoveReplaceHint" : "chapters\.compareMoveInsertHint"\)/)
+  assert.match(compareOverlay, /onClick: \(\) => moveCompareRightLine\(row\)/)
+  assert.match(compareOverlay, /data-line-number": lineNumber === null \? "" : String\(lineNumber\)/)
+  assert.match(compareOverlay, /className: "ns-compare-footer"[\s\S]*?t\("chapters\.exitCompare"\)[\s\S]*?t\("chapters\.saveCompareChanges"\)/)
+  assert.match(compareOverlay, /onClick: saveCompareChanges/)
+  assert.doesNotMatch(compareOverlay, /"aria-readonly": "true"/)
+
   assert.doesNotMatch(chapters, /chapters\.editorActions|toggleEditorActions|editorActionsMenu|clearMarkdownFormattingFromProse/)
-  assert.match(chapters, /compareMode\s*\?\s*compareView\(\)\s*:\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
+  assert.doesNotMatch(chapters, /compareMode\s*\?\s*compareOverlay\(\)\s*:\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
+  assert.match(chapters, /className: "ns-prose-paper" \},\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
+  assert.match(chapters, /aiPanel\(\)\) : null,\s*compareMode \? compareOverlay\(\) : null\),/)
 
-  assert.match(compareView, /row\.same\s*\? h\("div", \{ className: "ns-compare-line ns-compare-line-same" \}, h\("span", \{ className: "ns-compare-text" \}, renderLineText\(row\.proseLine\)\)\)/)
-  assert.match(compareView, /h\("div", \{ className: "ns-compare-pair" \},/)
-  assert.match(compareView, /className: "ns-compare-line ns-compare-line-prose"/)
-  assert.match(compareView, /className: "ns-compare-line ns-compare-line-version"/)
-  assert.match(compareView, /h\("span", \{ className: "ns-compare-label", title: compareVersionName \}, compareVersionName\)/)
-  assert.match(compareView, /label: t\("chapters\.copyVersionLine", \{ n: row\.lineNumber \}\), icon: "copy", size: "sm",/)
-  assert.match(compareView, /disabled: archived \|\| compareBusy \|\| row\.proseLine === null,/)
-  assert.match(compareView, /t\("chapters\.replaceProseLine", \{ n: row\.lineNumber \}\)/)
-  assert.match(compareView, /t\("chapters\.compareUndoHint", \{ n: compareUndo\.lineNumber \}\)/)
-  assert.match(compareView, /onClick: \(\) => void undoCompareLine\(\)/)
-
-  assert.match(chapters, /async function copyCompareLine\(lineNumber, line\) \{[\s\S]*?const copied = await writeClipboardText\(String\(line \?\? ""\)\);/)
-  assert.match(chapters, /async function replaceCompareLine\(row\) \{[\s\S]*?apiRequest\("\/chapters\/" \+ encodeURIComponent\(chapterId\) \+ "\/replace-prose-line", \{[\s\S]*?lineNumber: row\.lineNumber,\s*expectedLine: row\.proseLine,\s*replacementLine: row\.versionLine,\s*expectedProseUpdatedAt: proseUpdatedAt,\s*sourceVersionId: versionId,\s*expectedVersionUpdatedAt: versionUpdatedAt,/)
-  assert.match(chapters, /setCompareUndo\(\{\s*chapterId,\s*lineNumber: row\.lineNumber,\s*previousLine: row\.proseLine,\s*replacementLine: row\.versionLine,\s*\}\);/)
-  assert.match(chapters, /async function undoCompareLine\(\) \{[\s\S]*?lineNumber: undo\.lineNumber,\s*expectedLine: undo\.replacementLine,\s*replacementLine: undo\.previousLine,\s*expectedProseUpdatedAt: proseUpdatedAt,/)
-  assert.match(chapters, /setCompareUndo\(null\);\s*notify\(t\("toast\.proseLineUndone"/)
-  assert.match(chapters, /if \(!selected \|\| compareUndo\.chapterId !== selected\.id\) \{[\s\S]*?if \(lines\[compareUndo\.lineNumber - 1\] !== compareUndo\.replacementLine\) setCompareUndo\(null\);/)
-
-  // Both editor-side regions are inert and visibly dimmed. Key controls also
-  // carry disabled attributes so the state is explicit for assistive tech.
+  // All three chapter regions stay underneath the overlay, visibly dimmed,
+  // inert, and with key controls disabled for assistive technology.
   assert.match(chapters, /className: "ns-chapter-side" \+ \(compareMode \? " ns-compare-locked" : ""\),\s*ref: chapterSideRef, inert: compareMode \? "" : undefined,/)
+  assert.match(chapters, /className: "ns-chapter-work" \+ \(compareMode \? " ns-compare-locked" : ""\),\s*inert: compareMode \? "" : undefined,/)
   assert.match(chapters, /className: "ns-chapter-versions" \+ \(compareMode \? " ns-compare-locked" : ""\),\s*"aria-label": t\("chapters\.versionsAndPrompt"\),\s*inert: compareMode \? "" : undefined,/)
-  assert.equal((chapters.match(/inert: compareMode \? "" : undefined/g) || []).length, 2)
+  assert.equal((chapters.match(/inert: compareMode \? "" : undefined/g) || []).length, 3)
   assert.match(chapters, /"aria-disabled": compareMode \? "true" : undefined/)
   assert.match(chapters, /disabled: compareMode \|\| \(listLocked && !isSelected\)/)
   assert.match(chapters, /"aria-controls": "ns-volume-panel-" \+ volume\.id,\s*disabled: compareMode,/)
@@ -438,10 +470,92 @@ test('version comparison stays read-only, locks both side regions, and replaces 
 
   assert.match(source, /\.ns-compare-locked \{ opacity: 0\.5; filter: grayscale\(0\.25\); user-select: none;/)
   assert.match(source, /\.ns-compare-locked button, \.ns-compare-locked input, \.ns-compare-locked textarea, \.ns-compare-locked select \{ cursor: not-allowed; \}/)
-  assert.match(source, /\.ns-compare-line-same \{[^}]*opacity: 0\.55;/)
-  assert.match(source, /\.ns-compare-line-prose \{ border-left: 3px solid color-mix\(in srgb, var\(--ns-danger\) 55%, var\(--ns-border\)\); background: color-mix\(in srgb, var\(--ns-danger\) 8%, var\(--ns-surface\)\); \}/)
-  assert.match(source, /\.ns-compare-line-version \{ border-left: 3px solid var\(--ns-accent\); background: color-mix\(in srgb, var\(--ns-accent-soft\) 74%, var\(--ns-surface\)\); \}/)
-  assert.match(source, /\.ns-compare-line-actions \{ flex: none; display: flex; align-items: center; gap: 4px; margin-left: auto; \}/)
+  assert.match(source, /\.ns-chapter-layout \{[^}]*position: relative;/)
+  assert.match(source, /\.ns-compare-overlay \{ position: absolute; inset: 0; z-index: 50;[^}]*background: color-mix\(in srgb, var\(--ns-bg\) 84%, transparent\);[^}]*backdrop-filter: blur\(5px\);/)
+  assert.match(source, /\.ns-compare-panel \{[^}]*display: flex; flex-direction: column;[^}]*background: color-mix\(in srgb, var\(--ns-surface\) 92%, transparent\);/)
+  assert.match(source, /\.ns-compare-scroll \{[^}]*overflow-y: auto;[^}]*display: flex; flex-direction: column;/)
+  assert.match(source, /\.ns-compare-row \{[^}]*display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\);/)
+  assert.match(source, /\.ns-compare-cell-same \{[^}]*opacity: 0\.55;/)
+  assert.match(source, /\.ns-compare-cell-delete\[data-side="left"\], \.ns-compare-cell-modified\[data-side="left"\] \{/)
+  assert.match(source, /\.ns-compare-cell-insert\[data-side="right"\], \.ns-compare-cell-modified\[data-side="right"\] \{/)
+  assert.match(source, /\.ns-compare-cell-left \.ns-compare-inline-changed \{[^}]*background:/)
+  assert.match(source, /\.ns-compare-cell-right \.ns-compare-inline-changed \{[^}]*background:/)
+  assert.match(source, /\.ns-compare-options \{[^}]*display: flex; flex-wrap: wrap;/)
+  assert.match(source, /\.ns-compare-option \{[^}]*display: inline-flex; align-items: center;/)
+  assert.match(source, /\.ns-compare-footer \{[^}]*justify-content: center;/)
+  assert.doesNotMatch(source, /\.ns-compare-view\b|\.ns-compare-pair\b|\.ns-compare-line-prose\b|\.ns-compare-line-version\b/)
+})
+
+test('Myers line comparison normalizes newlines, aligns edits, folds long equal runs, and highlights inline changes', () => {
+  const start = source.indexOf('function normalizeLineEndings(')
+  const end = source.indexOf('function chapterGroupsForBook(', start)
+  assert.ok(start > 0 && end > start)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext([
+    source.slice(start, end),
+    'globalThis.__buildCompareRows = buildCompareRows;',
+    'globalThis.__foldCompareRows = foldCompareRows;',
+  ].join('\n'), sandbox)
+  const compare = sandbox.__buildCompareRows
+  const fold = sandbox.__foldCompareRows
+
+  const normalized = compare('甲\r\n乙\r\n丙', '甲\n乙\n丙')
+  assert.equal(normalized.leftCount, 3)
+  assert.equal(normalized.rightCount, 3)
+  assert.equal(normalized.rows.map(row => row.kind).join(','), 'equal,equal,equal')
+  assert.equal(normalized.rows.some(row => row.leftText.includes('\r') || row.rightText.includes('\r')), false)
+
+  const deleted = compare('共同\n仅左\n锚点', '共同\n锚点')
+  assert.equal(deleted.rows.map(row => row.kind).join(','), 'equal,delete,equal')
+  assert.equal(deleted.rows.map(row => row.leftNumber).join(','), '1,2,3')
+  assert.equal(deleted.rows.map(row => row.rightNumber).join(','), '1,,2')
+  assert.equal(deleted.rows[1].leftText, '仅左')
+  assert.equal(deleted.rows[1].rightText, null)
+
+  const inserted = compare('共同\n锚点', '共同\n仅右\n锚点')
+  assert.equal(inserted.rows.map(row => row.kind).join(','), 'equal,insert,equal')
+  assert.equal(inserted.rows.map(row => row.leftNumber).join(','), '1,,2')
+  assert.equal(inserted.rows.map(row => row.rightNumber).join(','), '1,2,3')
+  assert.equal(inserted.rows[1].leftIndex, 1)
+  assert.equal(inserted.rows[1].rightText, '仅右')
+
+  const modified = compare('开头\nfox\n结尾', '开头\nfix\n结尾')
+  assert.equal(modified.rows.map(row => row.kind).join(','), 'equal,modified,equal')
+  const pair = modified.rows[1]
+  assert.equal(pair.leftText, 'fox')
+  assert.equal(pair.rightText, 'fix')
+  assert.equal(JSON.stringify(pair.leftSegments), JSON.stringify([
+    { text: 'f', changed: false },
+    { text: 'o', changed: true },
+    { text: 'x', changed: false },
+  ]))
+  assert.equal(JSON.stringify(pair.rightSegments), JSON.stringify([
+    { text: 'f', changed: false },
+    { text: 'i', changed: true },
+    { text: 'x', changed: false },
+  ]))
+
+  assert.equal(compare('alpha  ', 'alpha').rows[0].kind, 'modified')
+  const ignoredTrailing = compare('alpha  ', 'alpha', { ignoreTrailingWhitespace: true })
+  assert.equal(ignoredTrailing.rows[0].kind, 'equal')
+  assert.equal(ignoredTrailing.rows[0].leftText, 'alpha  ')
+  assert.equal(ignoredTrailing.rows[0].leftDisplay, 'alpha')
+  assert.equal(ignoredTrailing.rows[0].rightDisplay, 'alpha')
+  assert.equal(compare('a\tb', 'a    b').rows[0].kind, 'modified')
+  assert.equal(compare('a\tb', 'a    b', { tabsAsSpaces: true }).rows[0].kind, 'equal')
+
+  const equalRun = compare('一\n二\n三\n四\n五', '一\n二\n三\n四\n五')
+  const collapsed = fold(equalRun.rows, new Set())
+  assert.equal(collapsed.length, 1)
+  assert.equal(collapsed[0].kind, 'fold')
+  assert.equal(collapsed[0].count, 5)
+  assert.equal(collapsed[0].leftStart, 1)
+  assert.equal(collapsed[0].leftEnd, 5)
+  assert.equal(collapsed[0].rightStart, 1)
+  assert.equal(collapsed[0].rightEnd, 5)
+  assert.equal(fold(equalRun.rows, new Set([collapsed[0].runKey])).length, 5)
+  assert.equal(fold(compare('一\n二\n三', '一\n二\n三').rows, new Set()).length, 3)
 })
 
 test('AI generation exposes a reference version, task mode, and a model selector beside Generate', () => {
@@ -567,7 +681,7 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.match(source, /"chapters\.edit": \["编辑章节", "Edit chapter"\]/)
   assert.match(source, /\.ns-chapter-item-menu \.ns-btn \{ background: color-mix\(in srgb, var\(--ns-surface\) 55%, transparent\); \}/)
   assert.match(chapters, /"aria-haspopup": "menu", "aria-expanded": chapterMenuOpen/)
-  assert.match(chapters, /chapterActionsMenu\(\)\),\s*selected \? h\("section", \{ className: "ns-chapter-work" \}/)
+  assert.match(chapters, /chapterActionsMenu\(\)\),\s*selected \? h\("section", \{\s*className: "ns-chapter-work" \+ \(compareMode \? " ns-compare-locked" : ""\),/)
   assert.match(chapters, /role: "menuitem", className: "ns-menu-item"/)
   assert.match(chapters, /onClick: \(\) => \{ setChapterMenuOpen\(false\); onEditChapter\(selected\); \}/)
   assert.match(chapters, /onClick: \(\) => \{ setChapterMenuOpen\(false\); void exportChapter\("docx"\); \}/)
@@ -714,7 +828,7 @@ test('chapter UI keeps prose independent, edits saved versions, and adds autosav
   assert.doesNotMatch(chapters, /ns-editor-save\b|ns-editor-save-btn/)
   assert.doesNotMatch(chapters, /ns-editor-actions|ns-editor-menu-panel|editorActionsOpen|editorActionsRef|canUseEditorActions|editorActionsTitle|toggleEditorActions|clearMarkdownFormattingFromProse/)
   assert.doesNotMatch(chapters, /chapters\.editorActions|chapters\.clearMarkdown|toast\.markdownCleared|toast\.markdownNone/)
-  assert.match(chapters, /h\("div", \{ className: "ns-prose-paper" \},\s*compareMode\s*\?\s*compareView\(\)\s*:\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
+  assert.match(chapters, /h\("div", \{ className: "ns-prose-paper" \},\s*h\(React\.Fragment, null,\s*saveIndicatorVisible \? saveStateIcon : null,/)
   assert.doesNotMatch(chapters, /countChars\(displayText\)/)
   assert.match(chapters, /"aria-label": selectedVersion \? t\("chapters\.editVersionContent"\) : t\("chapters\.prose"\),\s*value: displayText,/)
   assert.doesNotMatch(chapters, /readOnly: previewingVersion|ns-preview-state|chapters\.versionPreview/)
